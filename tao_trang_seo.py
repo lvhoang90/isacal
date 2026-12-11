@@ -193,7 +193,7 @@ def ghi_trang(t):
 <p class="cn">Nội dung trang đối chiếu với ứng dụng ngày {NGAY_VN}. Chỗ ghi “chưa xác minh” là chưa có nguồn hoặc chưa thử trên máy thật.</p>
 </main>
 <footer class="chan"><div class="trong">
-<div><b>ISA Calculator</b><br>Máy tính cầm tay giả lập, giấy nháp, cẩm nang công thức, luyện thi.<br>Tác giả: {TAC_GIA}, {DON_VI}.<br>Miễn phí, không quảng cáo. <a href="/">cal.isavietnam.app</a></div>
+<div><b>ISA Calculator</b><br>Máy tính cầm tay giả lập, giấy nháp, cẩm nang công thức, luyện thi.<br>Tác giả: {TAC_GIA}, {DON_VI}.<br>Miễn phí, không quảng cáo. <a href="/">cal.isavietnam.app</a><br>Mã nguồn mở (GPL-3.0): <a href="https://github.com/lvhoang90/isacal/blob/main/README.vi.md" rel="noopener">GitHub</a></div>
 <div><b>Các trang</b><ul>{''.join(f'<li><a href="/{x["slug"]}">{e(x["menu"])}</a></li>' for x in TRANG + NGOAI)}</ul></div>
 </div></footer>
 {JS_MAY if co_may else ''}

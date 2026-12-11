@@ -70,7 +70,7 @@ VI = dict(
           ('Thi cử', 'Không dùng để thi: ứng dụng khóa Thi thử và Vào bài khi chọn máy này'),
           ('Chi phí', 'Miễn phí, không quảng cáo')],
     end='Mở ứng dụng với ISACAL 990VN PLUS chọn sẵn. Bấm MENU, chọn CAS rồi gõ bài.',
-    foot_org='Viện ISA', foot_author='Tác giả: NCS. ThS. Lương Việt Hoàng',
+    foot_org='Viện ISA', foot_author='Tác giả: NCS. ThS. Lương Việt Hoàng', gh=('https://github.com/lvhoang90/isacal/blob/main/README.vi.md', 'Mã nguồn mở trên GitHub'),
     foot_links=[('/gia-lap-may-tinh-580vn-x', 'Giả lập 580VN X'), ('/gia-lap-may-tinh-880btg', 'Giả lập 880BTG'),
                 ('/giay-nhap-toan-hoc-truc-tuyen', 'Giấy nháp toán học'), ('/cong-cu-day-hoc-toan-cho-giao-vien', 'Công cụ cho giáo viên'),
                 ('/cam-nang-cong-thuc-toan-ly-hoa-sinh', 'Cẩm nang công thức'), ('/huong-dan-giao-bai-kiem-tra-truc-tuyen', 'Giao bài, kiểm tra')],
@@ -139,7 +139,7 @@ EN = dict(
           ('Exams', 'Not for exams: mock tests and assignments are locked when this model is selected'),
           ('Price', 'Free, no ads')],
     end='Open the app with ISACAL 990VN PLUS selected. Press MENU, choose CAS and type a problem.',
-    foot_org='ISA Institute', foot_author='Author: Luong Viet Hoang',
+    foot_org='ISA Institute', foot_author='Author: Luong Viet Hoang', gh=('https://github.com/lvhoang90/isacal', 'Open source on GitHub'),
     foot_links=[],
     checked='Content checked against the app on 11 December 2026.',
     set_lang="localStorage.setItem('isa-lang','en');",
@@ -283,7 +283,7 @@ def trang(L):
 <section><div class="end"><p>{nb(L['end'])}</p><a class="btn p" href="/" data-may="isa990">{e(L['cta'])}</a></div></section>
 </main>
 <footer><div class="w"><div>ISA Calculator · {e(L['foot_org'])}<br>{e(L['foot_author'])}</div>
-<div><a href="/">cal.isavietnam.app</a>{links}</div><div>{e(L['checked'])}</div></div></footer>
+<div><a href="/">cal.isavietnam.app</a>{links} · <a href="{L['gh'][0]}" rel="noopener">{e(L['gh'][1])}</a></div><div>{e(L['checked'])}</div></div></footer>
 <script>
 document.addEventListener('click',function(ev){{var a=ev.target.closest('a[data-may],a[href="/"]');if(!a)return;try{{var m=a.getAttribute('data-may');if(m)localStorage.setItem('mtct-model',m);{L['set_lang']}}}catch(x){{}}}});
 </script>

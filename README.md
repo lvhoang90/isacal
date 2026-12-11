@@ -1,57 +1,56 @@
 # ISA Calculator · ISACAL 990VN PLUS
 
-Máy tính cầm tay giả lập và máy tính đại số (CAS) chạy ngay trên trình duyệt, không cần cài đặt.
-Bản đang chạy: <https://cal.isavietnam.app> · Giới thiệu ISACAL 990VN PLUS: <https://cal.isavietnam.app/isacal-990>
+**English** · [Tiếng Việt](README.vi.md)
 
-Tác giả: **Lương Việt Hoàng**. Phần mềm tự do theo giấy phép **GNU GPL phiên bản 3 hoặc mới hơn** (GPL-3.0-or-later), xem [LICENSE](LICENSE).
-Thư viện, phông chữ của bên thứ ba giữ giấy phép riêng, xem [NOTICE.md](NOTICE.md).
+Handheld-calculator emulators and a computer algebra system (CAS) that run directly in the browser, with nothing to install.
+Live app: <https://cal.isavietnam.app> (choose English in the language menu) · About ISACAL 990VN PLUS: <https://cal.isavietnam.app/en/isacal-990>
 
-## Có gì trong ứng dụng
+Author: **Lương Việt Hoàng**. Free software under the **GNU General Public License, version 3 or later** (GPL-3.0-or-later); see [LICENSE](LICENSE).
+Third-party libraries and fonts keep their own licences; see [NOTICE.md](NOTICE.md).
 
-- 18 mẫu máy tính cầm tay bấm phím như máy thật, trong đó có **ISACAL 990VN PLUS**: máy CAS cho đại học và nghiên cứu (tính ký hiệu, số chính xác cao đến 1000 chữ số, nhận dạng hằng số, phương trình vi phân, biến đổi Laplace, đồ thị 2D và 3D).
-- **Lõi mở rộng SymPy** cho ISACAL (mặc định tắt): khi người dùng bật, trình duyệt tải Pyodide và SymPy để giải các bài lõi ISACAL chưa giải được.
-- Giấy nháp toán học, cẩm nang công thức Toán, Lý, Hóa, Sinh, ngân hàng dạng bài luyện tập, thi thử, lớp học.
-- Giao diện tiếng Việt, tiếng Anh, tiếng Trung và một số ngôn ngữ khác.
+## Features
 
-## Chạy trên máy
+- 18 handheld-calculator models with key-by-key operation, including **ISACAL 990VN PLUS**, a CAS calculator for university study and research: symbolic computation, arbitrary precision up to 1000 digits, constant recognition (integer relation / PSLQ), differential equations, Laplace transforms, 2D and 3D graphs.
+- An optional **SymPy extension core** for ISACAL (off by default). When the user turns it on, the browser downloads Pyodide and SymPy and uses them for problems the native ISACAL core cannot solve.
+- Mathematical scratch paper, a formula handbook for mathematics, physics, chemistry and biology, practice problem banks, mock exams and online classes.
+- User interface in Vietnamese, English, Chinese and several other languages.
 
-Đây là một trang web tĩnh. Mở bằng một máy chủ web tĩnh bất kỳ, ví dụ:
+## Running locally
+
+This is a static website. Serve it with any static web server, for example:
 
 ```sh
 python3 -m http.server 8000
-# rồi mở http://localhost:8000
+# then open http://localhost:8000
 ```
 
-Mở thẳng `index.html` bằng `file://` thì máy CAS không nạp được thư viện (trình duyệt chặn Web Worker), nên cần chạy qua `http`.
+Opening `index.html` directly through `file://` does not work for the CAS, because browsers block Web Workers there; serve it over `http`.
 
-Các tính năng cần máy chủ riêng **không có trong kho này**: AI giải toán (`/api/giai`), lớp học và tài khoản (`/api/lop`, `/api/gv`), trang quản trị. Thiếu máy chủ thì các tính năng đó báo lỗi kết nối, phần còn lại vẫn chạy.
+Features that need a separate server are **not in this repository**: the AI solver (`/api/giai`), classes and accounts (`/api/lop`, `/api/gv`) and the admin pages. Without that server these features report a connection error; everything else still works.
 
-## Cấu trúc
+## Repository layout
 
-| Đường dẫn | Nội dung |
+| Path | Contents |
 |---|---|
-| `index.html` | Ứng dụng chính (giao diện, các mẫu máy, lõi CAS của ISACAL) |
-| `mod/` | Mô-đun nạp khi cần: lõi mạnh ISACAL, cẩm nang, đồ thị 3D, fx-9860GIII, lớp học, luyện tập, cầu nối SymPy (`loi-sympy.py`) |
-| `kiem-thu/cas-990/loi-manh/` | **Mã nguồn** của `mod/loi-manh.js` và bộ kiểm thử. `node dong-goi.js` đóng gói lại thành `mod/loi-manh.js`; chạy từng `*.test.js` bằng `node` để kiểm thử |
-| `vendor/` | Thư viện bên thứ ba (nerdamer, math.js, Compute Engine) kèm giấy phép |
-| `i18n/` | Bản dịch giao diện |
-| `*.html` (trừ `index.html`), `en/`, `anh-isacal-990/` | Trang giới thiệu, hướng dẫn (tiếng Việt và tiếng Anh) |
-| `tao_*.py` | Công cụ sinh các trang giới thiệu, hướng dẫn và `sitemap.xml` |
-| `sw.js`, `manifest.webmanifest`, `icons/` | Ứng dụng web cài được, chạy khi mất mạng |
+| `index.html` | Main application (interface, calculator models, ISACAL CAS core) |
+| `mod/` | Modules loaded on demand: ISACAL strong core, handbook, 3D graphs, fx-9860GIII, classes, practice, SymPy bridge (`loi-sympy.py`) |
+| `kiem-thu/cas-990/loi-manh/` | **Source code** of `mod/loi-manh.js` and its test suite. `node dong-goi.js` rebuilds `mod/loi-manh.js`; run each `*.test.js` with `node` to test |
+| `vendor/` | Third-party libraries (nerdamer, math.js, Compute Engine) with their licences |
+| `i18n/` | Interface translations |
+| `*.html` (except `index.html`), `en/`, `anh-isacal-990/` | Introduction and guide pages (Vietnamese and English) |
+| `tao_*.py` | Generators for the introduction and guide pages and `sitemap.xml` |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installable web app, works offline |
 
-## Ủng hộ
+File and identifier names are in Vietnamese (for example *loi-manh* = strong core, *kiem-thu* = tests, *tao* = generate).
 
-Bản công khai để trống thông tin tài khoản nhận ủng hộ (`const TK` trong `index.html`). Ủng hộ tác giả tại <https://cal.isavietnam.app>.
+## Donations
 
-## Liên hệ
+The public release leaves the donation account details empty (`const TK` in `index.html`). You can support the author at <https://cal.isavietnam.app>.
 
-Tác giả: Lương Việt Hoàng, email <luongviethoang.hcm@gmail.com>. Báo lỗi, góp ý: mở *Issue* trên GitHub.
+## Citation
 
----
+If you use ISA Calculator in research, please cite it using [CITATION.cff](CITATION.cff) (the *Cite this repository* button on GitHub).
 
-## English
+## Contact
 
-ISA Calculator is a set of handheld-calculator emulators and a computer algebra system (ISACAL 990VN PLUS) that runs in the browser.
-Author: Lương Việt Hoàng. Licensed under the GNU General Public License v3.0 or later (see [LICENSE](LICENSE)); third-party components keep their own licences (see [NOTICE.md](NOTICE.md)).
-Serve the folder with any static web server (for example `python3 -m http.server`) and open it in a browser. The AI solver, classroom and admin back ends are not part of this repository.
-Contact: <luongviethoang.hcm@gmail.com>, or open an issue on GitHub.
+Author: Lương Việt Hoàng, email <luongviethoang.hcm@gmail.com>. For bug reports and suggestions, please open an *Issue* on GitHub.

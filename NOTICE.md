@@ -1,30 +1,32 @@
-# Thành phần của bên thứ ba / Third-party components
+# Third-party components
+
+**English** · [Tiếng Việt](NOTICE.vi.md)
 
 ISA Calculator · ISACAL 990VN PLUS — Copyright (C) 2026 Lương Việt Hoàng, GPL-3.0-or-later.
-Các thành phần dưới đây không do tác giả viết và giữ giấy phép riêng của chúng. Tất cả đều tương thích để phân phối cùng chương trình theo GPL-3.0.
+The components below were not written by the author and keep their own licences. All of them may be distributed together with this program under GPL-3.0.
 
-## Đóng gói sẵn trong kho
+## Bundled in this repository
 
-| Thành phần | Phiên bản | Giấy phép | Vị trí |
+| Component | Version | Licence | Location |
 |---|---|---|---|
-| nerdamer | 2.1.0 | Apache-2.0 | `vendor/nerdamer-2.1.0.min.js`, giấy phép `vendor/LICENSE-nerdamer.md` |
-| math.js | 15.3.0 | Apache-2.0 | `vendor/mathjs-15.3.0.min.js`, giấy phép `vendor/LICENSE-mathjs.txt` |
-| Compute Engine (CortexJS) | 0.215.0 | MIT | `vendor/compute-engine-0.215.0/`, giấy phép `vendor/compute-engine-0.215.0/LICENSE` |
-| Phông KaTeX (KaTeX_Main, KaTeX_Math) | 0.16.22 | MIT | nhúng trong `index.html` với tên phông "LM Math"; <https://github.com/KaTeX/KaTeX/blob/main/LICENSE> |
+| nerdamer | 2.1.0 | Apache-2.0 | `vendor/nerdamer-2.1.0.min.js`, licence `vendor/LICENSE-nerdamer.md` |
+| math.js | 15.3.0 | Apache-2.0 | `vendor/mathjs-15.3.0.min.js`, licence `vendor/LICENSE-mathjs.txt` |
+| Compute Engine (CortexJS) | 0.215.0 | MIT | `vendor/compute-engine-0.215.0/`, licence `vendor/compute-engine-0.215.0/LICENSE` |
+| KaTeX fonts (KaTeX_Main, KaTeX_Math) | 0.16.22 | MIT | embedded in `index.html` under the font name "LM Math"; <https://github.com/KaTeX/KaTeX/blob/main/LICENSE> |
 
-## Tải về trình duyệt khi người dùng bật "Lõi mở rộng" (không có trong kho)
+## Downloaded by the browser when the user turns on the extension core (not in this repository)
 
-| Thành phần | Phiên bản | Giấy phép | Nguồn |
+| Component | Version | Licence | Source |
 |---|---|---|---|
 | Pyodide | 0.29.5 | MPL-2.0 | <https://cdn.jsdelivr.net/pyodide/v0.29.5/full/> |
-| SymPy | 1.13.3 | BSD-3-Clause | gói của Pyodide |
-| mpmath | 1.3.0 | BSD-3-Clause | gói của Pyodide (SymPy cần) |
+| SymPy | 1.13.3 | BSD-3-Clause | Pyodide package |
+| mpmath | 1.3.0 | BSD-3-Clause | Pyodide package (required by SymPy) |
 
-## Dịch vụ bên ngoài ứng dụng có gọi tới
+## External services the application calls
 
-- `img.vietqr.io`: tạo mã QR chuyển khoản trong hộp Ủng hộ (chỉ khi đã điền tài khoản).
-- `accounts.google.com`: đăng nhập Google tùy chọn.
-- `cal.isavietnam.app/api/...`: AI giải toán, lớp học (máy chủ không thuộc kho này).
+- `img.vietqr.io`: bank-transfer QR codes in the donation dialog (only when account details are filled in).
+- `accounts.google.com`: optional Google sign-in.
+- `cal.isavietnam.app/api/...`: AI solver and classes (the server is not part of this repository).
 
-Apache-2.0, MIT, BSD-3-Clause và MPL-2.0 đều cho phép phân phối cùng một chương trình theo GPL-3.0.
-Phần chú thích này chỉ để tiện tra cứu; điều khoản ràng buộc là văn bản giấy phép gốc của từng thành phần.
+Apache-2.0, MIT, BSD-3-Clause and MPL-2.0 all allow distribution together with a program licensed under GPL-3.0.
+This notice is for convenience only; the binding terms are the original licence texts of each component.

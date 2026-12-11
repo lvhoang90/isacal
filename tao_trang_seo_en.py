@@ -195,7 +195,7 @@ def ghi_trang(t):
 <p class="cn">Page content checked against the app on {NGAY_EN}. Where it says “not verified”, there is no source yet or it has not been tried on a real calculator.</p>
 </main>
 <footer class="chan"><div class="trong">
-<div><b>ISA Calculator</b><br>Emulated handheld calculators, scratch paper, formula handbook, exam practice.<br>Author: {TAC_GIA}, {DON_VI}.<br>Free, no ads. <a href="/">cal.isavietnam.app</a></div>
+<div><b>ISA Calculator</b><br>Emulated handheld calculators, scratch paper, formula handbook, exam practice.<br>Author: {TAC_GIA}, {DON_VI}.<br>Free, no ads. <a href="/">cal.isavietnam.app</a><br>Open source (GPL-3.0): <a href="https://github.com/lvhoang90/isacal" rel="noopener">GitHub</a></div>
 <div><b>Pages</b><ul>{''.join(f'<li><a href="/en/{x["slug"]}">{e(x["menu"])}</a></li>' for x in TRANG + NGOAI)}</ul></div>
 </div></footer>
 {JS_MAY}
