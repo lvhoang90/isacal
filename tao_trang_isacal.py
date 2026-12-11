@@ -51,6 +51,8 @@ VI = dict(
            ('Phương trình Mordell', 'y² = x³ + 17: 8 cặp nghiệm với |x| ≤ 10⁶ (dòng kết quả dài bị cắt trên màn hình)')],
     shot_alt='ISACAL 990VN PLUS giải: ',
     shots_note='',
+    hero_aw='🥈 Bạc H2 Chính xác · 🥉 Đồng H1 Tốc độ · ISA CALC Championship 2026',
+    aw_kick='ISA CALC Championship 2026 · Mùa giải đầu tiên', aw_h='Hai huy chương tại giải vô địch quốc tế', aw_p='Ngày 11/12/2026, ISACAL 990VN PLUS thi cùng 8 hệ thống tính toán chạy trên trình duyệt ở bảng W: huy chương bạc hạng mục H2 Chính xác (29 câu đúng, không bỏ câu nào) và huy chương đồng hạng mục H1 Tốc độ (28 câu đúng, mỗi câu dưới 0,5 giây).', aw_r=(('ribbon-h2-bac-isacal-990', 'Huy chương bạc · H2 Chính xác'), ('ribbon-h1-dong-isacal-990', 'Huy chương đồng · H1 Tốc độ')), aw_note='Giải do Viện ISA, đơn vị phát triển ISACAL, tổ chức; đề và đáp án do trọng tài độc lập soạn, chấm mù.', aw_link=('/giai-dau-2026', 'Xem kết quả đầy đủ và cách chấm'),
     h_src='Mã nguồn và trích dẫn', src_lic='Phần mềm tự do theo giấy phép GPL-3.0-or-later, tác giả Lương Việt Hoàng.', src_code='Mã nguồn', src_doi='DOI (Zenodo, chung mọi phiên bản)', src_cite='Trích dẫn (APA 7)', cite_txt=('Lương, V. H. (2026). ', 'ISA Calculator (ISACAL 990VN PLUS)', ' (Phiên bản v1.0.0) [Phần mềm máy tính]. Zenodo. '),
     h_trust='Độ tin cậy',
     trust_intro='Lõi tính chỉ trả kết quả đã chứng minh hoặc đã tự kiểm; không bảo đảm được thì nói rõ.',
@@ -121,6 +123,8 @@ EN = dict(
            ('Mordell equation', 'y² = x³ + 17: 8 solution pairs for |x| ≤ 10⁶ (the long result line is cut off on screen)')],
     shot_alt='ISACAL 990VN PLUS solving: ',
     shots_note='The explanation lines under each result are currently in Vietnamese. “NHẬN DẠNG, chưa chứng minh” means “recognized, not proven”.',
+    hero_aw='🥈 Silver H2 Precision · 🥉 Bronze H1 Lightning · ISA CALC Championship 2026',
+    aw_kick='ISA CALC Championship 2026 · The 1st Edition', aw_h='Two medals at the international championship', aw_p='On 11 December 2026, ISACAL 990VN PLUS competed with 8 other browser-based computing systems in Division W: silver in H2 Precision (29 correct, no question skipped) and bronze in H1 Lightning (28 correct, each under 0.5 seconds).', aw_r=(('ribbon-h2-bac-isacal-990', 'Silver · H2 Precision'), ('ribbon-h1-dong-isacal-990', 'Bronze · H1 Lightning')), aw_note='The championship is organised by the ISA Institute, which also develops ISACAL; problems and answers were set by independent referees and graded blind.', aw_link=('/giai-dau-2026', 'Full results and grading (in Vietnamese)'),
     h_src='Source code and citation', src_lic='Free software under the GPL-3.0-or-later licence, by Lương Việt Hoàng.', src_code='Source code', src_doi='DOI (Zenodo, all versions)', src_cite='Cite as (APA 7)', cite_txt=('Lương, V. H. (2026). ', 'ISA Calculator (ISACAL 990VN PLUS)', ' (Version v1.0.0) [Computer software]. Zenodo. '),
     h_trust='Reliability',
     trust_intro='The engine returns only results that are proven or self-checked, and says so when it cannot guarantee one.',
@@ -200,6 +204,21 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px;font-weight:700;letter-spacing
 .trust dt{font-weight:650}.trust dd{margin:2px 0 0;color:#334155;font-size:16px}
 .trust dd a{overflow-wrap:anywhere}
 .cmp{max-width:760px;margin:0;color:#334155}
+.aw{background:radial-gradient(900px 400px at 80% 0%,#1d3a6e 0%,rgba(29,58,110,0) 70%),linear-gradient(160deg,#0a1630,#0b1a3a);color:#e8edf7;padding:40px 0}
+.aw .w{display:grid;grid-template-columns:1fr auto;gap:28px 48px;align-items:center}
+@media(max-width:820px){.aw .w{grid-template-columns:1fr}}
+.aw .k{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#f2b84b;font-weight:650;margin:0 0 8px}
+.aw h2{color:#fff;font-size:clamp(24px,3.4vw,32px);margin:0 0 12px}
+.aw p.t{color:#c9d6f0;margin:0 0 14px;max-width:560px}
+.aw p.n{color:#8fa3c8;font-size:14px;margin:0 0 16px;max-width:560px}
+.aw a.l{color:#fff;font-weight:600;text-decoration:none;border-bottom:2px solid #f2b84b;padding-bottom:2px}
+.aw .r{display:flex;gap:18px;justify-content:center}
+.aw figure{text-align:center}
+.aw img{height:280px;width:auto;display:block;border-radius:8px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+@media(max-width:480px){.aw img{height:220px}}
+@media(max-width:820px){.aw .r{order:-1}}
+.awp{display:inline-block;text-decoration:none;font-size:14px;font-weight:600;color:#7a4b00;background:linear-gradient(90deg,#fff4d6,#fde7b0);border:1px solid #f2c56b;border-radius:999px;padding:6px 14px;margin:0 0 14px}.awp:hover{border-color:#d99a1e}
+.aw figcaption{font-size:14px;font-weight:600;color:#f6e7c1;margin-top:10px}
 table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{padding:10px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
 th{width:30%;font-weight:600;padding-right:20px}
@@ -275,6 +294,7 @@ def trang(L):
 <header><div class="w"><a class="brand" href="/">ISA Calculator</a><nav aria-label="Menu">{nav}</nav></div></header>
 <div class="hero"><div class="w">
 <div>
+<a class="awp" href="#huy-chuong">{e(L['hero_aw'])}</a>
 <p class="eyebrow">{e(L['eyebrow'])}</p>
 <h1>{e(L['h1'])}</h1>
 <p class="lead">{nb(L['lead'])}</p>
@@ -283,6 +303,8 @@ def trang(L):
 </div>
 <figure><img src="/anh-isacal-990/may.webp" width="500" height="1031" alt="{e(L['hero_alt'])}" fetchpriority="high"><figcaption>{e(L['hero_cap'])}</figcaption></figure>
 </div></div>
+<section class="aw" id="huy-chuong"><div class="w"><div><p class="k">{e(L['aw_kick'])}</p><h2>{e(L['aw_h'])}</h2><p class="t">{nb(L['aw_p'])}</p><p class="n">{nb(L['aw_note'])}</p><a class="l" href="{L['aw_link'][0]}">{e(L['aw_link'][1])} →</a></div>
+<div class="r">{''.join(f'<figure><img src="/anh-giai-dau-2026/{f}.webp" width="560" height="1160" alt="{e(t)}" loading="lazy"><figcaption>{e(t)}</figcaption></figure>' for f, t in L['aw_r'])}</div></div></section>
 <main class="w">
 <section id="tinh-nang"><h2>{e(L['h_feat'])}</h2><p class="intro">{nb(L['feat_intro'])}</p><dl class="feats">{feats}</dl></section>
 <section id="anh"><h2>{e(L['h_shots'])}</h2><p class="intro">{nb(L['shots_intro'])}</p><div class="shots">{shots}</div>{note2}</section>
