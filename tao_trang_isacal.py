@@ -51,6 +51,7 @@ VI = dict(
            ('Phương trình Mordell', 'y² = x³ + 17: 8 cặp nghiệm với |x| ≤ 10⁶ (dòng kết quả dài bị cắt trên màn hình)')],
     shot_alt='ISACAL 990VN PLUS giải: ',
     shots_note='',
+    h_src='Mã nguồn và trích dẫn', src_lic='Phần mềm tự do theo giấy phép GPL-3.0-or-later, tác giả Lương Việt Hoàng.', src_code='Mã nguồn', src_doi='DOI (Zenodo, chung mọi phiên bản)', src_cite='Trích dẫn (APA 7)', cite_txt=('Lương, V. H. (2026). ', 'ISA Calculator (ISACAL 990VN PLUS)', ' (Phiên bản 1.0.0) [Phần mềm máy tính]. Zenodo. '),
     h_trust='Độ tin cậy',
     trust_intro='Lõi tính chỉ trả kết quả đã chứng minh hoặc đã tự kiểm; không bảo đảm được thì nói rõ.',
     trust=[('Nhãn kết quả', '“Tính đúng” khi có chứng minh; “nhận dạng, chưa chứng minh” khi dạng đúng tìm bằng PSLQ; kết quả số ghi số chữ số tin được.'),
@@ -120,6 +121,7 @@ EN = dict(
            ('Mordell equation', 'y² = x³ + 17: 8 solution pairs for |x| ≤ 10⁶ (the long result line is cut off on screen)')],
     shot_alt='ISACAL 990VN PLUS solving: ',
     shots_note='The explanation lines under each result are currently in Vietnamese. “NHẬN DẠNG, chưa chứng minh” means “recognized, not proven”.',
+    h_src='Source code and citation', src_lic='Free software under the GPL-3.0-or-later licence, by Lương Việt Hoàng.', src_code='Source code', src_doi='DOI (Zenodo, all versions)', src_cite='Cite as (APA 7)', cite_txt=('Lương, V. H. (2026). ', 'ISA Calculator (ISACAL 990VN PLUS)', ' (Version 1.0.0) [Computer software]. Zenodo. '),
     h_trust='Reliability',
     trust_intro='The engine returns only results that are proven or self-checked, and says so when it cannot guarantee one.',
     trust=[('Result labels', '“Exact” when proven; “recognized, not proven” when the exact form comes from PSLQ; numerical results state how many digits are reliable.'),
@@ -196,6 +198,7 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px;font-weight:700;letter-spacing
 @media(max-width:760px){.trust{grid-template-columns:1fr}}
 .trust div{padding:14px 0;border-top:1px solid var(--line)}
 .trust dt{font-weight:650}.trust dd{margin:2px 0 0;color:#334155;font-size:16px}
+.trust dd a{overflow-wrap:anywhere}
 .cmp{max-width:760px;margin:0;color:#334155}
 table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{padding:10px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
@@ -233,6 +236,12 @@ def trang(L):
                     f'<figcaption><b>{e(t)}</b><span>{nb(c)}</span></figcaption></figure>'
                     for n, (t, c) in zip(ANH, L['shots']))
     trust = ''.join(f'<div><dt>{e(t)}</dt><dd>{nb(d)}</dd></div>' for t, d in L['trust'])
+    D0, D1 = '10.5281/zenodo.25082346', '10.5281/zenodo.25082347'
+    c = L['cite_txt']
+    src = (f'<section id="ma-nguon"><h2>{e(L["h_src"])}</h2><p class="intro">{nb(L["src_lic"])}</p><dl class="trust">'
+           f'<div><dt>{e(L["src_code"])}</dt><dd><a href="{L["gh"][0]}" rel="noopener">github.com/lvhoang90/isacal</a></dd></div>'
+           f'<div><dt>{e(L["src_doi"])}</dt><dd><a href="https://doi.org/{D0}" rel="noopener">{D0}</a></dd></div>'
+           f'<div style="grid-column:1/-1"><dt>{e(L["src_cite"])}</dt><dd>{e(c[0])}<i>{e(c[1])}</i>{e(c[2])}<a href="https://doi.org/{D1}" rel="noopener">https://doi.org/{D1}</a></dd></div></dl></section>')
     spec = ''.join(f'<tr><th>{e(a)}</th><td>{nb(b)}</td></tr>' for a, b in L['spec'])
     links = ''.join(f' · <a href="{h}">{e(t)}</a>' for h, t in L['foot_links'])
     links += f' · <a href="{L["other"]}" lang="{L["other_code"]}">{e(L["other_lab"])}</a>'
@@ -280,6 +289,7 @@ def trang(L):
 <section id="tin-cay"><h2>{e(L['h_trust'])}</h2><p class="intro">{nb(L['trust_intro'])}</p><dl class="trust">{trust}</dl></section>
 <section><h2>{e(L['h_cmp'])}</h2><p class="cmp">{nb(L['cmp'])}</p></section>
 <section id="thong-so"><h2>{e(L['h_spec'])}</h2><table>{spec}</table></section>
+{src}
 <section><div class="end"><p>{nb(L['end'])}</p><a class="btn p" href="/" data-may="isa990">{e(L['cta'])}</a></div></section>
 </main>
 <footer><div class="w"><div>ISA Calculator · {e(L['foot_org'])}<br>{e(L['foot_author'])}</div>
