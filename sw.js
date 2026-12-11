@@ -1,0 +1,43 @@
+/* ISA Calculator: Service Worker cho chạy ngoại tuyến (PWA).
+   Từ 10/12/2026 các khối nặng nằm ở /mod/*.js (Luyện tập, Lớp học, Cẩm nang, fx-9860GIII): lưu sẵn khi cài để chạy ngoại tuyến,
+   lấy theo mạng trước như trang để không lệch phiên bản với trang.
+   Từ v4: lưu sẵn cả thư viện CAS (/vendor/nerdamer, /vendor/mathjs, khoảng 290 KB nén) để ISACAL 990VN PLUS chạy được khi mất mạng
+   dù chưa từng mở lúc có mạng (kiểm 10/12/2026: v3 báo "Không nạp được thư viện CAS" trong trường hợp này).
+   Trang: mạng trước, mất mạng thì dùng bản đã lưu. Tài nguyên tĩnh: bản lưu trước, cập nhật ngầm.
+   Không đụng tới /api (AI giải toán, thống kê) và mọi yêu cầu không phải GET. */
+/* v6 (10/12/2026): ISACAL 990 có trợ lực Compute Engine (/vendor/compute-engine-0.215.0, ~1,9 MB nén): không lưu sẵn, chỉ tải và lưu khi dùng lần đầu */
+/* v7 (10/12/2026, theo yêu cầu thầy): lưu sẵn cả Compute Engine (tệp chính và 25 mảnh con nó nạp) để đủ 3 lõi CAS chạy ngoại tuyến
+   ngay từ lần mở đầu. Lần cài đầu tải thêm khoảng 1,8 MB nén. */
+/* v8 (10/12/2026): thêm /mod/do-thi-3d.js (đồ thị màn hình lớn 2D, 3D có thanh trượt tham số) vào danh sách lưu sẵn */
+/* v9 (10/12/2026): thêm /mod/loi-manh.js (lõi mạnh của ISACAL 990) vào danh sách lưu sẵn */
+const BAN = 'isa-cal-v35';
+const CE = ["/vendor/compute-engine-0.215.0/compute-engine.js", "/vendor/compute-engine-0.215.0/chunks/chunk-3EGM3YF7.js", "/vendor/compute-engine-0.215.0/chunks/chunk-42L3M4HH.js", "/vendor/compute-engine-0.215.0/chunks/chunk-4NWHJ6BJ.js", "/vendor/compute-engine-0.215.0/chunks/chunk-5WQ5HIWG.js", "/vendor/compute-engine-0.215.0/chunks/chunk-7WPA77TX.js", "/vendor/compute-engine-0.215.0/chunks/chunk-C7ZLCL2R.js", "/vendor/compute-engine-0.215.0/chunks/chunk-CZR46IMU.js", "/vendor/compute-engine-0.215.0/chunks/chunk-FW5EHDDW.js", "/vendor/compute-engine-0.215.0/chunks/chunk-JF25KBVW.js", "/vendor/compute-engine-0.215.0/chunks/chunk-JTJRKTHD.js", "/vendor/compute-engine-0.215.0/chunks/chunk-K33HPLDP.js", "/vendor/compute-engine-0.215.0/chunks/chunk-KCD4HZVN.js", "/vendor/compute-engine-0.215.0/chunks/chunk-KEKOPVOW.js", "/vendor/compute-engine-0.215.0/chunks/chunk-KJFPSPQP.js", "/vendor/compute-engine-0.215.0/chunks/chunk-LW5GWGUW.js", "/vendor/compute-engine-0.215.0/chunks/chunk-ONRJPLNC.js", "/vendor/compute-engine-0.215.0/chunks/chunk-P774XAX4.js", "/vendor/compute-engine-0.215.0/chunks/chunk-PCNOIZYR.js", "/vendor/compute-engine-0.215.0/chunks/chunk-RAV6JCR4.js", "/vendor/compute-engine-0.215.0/chunks/chunk-UETY3VO6.js", "/vendor/compute-engine-0.215.0/chunks/chunk-UZOET6A3.js", "/vendor/compute-engine-0.215.0/chunks/chunk-WXLLQ3Q4.js", "/vendor/compute-engine-0.215.0/chunks/chunk-Z5ZATN7R.js", "/vendor/compute-engine-0.215.0/chunks/chunk-Z6SLHT5I.js", "/vendor/compute-engine-0.215.0/chunks/chunk-ZJ3LSHGJ.js"];
+const LUU_SAN = ['/', '/manifest.webmanifest', '/icons/app-180.png', '/icons/app-192.png', '/icons/app-512.png', '/icons/app-32.png', '/favicon.ico', '/mod/luyen-tap.js', '/mod/lop-hoc.js', '/mod/cam-nang.js', '/mod/fx-9860giii.js', '/mod/do-thi-3d.js', '/mod/loi-manh.js', '/vendor/nerdamer-2.1.0.min.js', '/vendor/mathjs-15.3.0.min.js', ...CE];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(BAN).then(c => Promise.all(LUU_SAN.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('isa-cal-') && k !== BAN).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api') || u.pathname.startsWith('/quan-tri')) return;
+  if (u.pathname.startsWith('/mod/')) {
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(BAN).then(ca => ca.put(u.pathname, c)) } return res }).catch(() => caches.match(u.pathname)));
+    return;
+  }
+  if (r.mode === 'navigate') {
+    e.respondWith(fetch(r).then(res => {
+      if (res.ok && (u.pathname === '/' || u.pathname === '/index.html')) { const c = res.clone(); caches.open(BAN).then(ca => ca.put('/', c)) }
+      return res;
+    }).catch(() => caches.match('/', { ignoreSearch: true })));
+    return;
+  }
+  e.respondWith(caches.match(r, { ignoreSearch: true }).then(hit => {
+    const net = fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(BAN).then(ca => ca.put(r, c)) } return res }).catch(() => hit);
+    return hit || net;
+  }));
+});
