@@ -1,5 +1,7 @@
 # ISA Calculator · ISACAL 990VN PLUS
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25082346.svg)](https://doi.org/10.5281/zenodo.25082346)
+
 **English** · [Tiếng Việt](README.vi.md)
 
 Handheld-calculator emulators and a computer algebra system (CAS) that run directly in the browser, with nothing to install.
@@ -50,6 +52,7 @@ The public release leaves the donation account details empty (`const TK` in `ind
 ## Citation
 
 If you use ISA Calculator in research, please cite it using [CITATION.cff](CITATION.cff) (the *Cite this repository* button on GitHub).
+DOI for all versions (always resolves to the latest): [10.5281/zenodo.25082346](https://doi.org/10.5281/zenodo.25082346). Version 1.0.0: [10.5281/zenodo.25082347](https://doi.org/10.5281/zenodo.25082347).
 
 ## Contact
 

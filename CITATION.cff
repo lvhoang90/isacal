@@ -7,6 +7,14 @@ authors:
     given-names: "Việt Hoàng"
     email: "luongviethoang.hcm@gmail.com"
 license: GPL-3.0-or-later
+doi: 10.5281/zenodo.25082346
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25082346
+    description: "Concept DOI, all versions"
+  - type: doi
+    value: 10.5281/zenodo.25082347
+    description: "Version 1.0.0"
 repository-code: "https://github.com/lvhoang90/isacal"
 url: "https://cal.isavietnam.app"
 version: "1.0.0"

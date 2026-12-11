@@ -1,5 +1,7 @@
 # ISA Calculator · ISACAL 990VN PLUS
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25082346.svg)](https://doi.org/10.5281/zenodo.25082346)
+
 [English](README.md) · **Tiếng Việt**
 
 Máy tính cầm tay giả lập và máy tính đại số (CAS) chạy ngay trên trình duyệt, không cần cài đặt.
@@ -48,6 +50,7 @@ Bản công khai để trống thông tin tài khoản nhận ủng hộ (`const
 ## Trích dẫn
 
 Nếu dùng ISA Calculator trong nghiên cứu, xin trích dẫn theo [CITATION.cff](CITATION.cff) (nút *Cite this repository* trên GitHub).
+DOI chung cho mọi phiên bản (luôn trỏ bản mới nhất): [10.5281/zenodo.25082346](https://doi.org/10.5281/zenodo.25082346). Phiên bản 1.0.0: [10.5281/zenodo.25082347](https://doi.org/10.5281/zenodo.25082347).
 
 ## Liên hệ
 
