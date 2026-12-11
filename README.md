@@ -52,7 +52,7 @@ The public release leaves the donation account details empty (`const TK` in `ind
 ## Citation
 
 If you use ISA Calculator in research, please cite it using [CITATION.cff](CITATION.cff) (the *Cite this repository* button on GitHub).
-DOI for all versions (always resolves to the latest): [10.5281/zenodo.25082346](https://doi.org/10.5281/zenodo.25082346). Version 1.0.0: [10.5281/zenodo.25082347](https://doi.org/10.5281/zenodo.25082347).
+DOI for all versions (always resolves to the latest): [10.5281/zenodo.25082346](https://doi.org/10.5281/zenodo.25082346). Version v1.0.0: [10.5281/zenodo.25082347](https://doi.org/10.5281/zenodo.25082347).
 
 ## Contact
 

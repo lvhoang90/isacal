@@ -14,10 +14,10 @@ identifiers:
     description: "Concept DOI, all versions"
   - type: doi
     value: 10.5281/zenodo.25082347
-    description: "Version 1.0.0"
+    description: "Version v1.0.0"
 repository-code: "https://github.com/lvhoang90/isacal"
 url: "https://cal.isavietnam.app"
-version: "1.0.0"
+version: "v1.0.0"
 date-released: "2026-12-11"
 keywords:
   - calculator
