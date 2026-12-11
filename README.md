@@ -43,6 +43,10 @@ Các tính năng cần máy chủ riêng **không có trong kho này**: AI giả
 
 Bản công khai để trống thông tin tài khoản nhận ủng hộ (`const TK` trong `index.html`). Ủng hộ tác giả tại <https://cal.isavietnam.app>.
 
+## Liên hệ
+
+Tác giả: Lương Việt Hoàng, email <luongviethoang.hcm@gmail.com>. Báo lỗi, góp ý: mở *Issue* trên GitHub.
+
 ---
 
 ## English
@@ -50,3 +54,4 @@ Bản công khai để trống thông tin tài khoản nhận ủng hộ (`const
 ISA Calculator is a set of handheld-calculator emulators and a computer algebra system (ISACAL 990VN PLUS) that runs in the browser.
 Author: Lương Việt Hoàng. Licensed under the GNU General Public License v3.0 or later (see [LICENSE](LICENSE)); third-party components keep their own licences (see [NOTICE.md](NOTICE.md)).
 Serve the folder with any static web server (for example `python3 -m http.server`) and open it in a browser. The AI solver, classroom and admin back ends are not part of this repository.
+Contact: <luongviethoang.hcm@gmail.com>, or open an issue on GitHub.

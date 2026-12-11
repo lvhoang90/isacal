@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Nếu dùng phần mềm này trong nghiên cứu, xin trích dẫn như sau. / If you use this software, please cite it as below."
+title: "ISA Calculator (ISACAL 990VN PLUS)"
+type: software
+authors:
+  - family-names: "Lương"
+    given-names: "Việt Hoàng"
+    email: "luongviethoang.hcm@gmail.com"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/lvhoang90/isacal"
+url: "https://cal.isavietnam.app"
+version: "1.0.0"
+date-released: "2026-12-11"
+keywords:
+  - calculator
+  - computer algebra system
+  - mathematics education
+  - emulator
