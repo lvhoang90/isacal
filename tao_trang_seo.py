@@ -24,7 +24,7 @@ TRANG = []  # (slug, nhãn menu)
 # Trang viết tay, không sinh từ tệp này nhưng có trong menu, chân trang, trang liên quan, sitemap (11/12/2026)
 NGOAI = [dict(slug='isacal-990', menu='ISACAL 990VN PLUS', ngay='2026-12-11',
               mo_ta='Máy tính CAS giả lập của Viện ISA cho đại học và nghiên cứu: tính ký hiệu, 1000 chữ số, nhận dạng hằng số, tích phân suy rộng, chuỗi vô hạn, đồ thị 2D và 3D.')]
-NGOAI_SITEMAP = ['en/isacal-990']  # bản tiếng Anh, chỉ thêm vào sitemap
+NGOAI_SITEMAP = ['en/isacal-990', 'giai-dau-2026', 'giai-dau-2026-h3', 'giai-dau-2026-de-thi-h1-h2', 'giai-dau-2026-de-thi-h3']  # bản tiếng Anh, chỉ thêm vào sitemap
 
 
 def e(s):

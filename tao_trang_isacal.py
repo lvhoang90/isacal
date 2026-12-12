@@ -51,8 +51,8 @@ VI = dict(
            ('Phương trình Mordell', 'y² = x³ + 17: 8 cặp nghiệm với |x| ≤ 10⁶ (dòng kết quả dài bị cắt trên màn hình)')],
     shot_alt='ISACAL 990VN PLUS giải: ',
     shots_note='',
-    hero_aw='🥈 Bạc H2 Chính xác · 🥉 Đồng H1 Tốc độ · ISA CALC Championship 2026',
-    aw_kick='ISA CALC Championship 2026 · Mùa giải đầu tiên', aw_h='Hai huy chương tại giải vô địch quốc tế', aw_p='Ngày 11/12/2026, ISACAL 990VN PLUS thi cùng 8 hệ thống tính toán chạy trên trình duyệt ở bảng W: huy chương bạc hạng mục H2 Chính xác (29 câu đúng, không bỏ câu nào) và huy chương đồng hạng mục H1 Tốc độ (28 câu đúng, mỗi câu dưới 0,5 giây).', aw_r=(('ribbon-h2-bac-isacal-990', 'Huy chương bạc', 'H2 Chính xác'), ('ribbon-h1-dong-isacal-990', 'Huy chương đồng', 'H1 Tốc độ')), aw_note='Giải do Viện ISA, đơn vị phát triển ISACAL, tổ chức; đề và đáp án do trọng tài độc lập soạn, chấm mù.', aw_link=('/giai-dau-2026', 'Xem kết quả đầy đủ và cách chấm'),
+    hero_aw=('ISA CALC Championship 2026', (('g','Vàng H3','Huy chương vàng H3 Giải toán'),('s','Bạc H2','Huy chương bạc H2 Chính xác'),('b','Đồng H1','Huy chương đồng H1 Tốc độ'))),
+    aw_kick='ISA CALC Championship 2026 · Mùa giải đầu tiên', aw_h='Ba huy chương tại giải vô địch quốc tế', aw_p='Ở bảng W, ISACAL 990VN PLUS giành huy chương vàng hạng mục H3 Giải toán trên máy tính cầm tay (100/100 câu đúng, đồng hạng nhất với SymPy, ngày 12/12/2026), huy chương bạc hạng mục H2 Chính xác (29 câu đúng, không bỏ câu nào) và huy chương đồng hạng mục H1 Tốc độ (28 câu đúng, mỗi câu dưới 0,5 giây), ngày 11/12/2026.', aw_r=(('ribbon-h3-vang-isacal-990', 'Huy chương vàng', 'H3 Giải toán'), ('ribbon-h2-bac-isacal-990', 'Huy chương bạc', 'H2 Chính xác'), ('ribbon-h1-dong-isacal-990', 'Huy chương đồng', 'H1 Tốc độ')), aw_note='Giải do Viện ISA, đơn vị phát triển ISACAL, tổ chức; đề và đáp án do trọng tài độc lập soạn, chấm mù.', aw_link=('/giai-dau-2026', 'Kết quả H1, H2'), aw_link2=('/giai-dau-2026-h3', 'Kết quả H3 và đề thi'),
     h_src='Mã nguồn và trích dẫn', src_lic='Phần mềm tự do theo giấy phép GPL-3.0-or-later, tác giả Lương Việt Hoàng.', src_code='Mã nguồn', src_doi='DOI (Zenodo, chung mọi phiên bản)', src_cite='Trích dẫn (APA 7)', cite_txt=('Lương, V. H. (2026). ', 'ISA Calculator (ISACAL 990VN PLUS)', ' (Phiên bản v1.0.0) [Phần mềm máy tính]. Zenodo. '),
     h_trust='Độ tin cậy',
     trust_intro='Lõi tính chỉ trả kết quả đã chứng minh hoặc đã tự kiểm; không bảo đảm được thì nói rõ.',
@@ -123,8 +123,8 @@ EN = dict(
            ('Mordell equation', 'y² = x³ + 17: 8 solution pairs for |x| ≤ 10⁶ (the long result line is cut off on screen)')],
     shot_alt='ISACAL 990VN PLUS solving: ',
     shots_note='The explanation lines under each result are currently in Vietnamese. “NHẬN DẠNG, chưa chứng minh” means “recognized, not proven”.',
-    hero_aw='🥈 Silver H2 Precision · 🥉 Bronze H1 Lightning · ISA CALC Championship 2026',
-    aw_kick='ISA CALC Championship 2026 · The 1st Edition', aw_h='Two medals at the international championship', aw_p='On 11 December 2026, ISACAL 990VN PLUS competed with 8 other browser-based computing systems in Division W: silver in H2 Precision (29 correct, no question skipped) and bronze in H1 Lightning (28 correct, each under 0.5 seconds).', aw_r=(('ribbon-h2-bac-isacal-990', 'Silver medal', 'H2 Precision'), ('ribbon-h1-dong-isacal-990', 'Bronze medal', 'H1 Lightning')), aw_note='The championship is organised by the ISA Institute, which also develops ISACAL; problems and answers were set by independent referees and graded blind.', aw_link=('/giai-dau-2026', 'Full results and grading (in Vietnamese)'),
+    hero_aw=('ISA CALC Championship 2026', (('g','Gold H3','Gold medal, H3 Problem Solving'),('s','Silver H2','Silver medal, H2 Precision'),('b','Bronze H1','Bronze medal, H1 Lightning'))),
+    aw_kick='ISA CALC Championship 2026 · The 1st Edition', aw_h='Three medals at the international championship', aw_p='In Division W, ISACAL 990VN PLUS won gold in H3 Problem Solving (100/100 correct, sharing first place with SymPy, 12 December 2026), silver in H2 Precision (29 correct, no question skipped) and bronze in H1 Lightning (28 correct, each under 0.5 seconds) on 11 December 2026.', aw_r=(('ribbon-h3-vang-isacal-990', 'Gold medal', 'H3 Problem Solving'), ('ribbon-h2-bac-isacal-990', 'Silver medal', 'H2 Precision'), ('ribbon-h1-dong-isacal-990', 'Bronze medal', 'H1 Lightning')), aw_note='The championship is organised by the ISA Institute, which also develops ISACAL; problems and answers were set by independent referees and graded blind.', aw_link=('/giai-dau-2026', 'H1, H2 results (in Vietnamese)'), aw_link2=('/giai-dau-2026-h3', 'H3 results and problems (in Vietnamese)'),
     h_src='Source code and citation', src_lic='Free software under the GPL-3.0-or-later licence, by Lương Việt Hoàng.', src_code='Source code', src_doi='DOI (Zenodo, all versions)', src_cite='Cite as (APA 7)', cite_txt=('Lương, V. H. (2026). ', 'ISA Calculator (ISACAL 990VN PLUS)', ' (Version v1.0.0) [Computer software]. Zenodo. '),
     h_trust='Reliability',
     trust_intro='The engine returns only results that are proven or self-checked, and says so when it cannot guarantee one.',
@@ -212,12 +212,22 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px;font-weight:700;letter-spacing
 .aw p.t{color:#c9d6f0;margin:0 0 14px;max-width:560px}
 .aw p.n{color:#8fa3c8;font-size:14px;margin:0 0 16px;max-width:560px}
 .aw a.l{color:#fff;font-weight:600;text-decoration:none;border-bottom:2px solid #f2b84b;padding-bottom:2px}
-.aw .r{display:grid;grid-template-columns:repeat(2,170px);gap:20px;justify-content:center}
+.aw .r{display:grid;grid-template-columns:repeat(3,150px);gap:18px;justify-content:center}
+.aw a.l+a.l{margin-left:22px}
+@media(max-width:520px){.aw .r{grid-template-columns:repeat(3,1fr);gap:10px}.aw a.l{display:inline-block;margin:0 0 10px}.aw a.l+a.l{margin-left:0}}
 .aw figure{display:flex;flex-direction:column;align-items:center;text-align:center}
-.aw img{height:280px;width:auto;display:block;border-radius:8px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
-@media(max-width:480px){.aw img{height:220px}}
+.aw img{height:250px;max-width:100%;width:auto;display:block;border-radius:8px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+@media(max-width:520px){.aw img{height:auto;width:100%}}
 @media(max-width:820px){.aw .r{order:-1}}
-.awp{display:inline-block;text-decoration:none;font-size:14px;font-weight:600;color:#7a4b00;background:linear-gradient(90deg,#fff4d6,#fde7b0);border:1px solid #f2c56b;border-radius:999px;padding:6px 14px;margin:0 0 14px}.awp:hover{border-color:#d99a1e}
+.awp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 16px;text-decoration:none;font-size:13.5px;line-height:1.3;color:#1e293b;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 14px;margin:0 0 16px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:border-color .15s,box-shadow .15s}
+.awp:hover{border-color:#cbd5e1;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.awp .awt{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0f2b5b;padding-right:16px;border-right:1px solid #e2e8f0}
+.awp .awi{display:inline-flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}
+.awp .m{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.awp .m.g{background:radial-gradient(circle at 35% 30%,#fff3c4,#d4a017 60%,#a07400)}
+.awp .m.s{background:radial-gradient(circle at 35% 30%,#ffffff,#b8c0cc 60%,#7d8794)}
+.awp .m.b{background:radial-gradient(circle at 35% 30%,#ffe0c2,#c27a3e 60%,#8a4f1f)}
+@media(max-width:480px){.awp .awt{flex-basis:100%;border-right:0;padding-right:0}}
 .aw figcaption{margin-top:12px;line-height:1.35}.aw figcaption b{display:block;font-size:15px;color:#f6e7c1}.aw figcaption span{display:block;font-size:13.5px;color:#a9bbdc}
 table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{padding:10px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
@@ -294,16 +304,16 @@ def trang(L):
 <header><div class="w"><a class="brand" href="/">ISA Calculator</a><nav aria-label="Menu">{nav}</nav></div></header>
 <div class="hero"><div class="w">
 <div>
-<a class="awp" href="#huy-chuong">{e(L['hero_aw'])}</a>
+<a class="awp" href="#huy-chuong"><span class="awt">{e(L['hero_aw'][0])}</span>{''.join(f'<span class="awi" title="{e(t)}"><i class="m {c}"></i>{e(n)}</span>' for c, n, t in L['hero_aw'][1])}</a>
 <p class="eyebrow">{e(L['eyebrow'])}</p>
 <h1>{e(L['h1'])}</h1>
 <p class="lead">{nb(L['lead'])}</p>
 <div class="btns"><a class="btn p" href="/" data-may="isa990">{e(L['cta'])}</a><a class="btn s" href="#anh">{e(L['cta2'])}</a></div>
 <p class="note">{nb(L['note'])}</p>
 </div>
-<figure><img src="/anh-isacal-990/may.webp" width="500" height="1031" alt="{e(L['hero_alt'])}" fetchpriority="high"><figcaption>{e(L['hero_cap'])}</figcaption></figure>
+<figure><img src="/anh-isacal-990/may.webp" width="500" height="1031" alt="{e(L['hero_alt'])}" fetchpriority="high"></figure>
 </div></div>
-<section class="aw" id="huy-chuong"><div class="w"><div><p class="k">{e(L['aw_kick'])}</p><h2>{e(L['aw_h'])}</h2><p class="t">{nb(L['aw_p'])}</p><p class="n">{nb(L['aw_note'])}</p><a class="l" href="{L['aw_link'][0]}">{e(L['aw_link'][1])} →</a></div>
+<section class="aw" id="huy-chuong"><div class="w"><div><p class="k">{e(L['aw_kick'])}</p><h2>{e(L['aw_h'])}</h2><p class="t">{nb(L['aw_p'])}</p><p class="n">{nb(L['aw_note'])}</p><a class="l" href="{L['aw_link2'][0]}">{e(L['aw_link2'][1])} →</a> <a class="l" href="{L['aw_link'][0]}">{e(L['aw_link'][1])} →</a></div>
 <div class="r">{''.join(f'<figure><img src="/anh-giai-dau-2026/{f}.webp" width="560" height="1160" alt="{e(t1 + ' · ' + t2)}" loading="lazy"><figcaption><b>{e(t1)}</b><span>{e(t2)}</span></figcaption></figure>' for f, t1, t2 in L['aw_r'])}</div></div></section>
 <main class="w">
 <section id="tinh-nang"><h2>{e(L['h_feat'])}</h2><p class="intro">{nb(L['feat_intro'])}</p><dl class="feats">{feats}</dl></section>
