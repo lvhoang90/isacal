@@ -3816,6 +3816,8 @@ const NB=(()=>{
   const selR=()=>SA&&cur&&SA.row===cur.row&&SA.i!==cur.i?[Math.min(SA.i,cur.i),Math.max(SA.i,cur.i)]:null;
   function markSel(){const r=selR();if(!r||!EM)return;const rid=EM.reg.indexOf(cur.row),box=txl.querySelector(`[data-j="${ed}"]`);if(!box||rid<0)return;
     box.querySelectorAll(`[data-r="${rid}"]`).forEach(el=>{const i=+el.dataset.i;if(i>=r[0]&&i<r[1])el.classList.add('tsel')})}
+  let BUF=null;const keep=(txt,doc)=>{BUF={txt,doc}};
+  function selPart(){const r=selR();return r?cur.row.slice(r[0],r[1]):null}
   function delSelT(){const r=selR();SA=null;if(!r)return false;cur.row.splice(r[0],r[1]-r[0]);cur.i=r[0];return true}
   function liftSel(){if(!SA||!cur)return;let g=0;while(cur.row!==SA.row&&g++<40){const p=EM&&EM.par.get(cur.row);if(!p)break;cur={row:p.row,i:p.i+(p.row===SA.row&&p.i>=SA.i?1:0)}}if(cur.row!==SA.row)cur={...SA}}
   const texts=()=>page().texts||(page().texts=[]);
@@ -3875,14 +3877,15 @@ const NB=(()=>{
     changed()});
   tin.addEventListener('compositionupdate',e=>{prevw=e.data||'';renderTexts()});
   tin.addEventListener('compositionend',e=>{prevw='';if(ed>=0&&cur&&e.data)delSelT();if(ed>=0&&cur)for(const ch of (e.data||''))insChar(ch);tin.value=SENT;changed()});
-  tin.addEventListener('paste',e=>{e.preventDefault();if(ed<0||!cur)return;const dt=e.clipboardData||window.clipboardData;if(!dt)return;
+  tin.addEventListener('paste',e=>{e.preventDefault();if(ed<0||!cur)return;const d0=e.clipboardData||window.clipboardData;if(!d0)return;
+    let dt=d0;try{const pl=d0.getData('text/plain')||d0.getData('text');if(BUF&&pl===BUF.txt&&!d0.getData('text/x-isa-doc'))dt={getData:t=>t==='text/x-isa-doc'?BUF.doc:d0.getData(t)}}catch(x){}
     delSelT();let ns;try{ns=MP.fromClipboard(dt)}catch(err){ns=null}
     if(!ns){for(const ch of (dt.getData('text')||'').replace(/\r/g,''))insChar(ch);changed();return}
     if(parOf(cur.row))ns=ns.map(n=>n.t==='br'?{t:'c',v:' '}:n);
     cur.row.splice(cur.i,0,...ns);cur.i+=ns.length;changed()});
   tin.addEventListener('cut',e=>{if(ed<0||!cur)return;e.preventDefault();const r=selR();if(!r)return;const part=JSON.parse(JSON.stringify(cur.row.slice(r[0],r[1])));
-    e.clipboardData.setData('text/plain',MP.toTxt(part));try{e.clipboardData.setData('text/x-isa-doc',MP.toDoc({nodes:part}))}catch(x){}delSelT();changed()});
-  tin.addEventListener('copy',e=>{if(ed<0)return;const r=selR();if(r){e.preventDefault();const part=cur.row.slice(r[0],r[1]);e.clipboardData.setData('text/plain',MP.toTxt(part));try{e.clipboardData.setData('text/x-isa-doc',MP.toDoc({nodes:part}))}catch(x){}return}
+    keep(MP.toTxt(part),MP.toDoc({nodes:part}));e.clipboardData.setData('text/plain',BUF.txt);try{e.clipboardData.setData('text/x-isa-doc',BUF.doc)}catch(x){}delSelT();changed()});
+  tin.addEventListener('copy',e=>{if(ed<0)return;const r=selR();if(r){e.preventDefault();const part=cur.row.slice(r[0],r[1]);keep(MP.toTxt(part),MP.toDoc({nodes:part}));e.clipboardData.setData('text/plain',BUF.txt);try{e.clipboardData.setData('text/x-isa-doc',BUF.doc)}catch(x){}return}
     const b=texts()[ed];if(!b)return;e.preventDefault();const k=MP.toDoc(b);e.clipboardData.setData('text/plain',b.nodes?MP.toTxt(b.nodes):k);try{e.clipboardData.setData('text/x-isa-doc',k)}catch(x){}});
   tin.addEventListener('keydown',e=>{if(ed<0||!cur||e.isComposing)return;const k=e.key;
     if(k==='Escape'&&!selR()){e.preventDefault();finishEdit();return}
@@ -4150,9 +4153,13 @@ const NB=(()=>{
     texts().push({x:Math.round(30*CM/10),y,s,c:st.color,nodes:MP.doc(src)});renderTexts();save();showY(y)}
   /* Dán (09/12/2026): dán vào giấy khi chưa mở khối chữ (menu chuột phải "Dán", hoặc Ctrl+V sau khi bấm vào giấy): mở khối chữ mới rồi dán như khi đang gõ */
   function pasteAt(dt,p){if(!dt)return;if(ed<0){if(!p){const R=visRect();p=[R.vx+40,R.vy+60]}newText(p)}
-    const ev=new Event('paste',{bubbles:true,cancelable:true});Object.defineProperty(ev,'clipboardData',{value:dt});tin.dispatchEvent(ev)}
+    const ev=new Event('paste',{bubbles:true,cancelable:true});Object.defineProperty(ev,'clipboardData',{value:dt});tin.dispatchEvent(ev);if(ed>=0)focusTin()}
   const lastPt={p:null,t:0};paper.addEventListener('pointerdown',e=>{lastPt.p=pt(e);lastPt.t=Date.now()},true);document.addEventListener('pointerdown',e=>{if(!paper.contains(e.target))lastPt.p=null},true);
-  return{pasteAt,lastPt,ptOf:e=>pt(e),resize,st,inst,toggleInst,setTool,place,visRect,CM,bottom,showY,addText,size:()=>[W,H],saveNow:()=>{clearTimeout(svT);wr()},fxList:()=>FX,fxIns:(t,j)=>{fxTab=t;buildFx();ins(FX[t][j])},showTab}
+  const txApi={done:()=>finishEdit(),on:()=>ed>=0&&!!cur,sel:()=>!!selR(),
+    copy:async cut=>{if(ed<0||!cur)return false;const b=texts()[ed];const part=selPart()||(cut?null:b.nodes);if(!part)return false;const c=JSON.parse(JSON.stringify(part));keep(MP.toTxt(c),MP.toDoc({nodes:c}));
+      let ok=true;try{await navigator.clipboard.writeText(BUF.txt)}catch(x){ok=false}if(cut){delSelT();changed()}focusTin();return ok},
+    all:()=>{if(ed<0)return;const b=texts()[ed];SA={row:b.nodes,i:0};cur={row:b.nodes,i:b.nodes.length};renderTexts();focusTin()}};
+  return{tx:txApi,pasteAt,lastPt,ptOf:e=>pt(e),resize,st,inst,toggleInst,setTool,place,visRect,CM,bottom,showY,addText,size:()=>[W,H],saveNow:()=>{clearTimeout(svT);wr()},fxList:()=>FX,fxIns:(t,j)=>{fxTab=t;buildFx();ins(FX[t][j])},showTab}
 })();
 function shell(){const b=$('#fs');b.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})};
   document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;b.innerHTML=on?TBI.fsx:TBI.fs;b.title=on?'Thoát toàn màn hình (F11)':'Toàn màn hình (F11)'});
@@ -4818,7 +4825,7 @@ const GR=(()=>{
 /* ================= KHUNG ỨNG DỤNG: thanh tiêu đề, ribbon, thanh trạng thái, tìm lệnh, menu chuột phải, Giới thiệu ================= */
 const TBI=(()=>{const s=(p,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   return{save:s('<path d="M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="5" rx=".6"/>'),
-    undo:s('<path d="M9 6 4.5 10.5 9 15"/><path d="M5 10.5h9a5 5 0 0 1 0 10h-3"/>'),
+    undo:s('<path d="M9 6 4.5 10.5 9 15"/><path d="M5 10.5h9a5 5 0 0 1 0 10h-3"/>'),cut:s('<circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M7.9 16.2 17 4M16.1 16.2 7 4"/>'),paste:s('<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><rect x="9" y="3" width="6" height="3.2" rx="1"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>'),copy:s('<rect x="8.5" y="8.5" width="11" height="12" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>'),
     redo:s('<path d="m15 6 4.5 4.5L15 15"/><path d="M19 10.5h-9a5 5 0 0 0 0 10h3"/>'),
     padd:s('<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14h6"/>'),
     auto:s('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),
@@ -5134,9 +5141,12 @@ const GUIDE=[
   /* --- menu chuột phải --- */
   const cm=$('#ctxmenu');
   const mi=(t,f,ic,k,dis)=>({t,f,ic,k,dis});
+  const MAC=/Mac/.test(navigator.platform||'');let ctxCalc=false;
   function ctxItems(){const st=NB.st,p=st.pages[st.cur];return[
     mi('Hoàn tác',()=>click('#undo'),TBI.undo,'Ctrl+Z',!p.ops.length),mi('Làm lại',()=>click('#redo'),TBI.redo,'Ctrl+Y',!(p.redo&&p.redo.length)),'-',
-    mi('Dán',()=>pasteMenu(),TBI.paste||'',/Mac/.test(navigator.platform||'')?'⌘V':'Ctrl+V'),'-',
+    ...(ctxCalc?[mi('Sao chép kết quả',()=>window.lcdCopy&&lcdCopy(),TBI.copy||'',(MAC?'⌘':'Ctrl+')+'C'),mi('Dán vào máy tính',()=>window.lcdPaste&&lcdPaste(),TBI.paste||'',(MAC?'⌘':'Ctrl+')+'V'),'-']:[]),
+    ...(NB.tx.on()?[mi('Cắt',()=>NB.tx.copy(true),TBI.cut||'',(MAC?'⌘':'Ctrl+')+'X',!NB.tx.sel()),mi(NB.tx.sel()?'Sao chép':'Sao chép cả khối',()=>NB.tx.copy(false),TBI.copy||'',(MAC?'⌘':'Ctrl+')+'C')]:[]),
+    mi('Dán',()=>pasteMenu(),TBI.paste||'',(MAC?'⌘':'Ctrl+')+'V'),...(NB.tx.on()?[mi('Chọn tất cả',()=>NB.tx.all(),'',(MAC?'⌘':'Ctrl+')+'A')]:[]),'-',
     {mini:'t'},{mini:'c'},'-',
     mi('Thêm tờ mới',()=>click('#padd'),TBI.padd),mi('Xóa tờ này',()=>click('#clr'),TBI.trash),
     mi('Phóng to',()=>click('#zin'),TBI.zin),mi('Thu nhỏ',()=>click('#zout'),TBI.zout),mi('Vừa trang',()=>click('#zres'),TBI.fit),'-',
@@ -5169,7 +5179,7 @@ const GUIDE=[
     if(tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT'||t.isContentEditable||cm.contains(t))return;
     const s=getSelection&&getSelection();if(s&&!s.isCollapsed&&String(s).trim())return;
     if(e.pointerType==='touch'||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents))return;
-    e.preventDefault();ctxPt=$('#paper').contains(t)?NB.ptOf(e):null;openCtx(e.clientX,e.clientY)});
+    e.preventDefault();ctxPt=$('#paper').contains(t)?NB.ptOf(e):null;ctxCalc=!!(t.closest&&t.closest('#calc'));openCtx(e.clientX,e.clientY)});
   cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;closeCtx();
     if(b.dataset.mt){const k=b.dataset.mt;if(k==='go')showRb('ct');else click(`#tools [data-t="${k}"],#tools2 [data-t="${k}"]`)}
     else if(b.dataset.mc)click(`#colors [data-c="${b.dataset.mc}"]`);else if(b.dataset.a)acts[+b.dataset.a]()});
@@ -7425,7 +7435,7 @@ function textItems(s){s=s.replace(/\s+/g,'').replace(/\\times/g,'×').replace(/\
   return it}
 async function paste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}
   if(!t){t=prompt(vi()?'Dán biểu thức vào đây:':'Paste expression:')||''}if(!t)return;pasteText(t)}
-function pasteText(t){
+function pasteText(t){if(S.screen==='cas'&&typeof CAS!=='undefined'&&CAS.put){CAS.put(String(t).replace(/\s*\n\s*/g,' ').trim());return}
   const items=textItems(t);if(!items.length)return;S.screen='calc';if(S.shown){S.ed=new Ed();S.shown=false}S.err=null;for(const x of items)S.ed.insert(x);render()}
 function copy(t,b){const ok=()=>note(vi()?'Đã chép':'Copied'),no=()=>{prompt(vi()?'Chép thủ công:':'Copy:',t)};
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,no);else no()}
@@ -7474,11 +7484,15 @@ document.addEventListener('click',e=>{if(!e.target.closest('#lcdpop')&&!e.target
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();const w=document.getElementById('skinbox');if(w)w.remove()}});
 window.lcdLatex=latex;window.lcdPlain=plain;window.lcdTextItems=textItems;
 /* Ctrl+C, Ctrl+X, Ctrl+V khi đang dùng máy tính (12/12/2026): C chép kết quả (chưa có kết quả thì chép biểu thức), X chép biểu thức rồi xóa, V dán biểu thức */
-let calcAct=false;document.addEventListener('pointerdown',e=>{calcAct=!!(e.target&&e.target.closest&&e.target.closest('#calc'))&&!(e.target.closest('#lcdpop'))},true);
+let calcAct=false;document.addEventListener('pointerdown',e=>{calcAct=!!(e.target&&e.target.closest&&e.target.closest('#calc'))&&!(e.target.closest('#lcdpop'));
+  if(calcAct&&window.NB&&NB.tx&&NB.tx.on())NB.tx.done()},true);
+const casTxt=()=>{if(S.screen!=='cas'||typeof CAS==='undefined')return null;const K=CAS.st;if(K.ed)return K.ed;const o=K.h[K.sel>=0?K.sel:K.h.length-1];return o?String(o.err?o.i:(o.s||o.i)||''):''};
+const calcTxt=()=>{const c=casTxt();return c!=null?c:(resTxt()||seqText(exprSeq()))};
+window.lcdPaste=paste;window.lcdCopy=()=>{const t=calcTxt();if(t)copy(t);else note(vi()?'Chưa có gì để chép':'Nothing to copy')};
 const calcOk=e=>{if(!calcAct||typeof S==='undefined'||S.off)return false;const t=e.target,tn=t&&t.tagName||'';if(tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT'||(t&&t.isContentEditable))return false;
   const g=getSelection();return !(g&&!g.isCollapsed&&String(g).trim())};
-document.addEventListener('copy',e=>{if(!calcOk(e)||!e.clipboardData)return;const t=resTxt()||seqText(exprSeq());if(!t)return;e.preventDefault();e.stopImmediatePropagation();e.clipboardData.setData('text/plain',t);note(vi()?'Đã chép':'Copied')},true);
-document.addEventListener('cut',e=>{if(!calcOk(e)||!e.clipboardData)return;const t=seqText(exprSeq());if(!t)return;e.preventDefault();e.stopImmediatePropagation();e.clipboardData.setData('text/plain',t);S.ed=new Ed();S.shown=false;S.err=null;render();note(vi()?'Đã cắt':'Cut')},true);
+document.addEventListener('copy',e=>{if(!calcOk(e)||!e.clipboardData)return;const t=calcTxt();if(!t)return;e.preventDefault();e.stopImmediatePropagation();e.clipboardData.setData('text/plain',t);note(vi()?'Đã chép':'Copied')},true);
+document.addEventListener('cut',e=>{if(!calcOk(e)||!e.clipboardData||S.screen==='cas')return;const t=seqText(exprSeq());if(!t)return;e.preventDefault();e.stopImmediatePropagation();e.clipboardData.setData('text/plain',t);S.ed=new Ed();S.shown=false;S.err=null;render();note(vi()?'Đã cắt':'Cut')},true);
 document.addEventListener('paste',e=>{if(!calcOk(e)||!e.clipboardData||S.screen==='cas'||S.screen==='grid')return;const t=e.clipboardData.getData('text/plain');if(!t)return;e.preventDefault();e.stopImmediatePropagation();pasteText(t)},true);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
