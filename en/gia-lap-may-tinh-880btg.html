@@ -112,7 +112,7 @@ kbd{font:14px ui-monospace,Consolas,monospace;border:1px solid var(--vien);borde
 </div></footer>
 <script>
 /* Buttons that open the app with a model chosen: the app reads the model from localStorage 'mtct-model' (same domain) and the interface language from 'isa-lang'. */
-document.addEventListener('click',function(ev){var a=ev.target.closest('a[data-may],a[href="/"]');if(!a)return;try{var m=a.getAttribute('data-may');if(m)localStorage.setItem('mtct-model',m);localStorage.setItem('isa-lang','en')}catch(x){}});
+document.addEventListener('click',function(ev){var a=ev.target.closest('a[data-may],a[href="/"],a[href^="/?"]');if(!a)return;try{var m=a.getAttribute('data-may');if(m)localStorage.setItem('mtct-model',m);localStorage.setItem('isa-lang','en')}catch(x){}});
 </script>
 </body>
 </html>

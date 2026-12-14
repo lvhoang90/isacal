@@ -26,15 +26,15 @@ VI = dict(
     h_feat='Tính năng',
     feat_intro='Máy cầm tay thông thường cho ra số thập phân. ISACAL 990VN PLUS cho ra dạng đúng, kèm lời giải từng bước, và ghi rõ kết quả nào đã chứng minh, kết quả nào mới là nhận dạng.',
     feats=[
-        ('Đại số ký hiệu', 'Rút gọn, khai triển, phân tích nhân tử; giải phương trình, hệ và bất phương trình kèm điều kiện xác định và thử lại nghiệm; đạo hàm, nguyên hàm, tích phân, giới hạn một phía, Taylor, ma trận, trị riêng dạng đúng.', 'sin(x)>1/2'),
-        ('Nhận dạng hằng số', 'Tìm dạng đúng của một số thập phân dài theo ζ(3), ζ(5), hằng số Catalan, ϖ, Li₄(1/2), ln 2, γ… bằng thuật toán LLL và PSLQ. Chỉ nhận khi còn dư ít nhất 15 chữ số kiểm chứng.', 'nhandang(…)'),
-        ('Tích phân suy rộng', 'Cận vô cực, điểm kỳ dị, hàm dao động, đỉnh nhọn hẹp, hàm Dirac δ. Tích phân không tồn tại thì báo phân kỳ.', 'tp(sin(x)/x,0,inf)'),
+        ('Đại số ký hiệu', 'Rút gọn, khai triển, phân tích nhân tử; giải phương trình, hệ và bất phương trình kèm điều kiện xác định và thử lại nghiệm; đạo hàm, nguyên hàm, tích phân, giới hạn một phía, Taylor đến bậc 150, ma trận, trị riêng dạng đúng.', 'sin(x)>1/2'),
+        ('Nhận dạng hằng số', 'Tìm dạng đúng của một số thập phân dài theo ζ(3), ζ(5), hằng số Catalan, ϖ, Li₄(1/2), ln 2, ln 3, √2, √3, √5, γ… bằng thuật toán LLL và PSLQ. Chỉ nhận khi còn dư ít nhất 15 chữ số kiểm chứng.', 'nhandang(…)'),
+        ('Tích phân suy rộng', 'Cận vô cực, điểm kỳ dị, hàm dao động, đỉnh nhọn hẹp, hàm Dirac δ. Tích phân có trị tuyệt đối tự tách đoạn tại nghiệm; sinᵐx·cosⁿx trên [0, π/2] ra dạng đúng. Tích phân không tồn tại thì báo phân kỳ.', 'tp(sin(x)/x,0,inf)'),
         ('Chuỗi vô hạn', 'Euler–Maclaurin, chuỗi đan dấu, chuỗi có giai thừa, chuỗi chứa số điều hòa, chuỗi hội tụ rất chậm; có tiêu chuẩn phân kỳ.', 'sum(1/n!,n,0,inf)'),
-        ('Số học số lớn', 'Số nguyên không giới hạn độ dài, lũy thừa tầng theo môđun, ƯCLN, BCNN, phi Euler, phân tích thừa số, điểm nguyên trên đường cong elliptic, phương trình Mordell.', 'mordell(17)'),
+        ('Số học số lớn', 'Số nguyên không giới hạn độ dài, lũy thừa tầng theo môđun, ƯCLN, BCNN, phi Euler, phân tích thừa số (Fermat, ECM, sàng bậc hai), phương trình Pell x² − D·y² = N, điểm nguyên trên đường cong elliptic, phương trình Mordell kèm chứng minh vô nghiệm bằng đồng dư khi được.', 'mordell(17)'),
         ('Phương trình vi phân', 'Phương trình và hệ phương trình vi phân, biến đổi Laplace và Laplace ngược, đạo hàm hàm ẩn, đạo hàm tại điểm có xét hai phía.', 'dhd(x^(1/3),x,-8)'),
         ('Đồ thị 2D và hình 3D', 'Đồ thị hàm, phương trình ẩn, tham số, tọa độ cực; tìm nghiệm, cực trị, giao điểm; vẽ miền nghiệm. Hình không gian: khoảng cách, góc, thể tích.', 'vemien(x+y<=4; x>=0; y>=0)'),
         ('Lời giải từng bước', 'Dựng từ CAS, không dùng AI: tích phân, Taylor, tổng, ƯCLN, BCNN… Chép hoặc xuất ra Word.', 'buoc(…)'),
-        ('AI giải toán', 'Gõ hoặc chụp ảnh đề; AI giải từng bước và đưa dòng lệnh để bấm lại trên ISACAL. Lịch sử bài giải lưu trên máy.', ''),
+        ('AI giải toán', 'Gõ hoặc chụp ảnh đề, chọn một trong 4 cách học: giải đầy đủ, gợi ý từng bước, hướng dẫn hỏi đáp, kiểm tra bài làm của em. Đáp án của AI được lõi CAS đối chiếu ngay trên máy: Khớp, Lệch hoặc Chưa kiểm được.', ''),
         ('Đơn vị và hằng số', 'Đổi đơn vị theo quy ước Việt Nam hoặc quốc tế, hằng số khoa học, bảng tuần hoàn.', 'doi(…)'),
     ],
     h_shots='Ảnh chụp màn hình',
@@ -51,17 +51,17 @@ VI = dict(
            ('Phương trình Mordell', 'y² = x³ + 17: 8 cặp nghiệm với |x| ≤ 10⁶ (dòng kết quả dài bị cắt trên màn hình)')],
     shot_alt='ISACAL 990VN PLUS giải: ',
     shots_note='',
-    hero_aw=('ISA CALC Championship 2026', (('g','Vàng H3','Huy chương vàng H3 Giải toán'),('s','Bạc H2','Huy chương bạc H2 Chính xác'),('b','Đồng H1','Huy chương đồng H1 Tốc độ'))),
-    aw_kick='ISA CALC Championship 2026 · Mùa giải đầu tiên', aw_h='Ba huy chương tại giải vô địch quốc tế', aw_p='Ở bảng W, ISACAL 990VN PLUS giành huy chương vàng hạng mục H3 Giải toán trên máy tính cầm tay (100/100 câu đúng, đồng hạng nhất với SymPy, ngày 12/12/2026), huy chương bạc hạng mục H2 Chính xác (29 câu đúng, không bỏ câu nào) và huy chương đồng hạng mục H1 Tốc độ (28 câu đúng, mỗi câu dưới 0,5 giây), ngày 11/12/2026.', aw_r=(('ribbon-h3-vang-isacal-990', 'Huy chương vàng', 'H3 Giải toán'), ('ribbon-h2-bac-isacal-990', 'Huy chương bạc', 'H2 Chính xác'), ('ribbon-h1-dong-isacal-990', 'Huy chương đồng', 'H1 Tốc độ')), aw_note='Giải do Viện ISA, đơn vị phát triển ISACAL, tổ chức; đề và đáp án do trọng tài độc lập soạn, chấm mù.', aw_link=('/giai-dau-2026', 'Kết quả H1, H2'), aw_link2=('/giai-dau-2026-h3', 'Kết quả H3 và đề thi'),
+    hero_aw=('ISA CALC Championship 2026', (('g','4 vàng','4 huy chương vàng: H3, H5, H8, H9'),('s','5 bạc','5 huy chương bạc: H2, H4, H6, H10, H11'),('b','2 đồng','2 huy chương đồng: H1, H12'))),
+    aw_kick='ISA CALC Championship 2026 · Mùa giải đầu tiên', aw_h='Huy chương tại giải vô địch quốc tế', aw_p='Ở bảng W gồm 12 hạng mục, ISACAL 990VN PLUS xếp thứ hai toàn đoàn với 4 vàng (H3, H5, H8, H9), 5 bạc và 2 đồng, sau SymPy là đội giành vàng cả 12 hạng mục. Cả bốn tấm vàng đều là đồng hạng nhất với SymPy. Ở trận All-Stars cuối mùa, ISACAL đạt 940/1200 điểm, xếp thứ ba và nhận danh hiệu Master of the Calc 2026.', aw_r=(('ribbon-h3-vang-isacal-990', 'Vàng', 'H3 Giải toán'), ('ribbon-h8-vang-isacal-990', 'Vàng', 'H8 Matrix Master'), ('ribbon-h2-bac-isacal-990', 'Bạc', 'H2 Chính xác'), ('ribbon-h4-bac-isacal-990', 'Bạc', 'H4 Giải tích'), ('ribbon-h6-bac-isacal-990', 'Bạc', 'H6 Số học'), ('ribbon-h1-dong-isacal-990', 'Đồng', 'H1 Tốc độ')), aw_note='Giải do Viện\u00a0ISA, đơn\u00a0vị phát\u00a0triển ISACAL, tổ\u00a0chức; đề và đáp\u00a0án do trọng\u00a0tài độc\u00a0lập soạn, chấm\u00a0mù.', aw_kq='Kết quả từng hạng mục', aw_as=('ribbon-all-stars-isacal-990', 'Master of the Calc 2026', 'All-Stars · hạng 3 · 940/1200'), aw_link4=('/giai-dau-2026-tong-sap', 'Tổng sắp, All-Stars'),
     h_src='Mã nguồn và trích dẫn', src_lic='Phần mềm tự do theo giấy phép GPL-3.0-or-later, tác giả Lương Việt Hoàng.', src_code='Mã nguồn', src_doi='DOI (Zenodo, chung mọi phiên bản)', src_cite='Trích dẫn (APA 7)', cite_txt=('Lương, V. H. (2026). ', 'ISA Calculator (ISACAL 990VN PLUS)', ' (Phiên bản v1.0.0) [Phần mềm máy tính]. Zenodo. '),
     h_trust='Độ tin cậy',
     trust_intro='Lõi tính chỉ trả kết quả đã chứng minh hoặc đã tự kiểm; không bảo đảm được thì nói rõ.',
     trust=[('Nhãn kết quả', '“Tính đúng” khi có chứng minh; “nhận dạng, chưa chứng minh” khi dạng đúng tìm bằng PSLQ; kết quả số ghi số chữ số tin được.'),
            ('Tự đối chiếu', 'Dạng đúng chỉ được nhận khi khớp với giá trị số máy tự tính ở độ chính xác cao, kể cả kết quả từ thư viện hỗ trợ.'),
-           ('Giới hạn', 'Phân tích thừa số quá lâu thì trả phần đã tách và ghi rõ hợp số còn lại; điểm nguyên chỉ khẳng định trong phạm vi đã quét.'),
-           ('Kiểm thử', 'Hơn 3.000 ca kiểm thử tự động cho các mô-đun của lõi tính, đối chiếu SymPy và mpmath.')],
-    h_cmp='Thi đấu',
-    cmp='Vòng 1 giải đấu giải toán trên máy tính do Viện ISA tổ chức (10/12/2026, 40 câu, đáp án SymPy, mpmath kiểm lại): ISACAL 990 bằng điểm chính xác với Giac, 802/820, xếp thứ ba chung cuộc vì tốc độ; Giac hạng nhất. Thí sinh khác gồm PARI/GP, Compute Engine, nerdamer-prime, Algebrite, math.js và mô phỏng fx-580VN X, fx-570VN PLUS, fx-880BTG. ISACAL là dự án của Viện ISA.',
+           ('Giới hạn', 'Hết giờ hoặc không chắc thì báo chưa giải được, không trả vô nghiệm. Phân tích thừa số quá lâu thì trả phần đã tách và ghi rõ hợp số còn lại; điểm nguyên chỉ khẳng định trong phạm vi đã quét.'),
+           ('Kiểm thử', 'Hơn 3.000 ca kiểm thử tự động cho các mô-đun của lõi tính, đối chiếu SymPy và mpmath; bộ hồi quy trên đề công khai của mùa giải 2026 chạy lại sau mỗi lần sửa lõi.')],
+    h_cmp='Sau mùa giải',
+    cmp='Sau ISA CALC Championship 2026, lõi được nâng cấp theo những câu máy làm sai. Đo lại ngày 13/12/2026 trên đề đã công khai, dùng đúng bộ chạy, giới hạn giờ và bộ chấm của giải: All-Stars từ 52 lên 58/60 câu, H7 Giải phương trình từ 16 lên 30/30, H11 Nhận dạng hằng số từ 14 lên 30/30. Đây là số đo nội bộ, chỉ chạy lại ISACAL; các đội khác không chạy lại nên không dùng để so sánh. Kết quả chính thức của giải giữ nguyên.',
     h_spec='Thông số',
     spec=[('Dòng máy', 'ISACAL 990VN PLUS, máy giả lập của Viện ISA, bố cục phím theo dòng ClassWiz CW'),
           ('Chế độ', 'Các chế độ tính của ClassWiz, thêm Bảng tính, CAS, Đồ thị 2D, Hình không gian 3D'),
@@ -70,14 +70,14 @@ VI = dict(
           ('Thống kê', 'Đến 100 000 dòng, dán dữ liệu từ Excel'),
           ('Lõi tính', 'Mô-đun riêng của Viện ISA trên nền nerdamer 2.1.0 và math.js 15.3.0 (Apache-2.0), Compute Engine 0.215.0 (MIT), chạy trong Web Worker'),
           ('Nền tảng', 'Trình duyệt trên máy tính, điện thoại, máy tính bảng; cài như ứng dụng (PWA); dùng ngoại tuyến sau lần mở đầu, trừ AI giải toán'),
-          ('Thi cử', 'Không dùng để thi: ứng dụng khóa Thi thử và Vào bài khi chọn máy này'),
+          ('Thi cử', 'Mặc định không dùng để thi: ứng dụng khóa Thi thử và Vào bài khi chọn máy này. Riêng bài giao mà thầy cô bật Chế độ thi và cho phép CAS thì học sinh được dùng máy này'),
           ('Chi phí', 'Miễn phí, không quảng cáo')],
     end='Mở ứng dụng với ISACAL 990VN PLUS chọn sẵn. Bấm MENU, chọn CAS rồi gõ bài.',
     foot_org='Viện ISA', foot_author='Tác giả: NCS. ThS. Lương Việt Hoàng', gh=('https://github.com/lvhoang90/isacal/blob/main/README.vi.md', 'Mã nguồn mở trên GitHub'),
     foot_links=[('/gia-lap-may-tinh-580vn-x', 'Giả lập 580VN X'), ('/gia-lap-may-tinh-880btg', 'Giả lập 880BTG'),
                 ('/giay-nhap-toan-hoc-truc-tuyen', 'Giấy nháp toán học'), ('/cong-cu-day-hoc-toan-cho-giao-vien', 'Công cụ cho giáo viên'),
                 ('/cam-nang-cong-thuc-toan-ly-hoa-sinh', 'Cẩm nang công thức'), ('/huong-dan-giao-bai-kiem-tra-truc-tuyen', 'Giao bài, kiểm tra')],
-    checked='Nội dung đối chiếu với ứng dụng ngày 11/12/2026.',
+    checked='Nội dung đối chiếu với ứng dụng ngày 14/12/2026.',
     set_lang='',
 )
 
@@ -98,15 +98,15 @@ EN = dict(
     h_feat='Features',
     feat_intro='An ordinary handheld gives you decimals. ISACAL 990VN PLUS gives exact forms with step-by-step solutions, and states which results are proven and which are only recognized.',
     feats=[
-        ('Computer algebra', 'Simplify, expand, factor; solve equations, systems and inequalities with domain conditions and a check of every root; derivatives, antiderivatives, integrals, one-sided limits, Taylor series, matrices, exact eigenvalues.', 'sin(x)>1/2'),
-        ('Constant recognition', 'Finds an exact form for a long decimal in terms of ζ(3), ζ(5), Catalan\'s constant, ϖ, Li₄(1/2), ln 2, γ… using the LLL and PSLQ algorithms. A form is accepted only with at least 15 spare digits of agreement.', 'nhandang(…)'),
-        ('Improper integrals', 'Infinite limits, singularities, oscillating integrands, narrow spikes, the Dirac δ. Reports divergence when an integral does not exist.', 'tp(sin(x)/x,0,inf)'),
+        ('Computer algebra', 'Simplify, expand, factor; solve equations, systems and inequalities with domain conditions and a check of every root; derivatives, antiderivatives, integrals, one-sided limits, Taylor series up to order 150, matrices, exact eigenvalues.', 'sin(x)>1/2'),
+        ('Constant recognition', 'Finds an exact form for a long decimal in terms of ζ(3), ζ(5), Catalan\'s constant, ϖ, Li₄(1/2), ln 2, ln 3, √2, √3, √5, γ… using the LLL and PSLQ algorithms. A form is accepted only with at least 15 spare digits of agreement.', 'nhandang(…)'),
+        ('Improper integrals', 'Infinite limits, singularities, oscillating integrands, narrow spikes, the Dirac δ. Integrals with absolute values are split at the roots; sinᵐx·cosⁿx on [0, π/2] comes out in exact form. Reports divergence when an integral does not exist.', 'tp(sin(x)/x,0,inf)'),
         ('Infinite series', 'Euler–Maclaurin, alternating series, factorial series, series with harmonic numbers, very slowly converging series; divergence tests included.', 'sum(1/n!,n,0,inf)'),
-        ('Big-number arithmetic', 'Integers of any length, power towers modulo m, GCD, LCM, Euler\'s phi, factorisation, integer points on elliptic curves, Mordell equations.', 'mordell(17)'),
+        ('Big-number arithmetic', 'Integers of any length, power towers modulo m, GCD, LCM, Euler\'s phi, factorisation (Fermat, ECM, quadratic sieve), Pell equations x² − D·y² = N, integer points on elliptic curves, Mordell equations with a congruence proof of no solutions where one exists.', 'mordell(17)'),
         ('Differential equations', 'Differential equations and systems, Laplace and inverse Laplace transforms, implicit derivatives, derivatives at a point checked from both sides.', 'dhd(x^(1/3),x,-8)'),
         ('2D graphs and 3D solids', 'Functions, implicit, parametric and polar curves; roots, extrema, intersections; solution regions of inequalities. 3D solids: distances, angles, volumes.', 'vemien(x+y<=4; x>=0; y>=0)'),
         ('Step-by-step solutions', 'Built from the CAS, no AI involved: integrals, Taylor series, sums, GCD, LCM… Copy them or export to Word.', 'buoc(…)'),
-        ('AI solver', 'Type or photograph a problem; the AI solves it step by step and gives the commands to check it on ISACAL. Your history stays on your device.', ''),
+        ('AI solver', 'Type or photograph a problem and pick one of 4 ways to learn: full solution, step-by-step hints, guided questions, or checking your own work. The CAS engine checks the AI\'s answer on your device: Match, Mismatch or Not checked.', ''),
         ('Units and constants', 'Unit conversion under Vietnamese or international conventions, scientific constants, a periodic table.', 'doi(…)'),
     ],
     h_shots='Screenshots',
@@ -123,17 +123,17 @@ EN = dict(
            ('Mordell equation', 'y² = x³ + 17: 8 solution pairs for |x| ≤ 10⁶ (the long result line is cut off on screen)')],
     shot_alt='ISACAL 990VN PLUS solving: ',
     shots_note='The explanation lines under each result are currently in Vietnamese. “NHẬN DẠNG, chưa chứng minh” means “recognized, not proven”.',
-    hero_aw=('ISA CALC Championship 2026', (('g','Gold H3','Gold medal, H3 Problem Solving'),('s','Silver H2','Silver medal, H2 Precision'),('b','Bronze H1','Bronze medal, H1 Lightning'))),
-    aw_kick='ISA CALC Championship 2026 · The 1st Edition', aw_h='Three medals at the international championship', aw_p='In Division W, ISACAL 990VN PLUS won gold in H3 Problem Solving (100/100 correct, sharing first place with SymPy, 12 December 2026), silver in H2 Precision (29 correct, no question skipped) and bronze in H1 Lightning (28 correct, each under 0.5 seconds) on 11 December 2026.', aw_r=(('ribbon-h3-vang-isacal-990', 'Gold medal', 'H3 Problem Solving'), ('ribbon-h2-bac-isacal-990', 'Silver medal', 'H2 Precision'), ('ribbon-h1-dong-isacal-990', 'Bronze medal', 'H1 Lightning')), aw_note='The championship is organised by the ISA Institute, which also develops ISACAL; problems and answers were set by independent referees and graded blind.', aw_link=('/giai-dau-2026', 'H1, H2 results (in Vietnamese)'), aw_link2=('/giai-dau-2026-h3', 'H3 results and problems (in Vietnamese)'),
+    hero_aw=('ISA CALC Championship 2026', (('g','4 gold','4 gold medals: H3, H5, H8, H9'),('s','5 silver','5 silver medals: H2, H4, H6, H10, H11'),('b','2 bronze','2 bronze medals: H1, H12'))),
+    aw_kick='ISA CALC Championship 2026 · The 1st Edition', aw_h='Medals at the international championship', aw_p='Across the 12 categories of Division W, ISACAL 990VN PLUS finished second in the medal table with 4 gold (H3, H5, H8, H9), 5 silver and 2 bronze, behind SymPy, which won gold in all 12. All four golds were shared first places with SymPy. In the season-ending All-Stars, ISACAL scored 940/1200, placed third and earned the title Master of the Calc 2026.', aw_r=(('ribbon-h3-vang-isacal-990', 'Gold', 'H3 Problem Solving'), ('ribbon-h8-vang-isacal-990', 'Gold', 'H8 Matrix Master'), ('ribbon-h2-bac-isacal-990', 'Silver', 'H2 Precision'), ('ribbon-h4-bac-isacal-990', 'Silver', 'H4 King of Calculus'), ('ribbon-h6-bac-isacal-990', 'Silver', 'H6 King of Numbers'), ('ribbon-h1-dong-isacal-990', 'Bronze', 'H1 Lightning')), aw_note='The championship is organised by the ISA Institute, which also develops ISACAL; problems and answers were set by independent referees and graded blind.', aw_kq='Results by category (in Vietnamese)', aw_as=('ribbon-all-stars-isacal-990', 'Master of the Calc 2026', 'All-Stars · 3rd place · 940/1200'), aw_link4=('/giai-dau-2026-tong-sap', 'Medal table, All-Stars (in Vietnamese)'),
     h_src='Source code and citation', src_lic='Free software under the GPL-3.0-or-later licence, by Lương Việt Hoàng.', src_code='Source code', src_doi='DOI (Zenodo, all versions)', src_cite='Cite as (APA 7)', cite_txt=('Lương, V. H. (2026). ', 'ISA Calculator (ISACAL 990VN PLUS)', ' (Version v1.0.0) [Computer software]. Zenodo. '),
     h_trust='Reliability',
     trust_intro='The engine returns only results that are proven or self-checked, and says so when it cannot guarantee one.',
     trust=[('Result labels', '“Exact” when proven; “recognized, not proven” when the exact form comes from PSLQ; numerical results state how many digits are reliable.'),
            ('Self-checking', 'An exact form is accepted only if it matches the calculator\'s own high-precision value, including results from helper libraries.'),
-           ('Stated limits', 'If factorisation takes too long, it returns the factors found and names the composite left; integer points are claimed only within the searched range.'),
-           ('Testing', 'More than 3,000 automated test cases for the engine modules, checked against SymPy and mpmath.')],
-    h_cmp='Competition',
-    cmp='Round 1 of the calculator problem-solving tournament run by the ISA Institute (10 December 2026, 40 problems, answers from SymPy checked with mpmath): ISACAL 990 tied Giac on accuracy at 802/820 and placed third overall on speed; Giac won. Other entrants were PARI/GP, Compute Engine, nerdamer-prime, Algebrite, math.js and simulations of the fx-580VN X, fx-570VN PLUS and fx-880BTG. ISACAL is an ISA Institute project.',
+           ('Stated limits', 'On a timeout or when unsure it says it could not solve the problem, never “no solution”. If factorisation takes too long, it returns the factors found and names the composite left; integer points are claimed only within the searched range.'),
+           ('Testing', 'More than 3,000 automated test cases for the engine modules, checked against SymPy and mpmath; a regression suite on the published 2026 season problems runs after every engine change.')],
+    h_cmp='After the season',
+    cmp='After the ISA CALC Championship 2026 the engine was upgraded on the problems it had missed. Re-measured on 13 December 2026 on the published problems, with the tournament\'s own runner, time limits and scorer: All-Stars rose from 52 to 58 of 60, H7 Equation Solver from 16 to 30 of 30, H11 Constant Recognition from 14 to 30 of 30. This is an internal measurement of ISACAL only; the other entrants were not re-run, so it is not a comparison. The official results stand.',
     h_spec='Specifications',
     spec=[('Model', 'ISACAL 990VN PLUS, a software calculator by the ISA Institute, keys after the ClassWiz CW series'),
           ('Modes', 'ClassWiz calculation modes plus Spreadsheet, CAS, 2D Graph, 3D Geometry'),
@@ -142,12 +142,12 @@ EN = dict(
           ('Statistics', 'Up to 100,000 rows, paste from Excel'),
           ('Engine', 'ISA Institute modules on nerdamer 2.1.0 and math.js 15.3.0 (Apache-2.0), Compute Engine 0.215.0 (MIT), in a Web Worker'),
           ('Platforms', 'Any browser on computers, phones and tablets; installable (PWA); works offline after the first visit, except the AI solver'),
-          ('Exams', 'Not for exams: mock tests and assignments are locked when this model is selected'),
+          ('Exams', 'Not for exams by default: mock tests and assignments are locked when this model is selected. The exception is an assignment where the teacher turns on Exam mode and allows CAS'),
           ('Price', 'Free, no ads')],
     end='Open the app with ISACAL 990VN PLUS selected. Press MENU, choose CAS and type a problem.',
     foot_org='ISA Institute', foot_author='Author: Luong Viet Hoang', gh=('https://github.com/lvhoang90/isacal', 'Open source on GitHub'),
     foot_links=[],
-    checked='Content checked against the app on 11 December 2026.',
+    checked='Content checked against the app on 14 December 2026.',
     set_lang="localStorage.setItem('isa-lang','en');",
 )
 
@@ -212,12 +212,10 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px;font-weight:700;letter-spacing
 .aw p.t{color:#c9d6f0;margin:0 0 14px;max-width:560px}
 .aw p.n{color:#8fa3c8;font-size:14px;margin:0 0 16px;max-width:560px}
 .aw a.l{color:#fff;font-weight:600;text-decoration:none;border-bottom:2px solid #f2b84b;padding-bottom:2px}
-.aw .r{display:grid;grid-template-columns:repeat(3,150px);gap:18px;justify-content:center}
-.aw a.l+a.l{margin-left:22px}
-@media(max-width:520px){.aw .r{grid-template-columns:repeat(3,1fr);gap:10px}.aw a.l{display:inline-block;margin:0 0 10px}.aw a.l+a.l{margin-left:0}}
+.aw .r{display:flex;gap:26px;align-items:center;justify-content:center}
+.aw .ls{display:flex;flex-wrap:wrap;gap:14px 24px}
+.aw a.l{white-space:nowrap}.aw .k span{white-space:nowrap}.aw figcaption b,.aw figcaption span{white-space:nowrap}
 .aw figure{display:flex;flex-direction:column;align-items:center;text-align:center}
-.aw img{height:250px;max-width:100%;width:auto;display:block;border-radius:8px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
-@media(max-width:520px){.aw img{height:auto;width:100%}}
 @media(max-width:820px){.aw .r{order:-1}}
 .awp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 16px;text-decoration:none;font-size:13.5px;line-height:1.3;color:#1e293b;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 14px;margin:0 0 16px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:border-color .15s,box-shadow .15s}
 .awp:hover{border-color:#cbd5e1;box-shadow:0 2px 8px rgba(15,23,42,.08)}
@@ -228,7 +226,19 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px;font-weight:700;letter-spacing
 .awp .m.s{background:radial-gradient(circle at 35% 30%,#ffffff,#b8c0cc 60%,#7d8794)}
 .awp .m.b{background:radial-gradient(circle at 35% 30%,#ffe0c2,#c27a3e 60%,#8a4f1f)}
 @media(max-width:480px){.awp .awt{flex-basis:100%;border-right:0;padding-right:0}}
-.aw figcaption{margin-top:12px;line-height:1.35}.aw figcaption b{display:block;font-size:15px;color:#f6e7c1}.aw figcaption span{display:block;font-size:13.5px;color:#a9bbdc}
+.aw img{display:block;width:auto;max-width:100%;border-radius:6px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.aw .as img{height:340px;filter:drop-shadow(0 18px 34px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(242,184,75,.18))}
+.aw .nho{display:grid;grid-template-columns:repeat(3,96px);gap:16px 10px}
+.aw .nho img{height:150px}
+.aw figcaption{margin-top:10px;line-height:1.3}
+.aw figcaption b{display:block;font-size:13.5px;color:#f6e7c1}.aw figcaption span{display:block;font-size:12px;color:#a9bbdc}
+.aw .as figcaption{margin-top:14px}.aw .as figcaption b{font-size:17px;color:#f2b84b}.aw .as figcaption span{font-size:13px}
+.aw .ls{margin:0 0 12px}
+.aw .kq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:14px;color:#8fa3c8}
+.aw .kq span{flex-basis:100%;margin-bottom:2px}
+.aw .kq a{color:#e8edf7;text-decoration:none;border:1px solid rgba(242,184,75,.45);border-radius:999px;padding:3px 12px;font-weight:600;white-space:nowrap}
+.aw .kq a:hover{background:rgba(242,184,75,.15)}
+@media(max-width:520px){.aw .r{flex-direction:column;gap:22px}.aw .as img{height:320px}.aw .nho{grid-template-columns:repeat(3,1fr);gap:16px 8px;width:100%}.aw .nho img{height:auto;width:62%;margin:0 auto}.aw .nho figcaption span{white-space:normal}}
 table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{padding:10px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
 th{width:30%;font-weight:600;padding-right:20px}
@@ -240,6 +250,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-betwee
 footer a{color:var(--mute)}
 '''
 
+
+KQ = (('/giai-dau-2026', 'H1, H2'), ('/giai-dau-2026-h3', 'H3'), ('/giai-dau-2026-h4', 'H4'), ('/giai-dau-2026-h5', 'H5'), ('/giai-dau-2026-h6', 'H6'), ('/giai-dau-2026-h7', 'H7'), ('/giai-dau-2026-h8', 'H8'), ('/giai-dau-2026-h9', 'H9'), ('/giai-dau-2026-h10', 'H10'), ('/giai-dau-2026-h11', 'H11'), ('/giai-dau-2026-h12', 'H12'), ('/giai-dau-2026-all-stars', 'All-Stars'))
 
 def e(s):
     return html.escape(s, quote=True)
@@ -313,8 +325,8 @@ def trang(L):
 </div>
 <figure><img src="/anh-isacal-990/may.webp" width="500" height="1031" alt="{e(L['hero_alt'])}" fetchpriority="high"></figure>
 </div></div>
-<section class="aw" id="huy-chuong"><div class="w"><div><p class="k">{e(L['aw_kick'])}</p><h2>{e(L['aw_h'])}</h2><p class="t">{nb(L['aw_p'])}</p><p class="n">{nb(L['aw_note'])}</p><a class="l" href="{L['aw_link2'][0]}">{e(L['aw_link2'][1])} →</a> <a class="l" href="{L['aw_link'][0]}">{e(L['aw_link'][1])} →</a></div>
-<div class="r">{''.join(f'<figure><img src="/anh-giai-dau-2026/{f}.webp" width="560" height="1160" alt="{e(t1 + ' · ' + t2)}" loading="lazy"><figcaption><b>{e(t1)}</b><span>{e(t2)}</span></figcaption></figure>' for f, t1, t2 in L['aw_r'])}</div></div></section>
+<section class="aw" id="huy-chuong"><div class="w"><div><p class="k">{' · '.join(f'<span>{e(x)}</span>' for x in L['aw_kick'].split(' · '))}</p><h2>{e(L['aw_h'])}</h2><p class="t">{nb(L['aw_p'])}</p><p class="n">{nb(L['aw_note'])}</p><p class="ls"><a class="l" href="{L['aw_link4'][0]}">{e(L['aw_link4'][1])} →</a></p><p class="kq"><span>{e(L['aw_kq'])}</span>{''.join(f'<a href="{u}">{t}</a>' for u, t in KQ)}</p></div>
+<div class="r"><figure class="as"><img src="/anh-giai-dau-2026/{L['aw_as'][0]}.webp" width="560" height="1160" alt="{e(L['aw_as'][1] + ' · ' + L['aw_as'][2])}" loading="lazy"><figcaption><b>{e(L['aw_as'][1])}</b><span>{e(L['aw_as'][2])}</span></figcaption></figure><div class="nho">{''.join(f'<figure><img src="/anh-giai-dau-2026/{f}.webp" width="560" height="1160" alt="{e(t1 + ' · ' + t2)}" loading="lazy"><figcaption><b>{e(t1)}</b><span>{e(t2)}</span></figcaption></figure>' for f, t1, t2 in L['aw_r'])}</div></div></div></section>
 <main class="w">
 <section id="tinh-nang"><h2>{e(L['h_feat'])}</h2><p class="intro">{nb(L['feat_intro'])}</p><dl class="feats">{feats}</dl></section>
 <section id="anh"><h2>{e(L['h_shots'])}</h2><p class="intro">{nb(L['shots_intro'])}</p><div class="shots">{shots}</div>{note2}</section>

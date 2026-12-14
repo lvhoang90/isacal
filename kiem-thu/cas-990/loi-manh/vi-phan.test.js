@@ -12,7 +12,7 @@
  * Ngoài việc so chuỗi với đáp số đã kiểm, tệp này còn TỰ kiểm độc lập bằng math.js
  * (math.derivative + tính số), không dùng mã đạo hàm của mô-đun.
  */
-const DUONG_DAN=require('path').join(__dirname,'..','..','..','vendor')+'/';
+const DUONG_DAN='/home/user/insa_internal/07_chuyen_doi_so/may-tinh-cam-tay-gia-lap/vendor/';
 const math=require(DUONG_DAN+'mathjs-15.3.0.min.js');
 const nerdamer=require(DUONG_DAN+'nerdamer-2.1.0.min.js');
 const loiViPhan=require('./vi-phan.js');

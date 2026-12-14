@@ -103,7 +103,7 @@ LOGO = ('<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height=
 
 JS_MAY = """<script>
 /* Buttons that open the app with a model chosen: the app reads the model from localStorage 'mtct-model' (same domain) and the interface language from 'isa-lang'. */
-document.addEventListener('click',function(ev){var a=ev.target.closest('a[data-may],a[href="/"]');if(!a)return;try{var m=a.getAttribute('data-may');if(m)localStorage.setItem('mtct-model',m);localStorage.setItem('isa-lang','en')}catch(x){}});
+document.addEventListener('click',function(ev){var a=ev.target.closest('a[data-may],a[href="/"],a[href^="/?"]');if(!a)return;try{var m=a.getAttribute('data-may');if(m)localStorage.setItem('mtct-model',m);localStorage.setItem('isa-lang','en')}catch(x){}});
 </script>"""
 
 
@@ -437,7 +437,7 @@ trang(
           'Each student keeps their highest mark across submissions. Assignment codes and results are kept for 180 days.</p>')
     + muc('bat-dau', 'Get started in 4 steps',
           buoc([
-              'Open <a href="/">cal.isavietnam.app</a>, go to the <b>Practice</b> tab and press <b>Assign</b>.',
+              'Press <a href="/?vaitro=gv">Open the Class tab</a>: the app selects the Teacher role and opens the <b>Class</b> tab (New assignment, Assignments, Question bank, Class progress). Alternatively, go to the <b>Practice</b> tab and press <b>Assign</b>.',
               'Create a teacher account: username, password, full name, school (optional). You can also press “Continue without an account”; your assignments can then only be seen on the device you are using.',
               'Write questions in the <b>Question bank</b> section, or skip this and use auto-generated problem types.',
               'In the <b>New assignment</b> section: choose questions, choose problem types, set the time limit and deadline, then press <b>Create code</b>. See the details in the <a href="/en/huong-dan-giao-bai-kiem-tra-truc-tuyen">guide to assigning work and running online tests</a>.',
@@ -462,7 +462,7 @@ trang(
         ('How are true/false questions marked?', 'By the number of correct statements: 0.1, 0.25, 0.5 or 1 of the question\'s points, as in the national high-school graduation exam.'),
         ('How long are results kept?', 'Assignment codes and results are kept for 180 days. Teachers should download the CSV marks table to keep them longer.'),
     ],
-    ('/', 'Open ISA Calculator', None))
+    ('/?vaitro=gv', 'Open the Class tab for teachers', None))
 
 # ---------------------------------------------------------------- 5. Formula handbook
 TOAN = 'Propositions, sets; Quadratic functions, quadratic trinomials; Metric relations in triangles; Vectors in the plane; Coordinates in the plane; Combinatorics, probability; Statistics; Trigonometry; Sequences, limits; Exponents, logarithms; Derivatives; Applications of derivatives; Antiderivatives, integrals; Solid geometry; Coordinates in space'
@@ -528,7 +528,7 @@ trang(
     ['6-character code', 'Calculator and scratch paper during the test', 'Automatic marking', 'Free'],
     muc('giao-vien', 'For teachers',
         buoc([
-            '<b>Open Assign.</b> Go to <a href="/">cal.isavietnam.app</a>, <b>Practice</b> tab, press <b>Assign</b>. Sign in or create a teacher account.',
+            '<b>Open the Class tab.</b> Press <a href="/?vaitro=gv">open the Class tab</a>, or go to <a href="/">cal.isavietnam.app</a>, choose the <b>Teacher</b> role (role button in the title bar) and open the <b>Class</b> tab. Alternatively: <b>Practice</b> tab, press <b>Assign</b>. Sign in or create a teacher account.',
             '<b>Prepare questions.</b> In the <b>Question bank</b> section: add your own questions, use <b>From ISA templates</b>, or import a CSV file. You can skip this if you only assign auto-generated problem types.',
             '<b>Create the assignment.</b> In the <b>New assignment</b> section: enter the assignment name (for example “15-minute test, chapter 1”), class name (for example 12A1), time limit (minutes), deadline, number of attempts, and whether to shuffle the question order.',
             '<b>Choose the content.</b> Part 1: choose questions from the bank (the same test for every student). Part 2: choose auto-generated problem types and the number of questions (a different set of numbers for each student).',
@@ -548,7 +548,7 @@ trang(
               ('15-minute test', 'Set the time to 15 minutes and the number of attempts to 1, turn on question shuffling, and set the deadline just after the lesson.'),
               ('Following the graduation exam format', 'Mix multiple-choice, true/false and short-answer questions from the bank; true/false questions are marked by the number of correct statements, as in the exam.'),
               ('Mock handheld-calculator competition for gifted students', 'Choose the gifted-student problem types (remainders, continued fractions, recurrence sequences…) in the auto-generated problem types section.'),
-              ('Calculators allowed', 'Students work with the emulated calculator they choose. The ISACAL 990VN PLUS and fx-9860GIII (not on the list of calculators used in exam rooms in Vietnam) are locked during assignments and mock exams.'),
+              ('Calculators allowed', 'Students work with the emulated calculator they choose. By default, the ISACAL 990VN PLUS and fx-9860GIII (not on the list of calculators used in exam rooms in Vietnam) are locked during assignments and mock exams. To allow CAS, turn on <b>Exam mode</b> when creating the assignment and tick <b>CAS (ISACAL 990VN PLUS)</b>; students can then choose the ISACAL 990VN PLUS. The fx-9860GIII stays locked, and self-practice mock exams keep both locked.'),
               ('Keeping an eye on weaker students', 'Enter the class name when you assign work, so that Class progress flags students with an average below 5 or falling marks.'),
           ])
           + '<div class="luu" style="margin-top:14px"><p>The app matches students by the full names they type themselves (ignoring upper and lower case and diacritics). '

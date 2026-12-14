@@ -164,6 +164,10 @@ ca('tong Σ √(4k²+4k+1)/((2k+1)k(k+1)), k=1..10^7', function(){ return L.tong
 ca('tong null: Σ √(2k²) (không hữu tỉ)', function(){ return L.tongQ('sqrt(2k^2)', 'k', 1, 100); }, null);
 ca('tong Σ |k²−2|·1 trên [−3,3] (nghiệm vô tỉ trong đoạn → cộng thẳng)', function(){ return L.tongQ('abs(k^2-2)', 'k', -3, 3); }, '22');
 ca('tong Σ |k²−2| trên [2, 10^6] (không đổi dấu → Faulhaber)', function(){ return L.tongQ('abs(k^2-2)', 'k', 2, 1000000); }, '333333833331500001', 500);
+ca('tong Σ (−1)^k k³ tới 10^15 (hình học × đa thức, vòng 5 V5-16)', function(){ return L.tongQ('(-1)^k*k^3', 'k', 1, '1000000000000000'); }, '500000000000000750000000000000000000000000000', 500);
+ca('tong Σ k·2^k, k = 1..100 (hình học × đa thức)', function(){ return L.tongQ('k*2^k', 'k', 1, 100); }, '250994818845189421496347234664450', 500);
+ca('tong Σ (−1)^k (k⁴ − 2k), k = −3..99999999999', function(){ return L.tongQ('(-1)^k*(k^4-2*k)', 'k', -3, '99999999999'); }, '-49999999998999999999999999999999950000000070', 500);
+ca('tong Σ 2^k + 3^k (hai cơ số: không áp công thức, cộng thẳng vẫn đúng)', function(){ return L.tongQ('2^k+3^k', 'k', 1, 100); }, '773066281098016999089992895104890712046567693750', 2000);
 ca('tong biến tên khác (j)', function(){ return L.tongQ('1/(j*(j+1))', 'j', 1, 99); }, '99/100');
 ca('tong null: Σ 1/k tới 10^6 (phân số khổng lồ)', function(){ return L.tongQ('1/k', 'k', 1, 1000000); }, null, 500);
 ca('tong null: Σ 1/(k²+1) tới 10^6', function(){ return L.tongQ('1/(k^2+1)', 'k', 1, 1000000); }, null, 2000);
@@ -190,6 +194,9 @@ const dangPt = function(r){ return r === null ? null : r.map(function(c){ return
 DS.pt.forEach(function(c){
   ca('phanTich ' + (c[0].length > 45 ? c[0].slice(0, 20) + '…(' + c[0].length + ' chữ số)' : c[0]), function(){ return dangPt(L.phanTich(c[0])); }, c[1], 8000);
 });
+// 14/12/2026 (vòng 5, V5-48): nửa nguyên tố 56 chữ số, hai thừa số 27 và 29 chữ số, đi đường SIQS (đo ~6–7 giây)
+ca('phanTich nửa nguyên tố 56 chữ số (V5-48, SIQS)', function(){ return dangPt(L.phanTich('22217629616350257739211035155581856870514396230428519599')); },
+  [['377563754640282937034786383', 1], ['58844709915329939339631541153', 1]], 12000);
 ca('phanTich nhận Number và BigInt', function(){ return JSON.stringify(dangPt(L.phanTich(360))) + JSON.stringify(dangPt(L.phanTich(2n ** 20n * 81n))); },
   '[["2",3],["3",2],["5",1]][["2",20],["3",4]]');
 ca('phanTich số nguyên tố 40 chữ số trả chính nó nhanh', function(){ return dangPt(L.phanTich(DS.p40)); }, [[DS.p40, 1]], 100);

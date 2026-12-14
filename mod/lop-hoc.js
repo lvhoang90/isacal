@@ -15,8 +15,8 @@ const LOP=(()=>{
   const gio=t=>t?new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'';
   const so=(x,d=1)=>(Math.round(x*10**d)/10**d).toString().replace('.',',');
   const tenDang=k=>{const o=document.querySelector(`#ltg option[value="${k}"]`);return o?o.textContent:(LT.G[k]?LT.G[k].n:k)};
-  let w=null;
-  function dong(){if(w){w.remove();w=null;document.removeEventListener('keydown',escK)}}
+  let w=null,luot=0;const conLuot=g=>g===luot&&w&&w.isConnected; /* luot tăng khi đổi thẻ hoặc đóng: kết quả tải về muộn không ghi đè thẻ khác */
+  function dong(){luot++;if(w){w.remove();w=null;document.removeEventListener('keydown',escK)}}
   const escK=e=>{if(e.key==='Escape')dong()};
   function mo(html,cls){dong();w=document.createElement('div');w.className='exbr';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
     w.innerHTML=`<div class="exbrb lopb ${cls||''}">${html}</div>`;document.body.appendChild(w);w.onclick=e=>{if(e.target===w)dong()};document.addEventListener('keydown',escK);return w}
@@ -35,12 +35,34 @@ const LOP=(()=>{
   const LOAI=()=>({tn:tt('Trắc nghiệm','Multiple choice','单选题'),ds:tt('Đúng sai','True/False','判断题'),tl:tt('Trả lời ngắn','Short answer','填空题')});
   const MUC=()=>({nb:tt('Nhận biết','Recall','识记'),th:tt('Thông hiểu','Understanding','理解'),vd:tt('Vận dụng','Application','应用'),vdc:tt('Vận dụng cao','Advanced','高阶应用')});
   const KHOI=['6','7','8','9','10','11','12','ĐH'];
+  /* Môn, khối (14/12/2026): hồ sơ giáo viên, câu hỏi, bài giao và dạng bài tự sinh đều gắn môn, khối để lọc cho đúng lớp */
+  const MONK=['toan','khtn','ly','hoa','sinh'],KHOID=['6','7','8','9','10','11','12'];
+  const MONL=()=>({toan:tt('Toán','Maths','数学'),khtn:tt('KHTN','Science','自然科学'),ly:tt('Vật lí','Physics','物理'),hoa:tt('Hóa học','Chemistry','化学'),sinh:tt('Sinh học','Biology','生物')});
+  const monTheoKhoi=k=>!k?MONK:+k<=9?['toan','khtn']:['toan','ly','hoa','sinh']; /* THCS học KHTN, THPT học Vật lí, Hóa học, Sinh học riêng (CT GDPT 2018) */
+  const doiMon=(m,k)=>!k||!m?m:+k<=9?(['ly','hoa','sinh'].includes(m)?'khtn':m):(m==='khtn'?'':m);
+  /* Dạng bài nhóm THPT và HSG chưa ghi lớp trong luyện tập: gắn khối theo CT môn Toán 2018 (TT 32/2018/TT-BGDĐT), đã đối chiếu văn bản 14/12/2026:
+     đạo hàm tại một điểm tr.95–96 (lớp 11); giới hạn tr.92–93 (11); lãi suất trong lũy thừa, hàm mũ tr.94–96 (11) và chuyên đề 12.3 tài chính tr.113–114 (12);
+     tích phân tr.107, GTLN GTNN, cực trị tr.105–106, Oxyz tr.108–109 (12); hệ ba ẩn chuyên đề 10.2 tr.87–88 (10); giải tam giác tr.82 (10);
+     tổ hợp, xác suất cổ điển tr.81, 86 (10), quy tắc tính xác suất tr.102 (11), xác suất có điều kiện tr.110 (12); số liệu ghép nhóm tr.101–102 (11), tr.110 (12).
+     Số phức không có trong CT Toán 2018; phương trình bậc ba không có chủ đề riêng: xếp vào nhóm mở rộng. */
+  const KCT={daoHam:['11'],gioiHan:['11'],laiSuat:['11','12'],tichPhan:['12'],gtln:['12'],cucTri:['12'],vecto:['12'],he3:['10'],tamGiac:['10'],toHop:['10','11','12'],ghepNhom:['11','12']};
+  const KMR={soPhuc:['12'],ptBac3:['10','11','12']}; /* ngoài CT Toán 2018, dùng để bồi dưỡng */
+  function dangTT(k){const t=LT.G[k];if(!t)return null;
+    if(t.g==='mtct')return{mon:t.mon,khoi:[String(t.lop)],nhom:'ct'};
+    if(['ly','hoa','sinh'].includes(t.g))return{mon:t.g,khoi:[String(t.lop)],nhom:'ct'};
+    if(KCT[k])return{mon:'toan',khoi:KCT[k],nhom:'ct',hsg:t.g==='both'};
+    if(KMR[k])return{mon:'toan',khoi:KMR[k],nhom:'mr'};
+    return{mon:'toan',khoi:['8','9','10','11','12'],nhom:'hsg'}}
+  const hopMon=(dm,m)=>!m||dm===m||(m==='khtn'&&['ly','hoa','sinh'].includes(dm));
+  const tenD=k=>LT.G[k]?LT.G[k].n:k;
+  const KG='mtct-gv-giao';const docKG=()=>{try{return JSON.parse(localStorage.getItem(KG)||'{}')}catch(e){return{}}};
   let NH=null;const napNH=async(moi)=>{if(!NH||moi)NH=(await gvGoi({lam:'nh_ds'})).ds;return NH};
   const thuong=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
   const tex=s=>{try{return TEX.doc(String(s||''))}catch(e){return E(s)}};
   const loiMang=(x)=>`<p class="sai">${E(x.message)}</p>`;
 
-  function gv(tab){mode='tk';if(!TK)return dangNhap();return gvTK(tab||'ds')}
+  let daToi=false;
+  function gv(tab){mode='tk';if(!TK)return dangNhap();if(!daToi){daToi=true;gvGoi({lam:'toi'}).then(j=>{if(TK){setTK({...TK,ten:j.ten,truong:j.truong,mon:j.mon||[],khoi:j.khoi||[]});const h=w&&w.querySelector('.gvhd');if(h)h.outerHTML=gvHead()}}).catch(()=>{})}return gvTK(tab||'ds')}
   function dangNhap(dk){
     mo(`<header class="bhd"><div class="beye">${tt('Lớp học · giáo viên','Class · teacher','班级 · 教师')}</div><h3>${dk?tt('Tạo tài khoản giáo viên','Create a teacher account','创建教师账号'):tt('Đăng nhập giáo viên','Teacher sign-in','教师登录')}</h3>
       <p>${tt('Có tài khoản, thầy cô soạn ngân hàng câu hỏi, giao bài và xem kết quả trên mọi máy.','With an account you can build a question bank, assign work and see results on any device.','有账号即可建题库、布置作业并在任何设备查看成绩。')}</p></header>
@@ -55,23 +77,30 @@ const LOP=(()=>{
     w.querySelector('#gvcu').onclick=()=>gvCu();
     w.querySelector('form').onsubmit=async e=>{e.preventDefault();const er=w.querySelector('#gverr'),b=w.querySelector('#gvgo');er.textContent='';b.disabled=true;
       try{const o={lam:dk?'dang_ky':'dang_nhap',u:w.querySelector('#gvu').value,mk:w.querySelector('#gvmk').value};if(dk){o.ten=w.querySelector('#gvten').value;o.truong=w.querySelector('#gvtr').value}
-        const j=await post(GV_API(),o);setTK({tk:j.tk,u:j.u,ten:j.ten,truong:j.truong});NH=null;gvTK(ds().length?'ds':'nh')}catch(x){er.textContent=x.message;b.disabled=false}};
+        const j=await post(GV_API(),o);setTK({tk:j.tk,u:j.u,ten:j.ten,truong:j.truong,mon:j.mon||[],khoi:j.khoi||[]});NH=null;DSB=null;TDC.clear();gvTK(ds().length?'ds':'nh')}catch(x){er.textContent=x.message;b.disabled=false}};
     setTimeout(()=>{const u=w&&w.querySelector('#gvu');u&&u.focus()},50)}
 
-  const gvHead=()=>`<header class="bhd gvhd"><div><div class="beye">${tt('Lớp học · giáo viên','Class · teacher','班级 · 教师')}</div><h3>${E(TK.ten)}</h3><p>${TK.truong?E(TK.truong)+' · ':''}${tt('tài khoản','account','账号')} <b>${E(TK.u)}</b></p></div></header>`;
-  const gvTabs=t=>`<nav class="loptab">${[['ds',tt('Bài đã giao','Assignments','已布置')],['moi',tt('Giao bài mới','New assignment','布置新作业')],['nh',tt('Ngân hàng câu hỏi','Question bank','题库')+(NH?` (${NH.length})`:'')],['td',tt('Tiến độ lớp','Class progress','班级进度')],['tk',tt('Tài khoản','Account','账号')]].map(([k,l])=>`<button data-t="${k}" class="${t===k?'on':''}">${l}</button>`).join('')}</nav>`;
-  function khung(t,body,cls){mo(`${gvHead()}${gvTabs(t)}<div class="lopf gvb">${body}</div>`,'lopwide gvw '+(cls||''));
+  /* đầu cửa sổ, thẻ (giao diện mới 14/12/2026): dải màu, chữ viết tắt tên, thẻ có biểu tượng */
+  const vietTat=s=>String(s||'').trim().split(/\s+/).filter(x=>!/^(thầy|cô|thay|co|gv)$/i.test(x)).slice(-2).map(x=>x[0]||'').join('').toUpperCase()||'GV';
+  const gvHead=()=>`<header class="bhd gvhd"><div class="gvav" aria-hidden="true">${E(vietTat(TK.ten))}</div><div class="gvhi"><div class="beye">${tt('Lớp học · giáo viên','Class · teacher','班级 · 教师')}</div><h3>${E(TK.ten)}</h3><p>${TK.truong?E(TK.truong)+' · ':''}${(TK.mon||[]).length?(TK.mon||[]).map(m=>MONL()[m]).join(', ')+((TK.khoi||[]).length?' '+tt('lớp','grade','')+' '+TK.khoi.join(', '):'')+' · ':''}${tt('tài khoản','account','账号')} <b>${E(TK.u)}</b></p></div><a class="gvthicu" href="https://thicu.isavietnam.app/nganhang" target="_blank" rel="noopener" title="${tt('Trộn đề, xuất Word, chấm phiếu','Make test versions, Word export, answer sheets','组卷、导出Word、阅卷')}">${tt('Thi cử','Thi cử','Thi cử')} ↗</a></header>`;
+  const ICO={ds:'<path d="M4 5h12M4 10h12M4 15h8"/>',moi:'<path d="M10 4v12M4 10h12"/>',nh:'<path d="M4 4h5v12H4zM11 4h5v12h-5z"/>',td:'<path d="M4 16V9M10 16V4M16 16v-5"/>',tk:'<circle cx="10" cy="7" r="3"/><path d="M4 17c1-3.5 3.3-5 6-5s5 1.5 6 5"/>'};
+  const gvTabs=t=>`<nav class="loptab gvtabs">${[['ds',tt('Bài đã giao','Assignments','已布置')],['moi',tt('Giao bài mới','New assignment','布置新作业')],['nh',tt('Ngân hàng câu hỏi','Question bank','题库')+(NH?` (${NH.length})`:'')],['td',tt('Tiến độ lớp','Class progress','班级进度')],['tk',tt('Tài khoản','Account','账号')]].map(([k,l])=>`<button data-t="${k}" class="${t===k?'on':''}"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>${l}</button>`).join('')}</nav>`;
+  /* đổi thẻ trong cửa sổ đang mở thì chỉ thay nội dung, không đóng rồi dựng lại cửa sổ (sửa giật khi chuyển thẻ, 14/12/2026) */
+  function khung(t,body,cls){const html=`${gvHead()}${gvTabs(t)}<div class="lopf gvb">${body}</div>`,c='lopwide gvw '+(cls||''),bx=w&&w.isConnected&&w.querySelector('.exbrb.gvw');
+    if(bx){bx.className='exbrb lopb '+c;bx.innerHTML=html;bx.scrollTop=0}else mo(html,c);
     w.querySelector('.loptab').onclick=e=>{const b=e.target.closest('button');if(b)gvTK(b.dataset.t)};{const o=w.querySelector('.loptab .on'),n=w.querySelector('.loptab');if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=o.offsetLeft-(n.clientWidth-o.offsetWidth)/2}}
-  function gvTK(t,arg){if(!TK)return dangNhap();
+  function gvTK(t,arg){if(!TK)return dangNhap();luot++;
     if(t==='ds')return tabDs();if(t==='moi')return tabMoi(arg);if(t==='nh')return tabNh();if(t==='td')return tabTd(arg);if(t==='tk')return tabTk();if(t==='sua')return suaCau(arg)}
   const het401=x=>{if(x.status===401){dangNhap();return true}return false};
 
   /* --- Bài đã giao --- */
-  async function tabDs(){khung('ds',`<p class="lopnote">${tt('Đang tải…','Loading…','加载中…')}</p>`);let a;
-    try{a=(await gvGoi({lam:'bai_ds'})).ds}catch(x){if(het401(x))return;w.querySelector('.gvb').innerHTML=loiMang(x);return}
-    const cu=ds();
+  let DSB=null; /* danh sách bài đã giao lần tải trước: hiện ngay, làm mới ngầm */
+  async function tabDs(){khung('ds',DSB?'':`<p class="lopnote">${tt('Đang tải…','Loading…','加载中…')}</p>`);const g=luot;if(DSB)veDsB(DSB);let a;
+    try{a=(await gvGoi({lam:'bai_ds'})).ds}catch(x){if(het401(x))return;if(conLuot(g)&&!DSB)w.querySelector('.gvb').innerHTML=loiMang(x);return}
+    const cu=JSON.stringify(DSB);DSB=a;if(conLuot(g)&&JSON.stringify(a)!==cu)veDsB(a)}
+  function veDsB(a){const cu=ds();
     w.querySelector('.gvb').innerHTML=`${cu.length?`<div class="gvcu"><span>${tt(`Máy này còn ${cu.length} bài giao kiểu cũ (mã + khóa). Chuyển vào tài khoản để xem trên mọi máy.`,`${cu.length} older assignment(s) on this device. Move them into your account.`,`本机有 ${cu.length} 个旧作业，可移入账号。`)}</span><button class="bbtn" id="gvnhan">${tt('Chuyển vào tài khoản','Move into account','移入账号')}</button></div>`:''}
-      ${a.length?`<ul class="lopl">${a.map((b,i)=>`<li><div><b>${E(b.ten)} ${KHOA.nhan(b)}</b><span>${b.lop?tt('Lớp','Class','班级')+' '+E(b.lop)+' · ':''}${b.so_cau} ${tt('câu','q.','题')}${b.co_cau?` (${b.co_cau} ${tt('câu tự soạn','own','自编')})`:''} · ${b.phut} ${tt('phút','min','分钟')} · ${tt('mã','code','代码')} <code>${b.ma}</code>${b.han?' · '+tt('hạn','due','截止')+' '+ngay(b.han):''} · <b>${b.so_nop}</b> ${tt('em đã nộp','submitted','人已交')}</span></div>
+      ${a.length?`<ul class="lopl">${a.map((b,i)=>`<li><div><b>${E(b.ten)} ${KHOA.nhan(b)}</b><span>${b.lop?tt('Lớp','Class','班级')+' '+E(b.lop)+' · ':''}${b.mon?MONL()[b.mon]+(b.khoi&&!String(b.lop||'').startsWith(b.khoi)?' '+b.khoi:'')+' · ':''}${b.so_cau} ${tt('câu','q.','题')}${b.co_cau?` (${b.co_cau} ${tt('câu tự soạn','own','自编')})`:''} · ${b.phut} ${tt('phút','min','分钟')} · ${tt('mã','code','代码')} <code>${b.ma}</code>${b.han?' · '+tt('hạn','due','截止')+' '+ngay(b.han):''} · <b>${b.so_nop}</b> ${tt('em đã nộp','submitted','人已交')}</span></div>
         <div class="lopbt"><button class="bbtn go" data-kq="${i}">${tt('Kết quả','Results','成绩')}</button><button class="bbtn" data-cl="${i}">${tt('Chép link','Copy link','复制链接')}</button><button class="bbtn" data-xo="${i}">${tt('Xóa','Delete','删除')}</button></div></li>`).join('')}</ul>`
       :`<div class="gvtrong"><p>${tt('Chưa có bài nào. Soạn câu trong Ngân hàng câu hỏi hoặc chọn dạng bài có sẵn, rồi giao cho lớp.','No assignments yet. Build your bank or pick ready-made question types, then assign.','还没有作业。先建题库或选择现成题型再布置。')}</p><button class="bbtn go" data-go="moi">${tt('Giao bài mới','New assignment','布置新作业')}</button></div>`}
       <div class="exbra"><span class="sai" id="lperr"></span><button class="bbtn" data-x>${tt('Đóng','Close','关闭')}</button></div>`;
@@ -81,28 +110,28 @@ const LOP=(()=>{
       if(b.dataset.kq!=null)return ketQua({...a[+b.dataset.kq],tkm:1});
       if(b.dataset.cl!=null)return chep(link(a[+b.dataset.cl].ma),b);
       if(b.dataset.xo!=null){const x=a[+b.dataset.xo];if(!confirm(tt(`Xóa bài “${x.ten}” và toàn bộ kết quả của học sinh? Không khôi phục được.`,`Delete “${x.ten}” and all student results? This cannot be undone.`,`删除“${x.ten}”及全部学生成绩？无法恢复。`)))return;
-        try{await lopTK({lam:'xoa',ma:x.ma})}catch(er){v.querySelector('#lperr').textContent=er.message;return}tabDs();return}
+        try{await lopTK({lam:'xoa',ma:x.ma})}catch(er){v.querySelector('#lperr').textContent=er.message;return}DSB=DSB&&DSB.filter(y=>y.ma!==x.ma);tabDs();return}
       if(b.id==='gvnhan'){b.disabled=true;const con=[];let ok=0;for(const x of ds()){try{await gvGoi({lam:'bai_nhan',ma:x.ma,khoa:x.khoa});ok++}catch(er){if(er.status!==404)con.push(x)}}luu(con);
-        if(con.length)alert(tt(`Đã chuyển ${ok} bài. ${con.length} bài chưa chuyển được, vẫn giữ trên máy này.`,`${ok} moved. ${con.length} could not be moved and stay on this device.`,`已移入 ${ok} 个，${con.length} 个未能移入。`));tabDs()}}}
+        if(con.length)alert(tt(`Đã chuyển ${ok} bài. ${con.length} bài chưa chuyển được, vẫn giữ trên máy này.`,`${ok} moved. ${con.length} could not be moved and stay on this device.`,`已移入 ${ok} 个，${con.length} 个未能移入。`));DSB=null;tabDs()}}}
 
   /* --- Ngân hàng câu hỏi --- */
-  let loc={q:'',loai:'',muc:'',cd:'',kh:'',ch:'',bi:''},chon=new Set();
-  const cauTom=c=>`<span class="gvtag t-${c.loai}">${LOAI()[c.loai]}</span><span class="gvtag">${MUC()[c.muc]||''}</span>${c.khoi?`<span class="gvtag">${tt('Lớp','Gr.','年级')} ${E(c.khoi)}</span>`:''}${c.chuong?`<span class="gvtag ch">${E(c.chuong)}</span>`:''}${c.bai?`<span class="gvtag bi">${E(c.bai)}</span>`:''}${c.chu_de?`<span class="gvtag cd">${E(c.chu_de)}</span>`:''}`;
-  const locNH=a=>{const q=thuong(loc.q);return a.filter(c=>(!loc.loai||c.loai===loc.loai)&&(!loc.muc||c.muc===loc.muc)&&(!loc.cd||c.chu_de===loc.cd)&&(!loc.kh||c.khoi===loc.kh)&&(!loc.ch||c.chuong===loc.ch)&&(!loc.bi||c.bai===loc.bi)&&(!q||thuong(c.de+' '+c.chu_de+' '+(c.chuong||'')+' '+(c.bai||'')).includes(q)))};
+  let loc={q:'',loai:'',muc:'',cd:'',kh:'',ch:'',bi:'',mon:''},chon=new Set();
+  const cauTom=c=>`<span class="gvtag t-${c.loai}">${LOAI()[c.loai]}</span><span class="gvtag">${MUC()[c.muc]||''}</span>${c.mon?`<span class="gvtag mn">${MONL()[c.mon]||''}</span>`:''}${c.khoi?`<span class="gvtag">${tt('Lớp','Gr.','年级')} ${E(c.khoi)}</span>`:''}${c.chuong?`<span class="gvtag ch">${E(c.chuong)}</span>`:''}${c.bai?`<span class="gvtag bi">${E(c.bai)}</span>`:''}${c.chu_de?`<span class="gvtag cd">${E(c.chu_de)}</span>`:''}`;
+  const locNH=(a,bo)=>{const q=thuong(loc.q);return a.filter(c=>(bo||!loc.mon||!c.mon||c.mon===loc.mon)&&(!loc.loai||c.loai===loc.loai)&&(!loc.muc||c.muc===loc.muc)&&(!loc.cd||c.chu_de===loc.cd)&&(bo||!loc.kh||c.khoi===loc.kh)&&(!loc.ch||c.chuong===loc.ch)&&(!loc.bi||c.bai===loc.bi)&&(!q||thuong(c.de+' '+c.chu_de+' '+(c.chuong||'')+' '+(c.bai||'')).includes(q)))};
   const xepCB=(a,b)=>String(a).localeCompare(String(b),'vi',{numeric:true});
-  const boLoc=a=>{const cds=[...new Set(a.map(c=>c.chu_de).filter(Boolean))].sort();const khs=KHOI.filter(k=>a.some(c=>c.khoi===k));
+  const boLoc=(a,an)=>{an=an||{};const mons=MONK.filter(m=>a.some(c=>c.mon===m));const cds=[...new Set(a.map(c=>c.chu_de).filter(Boolean))].sort();const khs=KHOI.filter(k=>a.some(c=>c.khoi===k));
     const a2=a.filter(c=>!loc.kh||c.khoi===loc.kh),chs=[...new Set(a2.map(c=>c.chuong).filter(Boolean))].sort(xepCB),bis=[...new Set(a2.filter(c=>!loc.ch||c.chuong===loc.ch).map(c=>c.bai).filter(Boolean))].sort(xepCB);
     const sel=(k,l,v)=>v.length?`<select data-l="${k}"><option value="">${l}</option>${v.map(x=>`<option${loc[k]===x?' selected':''}>${E(x)}</option>`).join('')}</select>`:'';
     return`<div class="gvloc"><input class="gvq" placeholder="${tt('Tìm trong đề, chủ đề…','Search…','搜索…')}" value="${E(loc.q)}"><select data-l="loai"><option value="">${tt('Mọi loại','All types','全部题型')}</option>${Object.entries(LOAI()).map(([k,v])=>`<option value="${k}"${loc.loai===k?' selected':''}>${v}</option>`).join('')}</select>
       <select data-l="muc"><option value="">${tt('Mọi mức độ','All levels','全部层次')}</option>${Object.entries(MUC()).map(([k,v])=>`<option value="${k}"${loc.muc===k?' selected':''}>${v}</option>`).join('')}</select>
-      ${sel('kh',tt('Mọi lớp','All grades','全部年级'),khs)}${sel('ch',tt('Mọi chương','All chapters','全部章'),chs)}${sel('bi',tt('Mọi bài','All lessons','全部课'),bis)}
+      ${an.mon||!mons.length?'':`<select data-l="mon"><option value="">${tt('Mọi môn','All subjects','全部科目')}</option>${mons.map(m=>`<option value="${m}"${loc.mon===m?' selected':''}>${MONL()[m]}</option>`).join('')}</select>`}${an.kh?'':sel('kh',tt('Mọi lớp','All grades','全部年级'),khs)}${sel('ch',tt('Mọi chương','All chapters','全部章'),chs)}${sel('bi',tt('Mọi bài','All lessons','全部课'),bis)}
       <select data-l="cd"><option value="">${tt('Mọi chủ đề','All topics','全部主题')}</option>${cds.map(k=>`<option${loc.cd===k?' selected':''}>${E(k)}</option>`).join('')}</select></div>`};
   const ganLoc=(root,ve)=>{root.querySelectorAll('.gvloc select').forEach(s=>s.onchange=()=>{loc[s.dataset.l]=s.value;if(s.dataset.l==='kh'){loc.ch='';loc.bi=''}if(s.dataset.l==='ch')loc.bi='';ve()});
     const q=root.querySelector('.gvq');q.oninput=()=>{loc.q=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{ve();const n=w.querySelector('.gvq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)}};
-  async function tabNh(){khung('nh',`<p class="lopnote">${tt('Đang tải ngân hàng…','Loading…','加载中…')}</p>`);
-    try{await napNH()}catch(x){if(het401(x))return;w.querySelector('.gvb').innerHTML=loiMang(x);return}veNh()}
+  async function tabNh(){if(NH)return veNh();khung('nh',`<p class="lopnote">${tt('Đang tải ngân hàng…','Loading…','加载中…')}</p>`);const g=luot;
+    try{await napNH()}catch(x){if(het401(x))return;if(conLuot(g))w.querySelector('.gvb').innerHTML=loiMang(x);return}if(conLuot(g))veNh()}
   function veNh(){const a=NH,L=locNH(a);chon=new Set([...chon].filter(id=>a.some(c=>c.id===id)));
-    khung('nh',`<div class="gvbar"><button class="bbtn go" data-a="them">+ ${tt('Thêm câu','Add question','添加题目')}</button><button class="bbtn" data-a="mau" title="${tt('Lấy một câu sinh từ các dạng bài có sẵn của ISA Calculator rồi sửa lại','Generate from ISA Calculator question types, then edit','从ISA题型生成后修改')}">${tt('Tạo từ mẫu ISA','From ISA templates','从ISA模板')}</button><button class="bbtn" data-a="nhap">${tt('Nhập file','Import','导入')}</button><button class="bbtn" data-a="xuat"${a.length?'':' disabled'}>${tt('Xuất file','Export','导出')}</button><span class="sp"></span><span class="gvdem">${a.length} ${tt('câu','questions','题')}</span></div>
+    khung('nh',`<div class="gvbar"><button class="bbtn go" data-a="them">+ ${tt('Thêm câu','Add question','添加题目')}</button><button class="bbtn" data-a="mau" title="${tt('Lấy một câu sinh từ các dạng bài có sẵn của ISA Calculator rồi sửa lại','Generate from ISA Calculator question types, then edit','从ISA题型生成后修改')}">${tt('Tạo từ mẫu ISA','From ISA templates','从ISA模板')}</button><button class="bbtn" data-a="isa" title="${tt('Câu ISA biên soạn theo yêu cầu cần đạt chương trình 2018, đáp án đã kiểm bằng máy','Questions written by ISA to the 2018 curriculum, answers machine-checked','ISA按2018课程编写的题目')}">${tt('Ngân hàng ISACAL','ISACAL bank','ISACAL题库')}</button><button class="bbtn" data-a="nhap">${tt('Nhập file','Import','导入')}</button><button class="bbtn" data-a="xuat"${a.length?'':' disabled'}>${tt('Xuất file','Export','导出')}</button><span class="sp"></span><span class="gvdem">${a.length} ${tt('câu','questions','题')}</span></div>
       ${a.length?boLoc(a):''}
       ${chon.size?`<div class="gvchon"><b>${tt(`Đã chọn ${chon.size} câu`,`${chon.size} selected`,`已选 ${chon.size} 题`)}</b><button class="bbtn go" data-a="giao">${tt('Giao các câu đã chọn','Assign selected','布置所选')}</button><button class="bbtn" data-a="bochon">${tt('Bỏ chọn','Clear','取消')}</button><button class="bbtn" data-a="xoachon">${tt('Xóa các câu đã chọn','Delete selected','删除所选')}</button></div>`:''}
       ${a.length?(L.length?`<ul class="gvnh">${L.map(c=>`<li class="${chon.has(c.id)?'on':''}"><label class="gvck"><input type="checkbox" data-c="${c.id}"${chon.has(c.id)?' checked':''}></label><div class="gvnd"><div class="gvtags">${cauTom(c)}</div><div class="gvde">${tex(c.de.length>260?c.de.slice(0,260)+'…':c.de)}</div></div><div class="gvact"><button class="bbtn" data-s="${c.id}">${tt('Sửa','Edit','编辑')}</button><button class="bbtn" data-d="${c.id}" title="${tt('Xóa','Delete','删除')}">✕</button></div></li>`).join('')}</ul>`:`<p class="lopnote">${tt('Không có câu khớp bộ lọc.','No questions match.','没有匹配的题目。')}</p>`)
@@ -120,10 +149,10 @@ const LOP=(()=>{
       if(k==='giao')return tabMoi([...chon]);
       if(k==='xoachon'){if(!confirm(tt(`Xóa ${chon.size} câu đã chọn?`,`Delete ${chon.size} questions?`,`删除 ${chon.size} 题？`)))return;try{await gvGoi({lam:'nh_xoa',id:[...chon]});NH=NH.filter(x=>!chon.has(x.id));chon.clear();veNh()}catch(x){er.textContent=x.message}return}
       if(k==='xuat')return xuat();
-      if(k==='nhap')return nhapUI()}}
+      if(k==='nhap')return nhapUI();if(k==='isa')return nhISA()}}
 
   /* trình soạn câu */
-  function suaCau(c0,them){const c=c0?JSON.parse(JSON.stringify(c0)):{loai:'tn',de:'',lc:['','','',''],da:0,y:[{t:'',d:true},{t:'',d:false},{t:'',d:true},{t:'',d:false}],ds:'',muc:'th',khoi:'',chu_de:'',lg:'',bm:'',...(them||{})};
+  function suaCau(c0,them){const c=c0?JSON.parse(JSON.stringify(c0)):{loai:'tn',de:'',lc:['','','',''],da:0,y:[{t:'',d:true},{t:'',d:false},{t:'',d:true},{t:'',d:false}],ds:'',muc:'th',khoi:'',mon:'',chu_de:'',lg:'',bm:'',...(them||{})};
     c.lc=c.lc||['','','',''];c.y=c.y||[{t:'',d:true},{t:'',d:false},{t:'',d:true},{t:'',d:false}];if(c.da==null)c.da=0;
     const cds=[...new Set((NH||[]).map(x=>x.chu_de).filter(Boolean))].sort(),chl=[...new Set((NH||[]).map(x=>x.chuong).filter(Boolean))].sort(xepCB),bil=[...new Set((NH||[]).map(x=>x.bai).filter(Boolean))].sort(xepCB);
     const ve=()=>{khung('nh',`<div class="gved"><div class="gvedt"><b>${c0?tt('Sửa câu hỏi','Edit question','编辑题目'):tt('Thêm câu hỏi','New question','新题目')}</b><span class="lopnote">${tt('Viết công thức trong cặp dấu $, ví dụ $x^2-5x+6=0$, $\\frac{1}{2}$, $\\sqrt{3}$. Xem trước hiện bên dưới.','Write formulas between $ signs, e.g. $x^2-5x+6=0$.','公式写在$之间，例如 $x^2-5x+6=0$。')}</span></div>
@@ -134,6 +163,7 @@ const LOP=(()=>{
         ${c.loai==='tl'?`<div class="lopr"><label>${tt('Đáp số','Answer','答案')}<input id="eds" value="${E(c.ds||'')}" maxlength="20" placeholder="2,35"></label><label>${tt('Sai số cho phép (không bắt buộc)','Tolerance (optional)','允许误差（可选）')}<input id="ess" value="${c.sai_so!=null?String(c.sai_so).replace('.',','):''}" maxlength="12" placeholder="${tt('để trống: chặt theo số chữ số','blank: by digits','留空：按位数')}"></label></div>
           <p class="lopnote">${tt('Đáp số là một số: 2,35 hoặc -12 hoặc 3/4. Để trống sai số thì chấm đúng khi lệch không quá nửa đơn vị chữ số cuối: đáp số 2,35 chấp nhận từ 2,345 đến 2,355. Muốn bắt buộc ghi đúng y như đáp số, đặt sai số 0.','A number: 2.35, -12 or 3/4. With no tolerance, answers within half a unit of the last digit are accepted. Set 0 to require an exact match.','答案为一个数。不填误差时，与最后一位相差不超过半个单位即算对；填0则须完全一致。')}</p>`:''}
         <div class="lopr"><label>${tt('Chủ đề','Topic','主题')}<input id="ecd" list="ecdl" value="${E(c.chu_de)}" maxlength="80" placeholder="${tt('Hàm số, Xác suất…','Functions…','函数…')}"><datalist id="ecdl">${cds.map(x=>`<option value="${E(x)}">`).join('')}</datalist></label>
+          <label>${tt('Môn','Subject','科目')}<select id="emon"><option value="">–</option>${MONK.map(m=>`<option value="${m}"${c.mon===m?' selected':''}>${MONL()[m]}</option>`).join('')}</select></label>
           <label>${tt('Lớp','Grade','年级')}<select id="ekh"><option value="">–</option>${KHOI.map(k=>`<option${c.khoi===k?' selected':''}>${k}</option>`).join('')}</select></label>
           <label>${tt('Mức độ','Level','层次')}<select id="emu">${Object.entries(MUC()).map(([k,l])=>`<option value="${k}"${c.muc===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
         <div class="lopr"><label>${tt('Chương','Chapter','章')}<input id="ech" list="echl" value="${E(c.chuong||'')}" maxlength="80" placeholder="${tt('Chương I. Ứng dụng đạo hàm','Chapter 1','第一章')}"><datalist id="echl">${chl.map(x=>`<option value="${E(x)}">`).join('')}</datalist></label>
@@ -142,7 +172,7 @@ const LOP=(()=>{
         <label class="gvlb">${tt('Gợi ý bấm máy (không bắt buộc)','Calculator keystrokes (optional)','按键提示（可选）')}<textarea id="ebm" rows="2" maxlength="1000" placeholder="${tt('Ví dụ: MENU, Phương trình, bậc 2, nhập 1 = -5 = 6 =','e.g. MENU, Equation, degree 2…','例：MENU，方程…')}">${E(c.bm)}</textarea></label></div>
         <div class="exbra"><span class="sai" id="lperr"></span><button class="bbtn" data-a="huy">${tt('Quay lại','Back','返回')}</button>${c0?'':`<button class="bbtn" data-a="luuthem">${tt('Lưu và thêm câu mới','Save & new','保存并新建')}</button>`}<button class="bbtn go" data-a="luu">${tt('Lưu câu','Save','保存')}</button></div>`);
       const v=w.querySelector('.gvb'),pv=()=>{v.querySelector('#epv').innerHTML=c.de.trim()?tex(c.de):`<span class="lopnote">${tt('Xem trước đề','Preview','预览')}</span>`};pv();
-      const doc=()=>{c.de=v.querySelector('#ede').value;c.chu_de=v.querySelector('#ecd').value;c.chuong=v.querySelector('#ech').value;c.bai=v.querySelector('#ebi').value;c.khoi=v.querySelector('#ekh').value;c.muc=v.querySelector('#emu').value;c.lg=v.querySelector('#elg').value;c.bm=v.querySelector('#ebm').value;
+      const doc=()=>{c.de=v.querySelector('#ede').value;c.chu_de=v.querySelector('#ecd').value;c.chuong=v.querySelector('#ech').value;c.bai=v.querySelector('#ebi').value;c.khoi=v.querySelector('#ekh').value;c.mon=v.querySelector('#emon').value;c.muc=v.querySelector('#emu').value;c.lg=v.querySelector('#elg').value;c.bm=v.querySelector('#ebm').value;
         v.querySelectorAll('[data-lc]').forEach(x=>c.lc[+x.dataset.lc]=x.value);v.querySelectorAll('[data-y]').forEach(x=>c.y[+x.dataset.y].t=x.value);
         const d=v.querySelector('#eds');if(d)c.ds=d.value;const s=v.querySelector('#ess');if(s)c.sai_so=s.value.trim()===''?null:s.value.trim().replace(',','.')};
       v.querySelector('#ede').oninput=()=>{c.de=v.querySelector('#ede').value;clearTimeout(v._t);v._t=setTimeout(pv,200)};
@@ -152,7 +182,7 @@ const LOP=(()=>{
         if(b.dataset.yd!=null){const j=+b.dataset.yd;c.y[j].d=!c.y[j].d;b.className='gvds '+(c.y[j].d?'d':'s');b.textContent=c.y[j].d?tt('Đúng','True','对'):tt('Sai','False','错');return}
         const k=b.dataset.a;if(k==='huy')return veNh();if(!k)return;doc();const er=v.querySelector('#lperr');er.textContent='';b.disabled=true;
         try{const j=await gvGoi({lam:'nh_luu',cau:{...c,id:c0?c0.id:undefined}});NH=NH||[];const i=NH.findIndex(x=>x.id===j.cau.id);if(i>=0)NH[i]=j.cau;else NH.unshift(j.cau);
-          if(k==='luuthem')return suaCau(null,{loai:c.loai,chu_de:c.chu_de,chuong:c.chuong,bai:c.bai,khoi:c.khoi,muc:c.muc});veNh()}catch(x){if(het401(x))return;er.textContent=x.message;b.disabled=false}}};
+          if(k==='luuthem')return suaCau(null,{loai:c.loai,chu_de:c.chu_de,chuong:c.chuong,bai:c.bai,khoi:c.khoi,mon:c.mon,muc:c.muc});veNh()}catch(x){if(het401(x))return;er.textContent=x.message;b.disabled=false}}};
     ve()}
 
   /* tạo câu từ các dạng bài sinh số liệu của ISA Calculator */
@@ -168,16 +198,16 @@ const LOP=(()=>{
     v.querySelector('#mdang').onchange=sinh;sinh();
     v.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.a;if(k==='huy')return veNh();if(k==='khac')return sinh();
       if(k==='dung'&&p){const loai=v.querySelector('#mloai').value,ten=v.querySelector('#mdang').selectedOptions[0].textContent,ans=LT.shown(p.a),sol=String(p.sol||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-        const base={de:String(p.q||'').replace(/<[^>]+>/g,' ').trim(),chu_de:ten.slice(0,80),lg:sol,muc:'vd'};
+        const di=dangTT(p.key)||{},base={de:String(p.q||'').replace(/<[^>]+>/g,' ').trim(),chu_de:tenD(p.key).slice(0,80),lg:sol,muc:'vd',mon:di.mon==='khtn'?'khtn':di.mon||'',khoi:di.khoi&&di.khoi.length===1?di.khoi[0]:''};
         if(loai==='tn'){let op=[];try{op=LT.mc(p).slice().sort(()=>Math.random()-.5)}catch(x){}if(!Array.isArray(op)||op.length!==4||!op.includes(ans)){alert(tt('Dạng này chưa tạo được 4 phương án, sẽ lưu thành câu trả lời ngắn.','Could not build 4 options; saving as short answer.','无法生成4个选项，改为填空题。'));return suaCau(null,{...base,loai:'tl',ds:ans})}
           return suaCau(null,{...base,loai:'tn',lc:op,da:op.indexOf(ans)})}
         return suaCau(null,{...base,loai:'tl',ds:ans})}}}
 
   /* nhập, xuất file: CSV mở bằng Excel (dấu ; ) hoặc JSON */
-  const COT=['loai','de','A','B','C','D','dap_an','sai_so','chu_de','khoi','chuong','bai','muc','loi_giai','bam_may'];
+  const COT=['loai','de','A','B','C','D','dap_an','sai_so','chu_de','mon','khoi','chuong','bai','muc','loi_giai','bam_may'];
   const MUCK={nb:'NB',th:'TH',vd:'VD',vdc:'VDC'},LOAIK={tn:'TN',ds:'DS',tl:'TL'};
   function csvDong(c){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const r={loai:LOAIK[c.loai],de:c.de,chu_de:c.chu_de,khoi:c.khoi,chuong:c.chuong,bai:c.bai,muc:MUCK[c.muc],loi_giai:c.lg,bam_may:c.bm,sai_so:c.sai_so!=null?String(c.sai_so).replace('.',','):''};
+    const r={loai:LOAIK[c.loai],de:c.de,chu_de:c.chu_de,mon:c.mon?MONL()[c.mon]:'',khoi:c.khoi,chuong:c.chuong,bai:c.bai,muc:MUCK[c.muc],loi_giai:c.lg,bam_may:c.bm,sai_so:c.sai_so!=null?String(c.sai_so).replace('.',','):''};
     if(c.loai==='tn'){c.lc.forEach((x,j)=>r['ABCD'[j]]=x);r.dap_an='ABCD'[c.da]}
     if(c.loai==='ds'){c.y.forEach((x,j)=>r['ABCD'[j]]=x.t);r.dap_an=c.y.map(x=>x.d?'Đ':'S').join('')}
     if(c.loai==='tl')r.dap_an=c.ds;
@@ -188,8 +218,10 @@ const LOP=(()=>{
   function docCSV(t){t=t.replace(/^﻿/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>=(t.split('\n')[0].match(/,/g)||[]).length?';':',';const R=[];let r=[],f='',q=false;
     for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===sep){r.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';if(r.some(x=>x.trim()))R.push(r);r=[]}else f+=ch}
     r.push(f);if(r.some(x=>x.trim()))R.push(r);return R}
+  /* môn trong file: mã (toan, ly…) hoặc tên (Toán, Vật lí, Vật lý, Hóa học, KHTN…) */
+  const monTu=x=>{const t=thuong(String(x||'')).replace(/[^a-z]/g,'');return{toan:'toan',khtn:'khtn',khoahoctunhien:'khtn',ly:'ly',vatli:'ly',vatly:'ly',hoa:'hoa',hoahoc:'hoa',sinh:'sinh',sinhhoc:'sinh'}[t]||''};
   function tuDong(o){const L={TN:'tn',DS:'ds',TL:'tl'}[String(o.loai||'').trim().toUpperCase()]||String(o.loai||'').trim().toLowerCase();const M={NB:'nb',TH:'th',VD:'vd',VDC:'vdc'}[String(o.muc||'').trim().toUpperCase()]||'th';
-    const c={loai:L,de:o.de,chu_de:o.chu_de,khoi:o.khoi,chuong:o.chuong,bai:o.bai,muc:M,lg:o.loi_giai,bm:o.bam_may};const da=String(o.dap_an||'').trim();
+    const c={loai:L,de:o.de,chu_de:o.chu_de,mon:monTu(o.mon),khoi:o.khoi,chuong:o.chuong,bai:o.bai,muc:M,lg:o.loi_giai,bm:o.bam_may};const da=String(o.dap_an||'').trim();
     if(L==='tn'){c.lc=['A','B','C','D'].map(k=>o[k]);c.da='ABCD'.indexOf(da.toUpperCase())}
     if(L==='ds'){const k=thuong(da).replace(/[^ds]/g,'');c.y=['A','B','C','D'].map((x,j)=>({t:o[x],d:k[j]==='d'}))}
     if(L==='tl'){c.ds=da;if(String(o.sai_so||'').trim())c.sai_so=String(o.sai_so).trim()}
@@ -199,16 +231,16 @@ const LOP=(()=>{
       <table class="gvcot"><tr><th>loai</th><td>${tt('TN (trắc nghiệm), DS (đúng sai), TL (trả lời ngắn)','TN, DS or TL','TN、DS、TL')}</td></tr><tr><th>de</th><td>${tt('Đề bài, công thức trong $...$','Question; formulas in $...$','题干，公式写在$…$')}</td></tr>
         <tr><th>A, B, C, D</th><td>${tt('TN: bốn phương án. DS: bốn ý a, b, c, d. TL: để trống','TN: options. DS: statements. TL: blank','TN：选项；DS：小题；TL：留空')}</td></tr>
         <tr><th>dap_an</th><td>${tt('TN: A, B, C hoặc D. DS: bốn chữ Đ/S, ví dụ ĐSĐS. TL: đáp số, ví dụ 2,35','TN: A–D. DS: e.g. ĐSĐS (T=Đ, F=S). TL: a number','TN：A–D；DS：如 ĐSĐS；TL：数值')}</td></tr>
-        <tr><th>sai_so</th><td>${tt('TL: sai số cho phép, không bắt buộc','TL: tolerance, optional','TL：误差，可选')}</td></tr><tr><th>chu_de, khoi, muc</th><td>${tt('Chủ đề; lớp 6 đến 12 hoặc ĐH; mức NB, TH, VD, VDC','Topic; grade; level NB, TH, VD, VDC','主题；年级；层次')}</td></tr><tr><th>chuong, bai</th><td>${tt('Chương, bài theo SGK, ví dụ: Chương I. Ứng dụng đạo hàm; Bài 1. Tính đơn điệu (không bắt buộc)','Textbook chapter and lesson (optional)','课本章、课（可选）')}</td></tr>
+        <tr><th>sai_so</th><td>${tt('TL: sai số cho phép, không bắt buộc','TL: tolerance, optional','TL：误差，可选')}</td></tr><tr><th>chu_de, mon, khoi, muc</th><td>${tt('Chủ đề; môn (Toán, KHTN, Vật lí, Hóa học, Sinh học); lớp 6 đến 12 hoặc ĐH; mức NB, TH, VD, VDC','Topic; subject (Toán, KHTN, Vật lí, Hóa học, Sinh học); grade; level NB, TH, VD, VDC','主题；科目；年级；层次')}</td></tr><tr><th>chuong, bai</th><td>${tt('Chương, bài theo SGK, ví dụ: Chương I. Ứng dụng đạo hàm; Bài 1. Tính đơn điệu (không bắt buộc)','Textbook chapter and lesson (optional)','课本章、课（可选）')}</td></tr>
         <tr><th>loi_giai, bam_may</th><td>${tt('Lời giải, gợi ý bấm máy (không bắt buộc)','Solution, keystrokes (optional)','解答、按键提示（可选）')}</td></tr></table>
       <div class="gvbar"><button class="bbtn" data-a="mau">${tt('Tải file mẫu CSV','Download sample CSV','下载CSV样例')}</button><button class="bbtn go" data-a="chon">${tt('Chọn file để nhập','Choose a file','选择文件')}</button></div><div id="nkq"></div></div>
       <input type="file" id="gvfile" accept=".csv,.json,text/csv,application/json" hidden>
       <div class="exbra"><button class="bbtn" data-a="huy">${tt('Quay lại','Back','返回')}</button></div>`);
     const v=w.querySelector('.gvb'),f=v.querySelector('#gvfile');
     v.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.a;if(k==='huy')return veNh();if(k==='chon'){f.value='';f.click();return}
-      if(k==='mau')taiFile('mau-ngan-hang-cau-hoi.csv','﻿'+[COT.join(';'),csvDong({loai:'tn',de:'Tổng hai nghiệm của phương trình $x^2-5x+6=0$ bằng',lc:['5','6','-5','-6'],da:0,chu_de:'Phương trình bậc hai',khoi:'9',chuong:'Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn',bai:'Định lí Viète và ứng dụng',muc:'nb',lg:'Theo định lí Vi-ét, $x_1+x_2=5$.',bm:''}),
-        csvDong({loai:'ds',de:'Cho hàm số $f(x)=x^2-4x+3$.',y:[{t:'$f(1)=0$',d:true},{t:'Đồ thị có đỉnh $I(2;1)$',d:false},{t:'Hàm số nghịch biến trên $(-\\infty;2)$',d:true},{t:'$f(x)<0$ với mọi $x$',d:false}],chu_de:'Hàm số bậc hai',khoi:'10',muc:'th',lg:'Đỉnh $I(2;-1)$.',bm:''}),
-        csvDong({loai:'tl',de:'Tính $\\sqrt{2}+\\sqrt{3}$ (làm tròn đến hàng phần trăm).',ds:'3,15',chu_de:'Căn bậc hai',khoi:'9',muc:'nb',lg:'$\\sqrt{2}+\\sqrt{3}\\approx 3,146$.',bm:'Bấm √2 + √3 ='})].join('\r\n'),'text/csv;charset=utf-8')};
+      if(k==='mau')taiFile('mau-ngan-hang-cau-hoi.csv','﻿'+[COT.join(';'),csvDong({loai:'tn',de:'Tổng hai nghiệm của phương trình $x^2-5x+6=0$ bằng',lc:['5','6','-5','-6'],da:0,chu_de:'Phương trình bậc hai',mon:'toan',khoi:'9',chuong:'Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn',bai:'Định lí Viète và ứng dụng',muc:'nb',lg:'Theo định lí Vi-ét, $x_1+x_2=5$.',bm:''}),
+        csvDong({loai:'ds',de:'Cho hàm số $f(x)=x^2-4x+3$.',y:[{t:'$f(1)=0$',d:true},{t:'Đồ thị có đỉnh $I(2;1)$',d:false},{t:'Hàm số nghịch biến trên $(-\\infty;2)$',d:true},{t:'$f(x)<0$ với mọi $x$',d:false}],chu_de:'Hàm số bậc hai',mon:'toan',khoi:'10',muc:'th',lg:'Đỉnh $I(2;-1)$.',bm:''}),
+        csvDong({loai:'tl',de:'Tính $\\sqrt{2}+\\sqrt{3}$ (làm tròn đến hàng phần trăm).',ds:'3,15',chu_de:'Căn bậc hai',mon:'toan',khoi:'9',muc:'nb',lg:'$\\sqrt{2}+\\sqrt{3}\\approx 3,146$.',bm:'Bấm √2 + √3 ='})].join('\r\n'),'text/csv;charset=utf-8')};
     f.onchange=async()=>{const fl=f.files[0];if(!fl)return;const k=v.querySelector('#nkq');k.innerHTML=`<p class="lopnote">${tt('Đang đọc file…','Reading…','读取中…')}</p>`;
       try{const t=await fl.text();let list;
         if(/\.json$/i.test(fl.name)||/^\s*[\[{]/.test(t)){const j=JSON.parse(t);list=Array.isArray(j)?j:j.ds||[]}
@@ -218,51 +250,169 @@ const LOP=(()=>{
         await napNH(true);k.innerHTML=`<p class="dung">${tt(`Đã thêm ${them} câu.`,`${them} added.`,`已添加 ${them} 题。`)}</p>${sai.length?`<p class="sai">${tt(`${sai.length} dòng chưa nhập được:`,`${sai.length} rows skipped:`,`${sai.length} 行未导入：`)}</p><ul class="gverr">${sai.slice(0,30).map(s=>`<li>${tt('Dòng','Row','行')} ${s.dong+1}: ${E(s.loi)}</li>`).join('')}</ul>`:''}<button class="bbtn go" data-a="huy">${tt('Xem ngân hàng','Open bank','查看题库')}</button>`}
       catch(x){if(het401(x))return;k.innerHTML=loiMang(x)}}}
 
+  /* --- Ngân hàng ISACAL (14/12/2026): bộ câu ISA biên soạn mới, tĩnh trong ngan-hang/*.json.
+     Thầy cô chọn nhiều chương, bài; đặt số câu từng dạng, mức độ; bốc câu (trộn hoặc theo thứ tự);
+     rồi thêm vào ngân hàng riêng hoặc mở Thi cử (thicu.isavietnam.app) để lập ma trận, trộn mã đề. --- */
+  const THICU='https://thicu.isavietnam.app/nganhang';
+  const NI={ml:null,bo:{},tep:'',pv:new Set(),muc:new Set(),so:{tn:12,ds:4,tl:6},tron:true,chon:[],xem:'pv',q:'',theo:'chuong',mo:new Set(),bao:''};
+  const layJ=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(tt('Chưa tải được ngân hàng ISACAL.','Could not load the ISACAL bank.','无法加载ISACAL题库。'));return r.json()};
+  async function nhISA(){if(!NI.ml||!NI.bo[NI.tep]){khung('nh',`<p class="lopnote">${tt('Đang tải ngân hàng ISACAL…','Loading…','加载中…')}</p>`);const g=luot;
+      try{if(!NI.ml)NI.ml=await layJ('ngan-hang/muc-luc.json');const B=NI.ml.bo||[];
+        if(!NI.tep){const k=(TK.khoi||[]),m=(TK.mon||[]);NI.tep=((B.find(b=>k.includes(b.khoi)&&m.includes(b.mon))||B.find(b=>k.includes(b.khoi))||B[0])||{}).tep||''}
+        if(NI.tep&&!NI.bo[NI.tep])NI.bo[NI.tep]=await layJ('ngan-hang/'+NI.tep)}catch(x){if(conLuot(g))w.querySelector('.gvb').innerHTML=loiMang(x);return}
+      if(!conLuot(g))return}
+    veISA()}
+  const khoaB=c=>c.chuong+'\u0001'+c.bai;
+  /* mã câu gửi sang Thi cử: số cuối mã (isa12-0012 → 12), dãy liên tiếp tăng viết gọn "12-15", giữ thứ tự đã chọn */
+  const nenMa=ids=>{const n=ids.map(i=>+String(i).replace(/^.*-/,'')).filter(x=>x>0),o=[];for(let i=0;i<n.length;){let j=i;while(j+1<n.length&&n[j+1]===n[j]+1)j++;o.push(j>i?n[i]+'-'+n[j]:String(n[i]));i=j+1}return o.join('.')};
+  const xao=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+  function veISA(){const B=NI.ml.bo||[],A=NI.bo[NI.tep]||[],bo=B.find(b=>b.tep===NI.tep)||{},M=MUC(),LO=LOAI();
+    const daCo=new Set((NH||[]).map(c=>thuong(c.de).replace(/\s+/g,' ').trim())),coSan=c=>daCo.has(thuong(c.de).replace(/\s+/g,' ').trim());
+    /* cây chương › bài theo thứ tự trong bộ câu */
+    const CH=[];{const m=new Map();for(const c of A){let h=m.get(c.chuong);if(!h){h={ten:c.chuong,bai:[],bm:new Map(),n:0};m.set(c.chuong,h);CH.push(h)}h.n++;let b=h.bm.get(c.bai);if(!b){b={ten:c.bai,k:khoaB(c),n:0};h.bm.set(c.bai,b);h.bai.push(b)}b.n++}}
+    const trongPV=c=>!NI.pv.size||NI.pv.has(khoaB(c)),hopMuc=c=>!NI.muc.size||NI.muc.has(c.muc);
+    const PV=A.filter(c=>trongPV(c)&&hopMuc(c)),dem={tn:0,ds:0,tl:0};PV.forEach(c=>dem[c.loai]=(dem[c.loai]||0)+1);
+    const demMuc={};A.filter(trongPV).forEach(c=>demMuc[c.muc]=(demMuc[c.muc]||0)+1);
+    const byId=new Map(A.map(c=>[c.id,c])),CHON=NI.chon.map(i=>byId.get(i)).filter(Boolean),dC={tn:0,ds:0,tl:0};CHON.forEach(c=>dC[c.loai]++);
+    const q=thuong(NI.q),L=(NI.xem==='chon'?CHON:PV).filter(c=>!q||thuong(c.de+' '+c.chu_de+' '+c.bai).includes(q));
+    const tong=['tn','ds','tl'].reduce((s,t)=>s+Math.min(+NI.so[t]||0,dem[t]),0);
+    const da=c=>c.loai==='tn'?'ABCD'[c.da]:c.loai==='ds'?c.y.map(x=>x.d?'Đ':'S').join(''):E(c.ds);
+    const caySel=h=>{const n=h.bai.filter(b=>NI.pv.has(b.k)).length;return n===0?'':n===h.bai.length?' checked':' data-mot="1"'};
+    const st=w&&w.querySelector('.exbrb.gvw')?w.querySelector('.exbrb.gvw').scrollTop:0;
+    khung('nh',`<div class="nib">
+      <div class="nihd"><div><div class="nieye">${tt('Ngân hàng ISACAL','ISACAL question bank','ISACAL题库')}</div><p>${E(bo.mo_ta||tt('Câu do Viện ISA biên soạn mới theo chương trình 2018, đáp án tính lại bằng máy và có một lượt giải độc lập.','Original ISA questions for the 2018 curriculum; answers machine-checked and independently re-solved.','ISA按2018课程原创，答案经机器重算并独立复核。'))}</p></div>
+        ${MONK.filter(m=>B.some(b=>b.mon===m)).map(m=>`<div class="nibo"${B.some(b=>b.mon!==m)?` data-mon="${m}"`:''}>${B.filter(b=>b.mon===m).map(b=>`<button class="${b.tep===NI.tep?'on':''}" data-bo="${E(b.tep)}"><b>${E(b.ten)}</b><span>${b.so_cau} ${tt('câu','questions','题')}</span></button>`).join('')}</div>`).join('')}</div>
+      <div class="nigr">
+        <section class="nict"><div class="nith"><b>1</b>${tt('Chọn chương, bài','Chapters and lessons','选择章节')}<span class="sp"></span><button class="nilk" data-a="pvall">${NI.pv.size?tt('Bỏ chọn','Clear','清除'):tt('Chọn hết','Select all','全选')}</button></div>
+          <p class="nigy">${NI.pv.size?tt(`Đang lấy ${NI.pv.size} bài`,`${NI.pv.size} lessons selected`,`已选 ${NI.pv.size} 课`):tt('Chưa chọn bài nào: lấy cả bộ câu','No lesson selected: the whole set is used','未选择：使用全部')}</p>
+          <div class="nitree">${CH.map((h,i)=>`<details${NI.mo.has(h.ten)?' open':''} data-ten="${E(h.ten)}"><summary><label class="nick"><input type="checkbox" data-ch="${i}"${caySel(h)}><span>${E(h.ten)}</span></label><em>${h.n}</em></summary>
+            ${h.bai.map(b=>`<label class="nibi"><input type="checkbox" data-bi="${E(b.k)}"${NI.pv.has(b.k)?' checked':''}><span>${E(b.ten)}</span><em>${b.n}</em></label>`).join('')}</details>`).join('')}</div></section>
+        <section class="nicf"><div class="nith"><b>2</b>${tt('Số câu, mức độ','Counts and levels','题量与层次')}</div>
+          <div class="niso">${['tn','ds','tl'].map(t=>`<div class="nisr t-${t}"><span class="nisl">${LO[t]}</span><div class="nistep"><button data-a="tru" data-t="${t}" aria-label="−">−</button><input type="number" min="0" max="${dem[t]}" data-so="${t}" value="${Math.min(+NI.so[t]||0,dem[t])}"><button data-a="cong" data-t="${t}" aria-label="+">+</button></div><small>${tt('có','of','共')} ${dem[t]}</small></div>`).join('')}</div>
+          <div class="nimuc"><span>${tt('Mức độ','Levels','层次')}</span>${Object.keys(M).map(k=>`<label class="${NI.muc.has(k)?'on':''}"><input type="checkbox" data-muc="${k}"${NI.muc.has(k)?' checked':''}>${M[k]} <em>${demMuc[k]||0}</em></label>`).join('')}</div>
+          <label class="nitron"><input type="checkbox" id="nitron"${NI.tron?' checked':''}><span class="nisw"></span><span><b>${tt('Trộn câu hỏi','Shuffle','随机抽题')}</b><small>${tt('Bốc ngẫu nhiên trong phạm vi đã chọn, xáo thứ tự. Tắt thì lấy theo thứ tự bài.','Random pick within the scope, shuffled order. Off: take in lesson order.','在范围内随机抽取并打乱顺序。')}</small></span></label>
+          <button class="bbtn go niboc" data-a="boc">${tt(`Bốc ${tong} câu`,`Pick ${tong} questions`,`抽取 ${tong} 题`)}</button>
+          ${NI.bao?`<p class="nibao">${NI.bao}</p>`:''}</section></div>
+      <div class="nixem"><nav class="niseg"><button data-xem="chon" class="${NI.xem==='chon'?'on':''}">${tt('Câu đã chọn','Selected','已选')} <b>${CHON.length}</b></button><button data-xem="pv" class="${NI.xem==='pv'?'on':''}">${tt('Câu trong phạm vi','In scope','范围内')} <b>${PV.length}</b></button></nav>
+        <input class="gvq" placeholder="${tt('Tìm trong đề…','Search…','搜索…')}" value="${E(NI.q)}"><span class="sp"></span>${CHON.length?`<button class="nilk" data-a="bo">${tt('Bỏ hết câu đã chọn','Clear selection','清空已选')}</button>`:''}</div>
+      ${L.length?`<ul class="gvnh">${L.slice(0,300).map((c,i)=>{const on=NI.chon.includes(c.id),co=coSan(c);return`<li class="${on?'on':''}"><label class="gvck"><input type="checkbox" data-i="${E(c.id)}"${on?' checked':''}></label><div class="gvnd"><div class="gvtags">${NI.xem==='chon'?`<span class="gvtag nis">${i+1}</span>`:''}${cauTom(c)}${co?`<span class="gvtag">${tt('đã có trong ngân hàng của tôi','in my bank','已在我的题库')}</span>`:''}</div><div class="gvde">${tex(c.de)}</div>
+        ${c.loai==='tn'?`<ol class="nilc" type="A">${c.lc.map((x,j)=>`<li class="${j===c.da?'dung':''}">${tex(x)}</li>`).join('')}</ol>`:''}${c.loai==='ds'?`<ol class="nilc" type="a">${c.y.map(x=>`<li>${tex(x.t)} <b class="${x.d?'dung':'sai'}">${x.d?'Đ':'S'}</b></li>`).join('')}</ol>`:''}
+        <details class="nilg"><summary>${tt('Đáp án','Answer','答案')}: ${da(c)}</summary>${tex(c.lg)}</details></div></li>`}).join('')}</ul>${L.length>300?`<p class="lopnote">${tt('Hiện 300 câu đầu; chọn bớt chương, bài hoặc tìm để xem câu khác.','Showing the first 300; narrow the scope to see more.','仅显示前300题。')}</p>`:''}`
+      :`<div class="niempty">${NI.xem==='chon'?tt('Chưa có câu nào. Chọn chương, bài, đặt số câu rồi bấm “Bốc câu”, hoặc tick từng câu ở thẻ “Câu trong phạm vi”.','Nothing selected yet. Choose the scope and counts, then press Pick, or tick questions under “In scope”.','尚未选择。'):tt('Không có câu nào khớp.','No matching questions.','没有匹配的题目。')}</div>`}
+      </div>
+      <div class="exbra nidock"><div class="nisum"><b id="nidem"></b><span>${CHON.length?['tn','ds','tl'].filter(t=>dC[t]).map(t=>`${LO[t]} ${dC[t]}`).join(' · '):''}</span></div><span class="sai" id="lperr"></span>
+        <button class="bbtn" data-a="huy">${tt('Quay lại','Back','返回')}</button><button class="bbtn" data-a="them"${CHON.length?'':' disabled'}>${tt('Thêm vào ngân hàng của tôi','Add to my bank','加入我的题库')}</button>
+        <span class="nitc"><select id="nitheo" title="${tt('Ma trận bên Thi cử lập theo','Thi cử matrix by','组卷矩阵按')}"><option value="chuong"${NI.theo==='chuong'?' selected':''}>${tt('Ma trận theo chương','Matrix by chapter','按章')}</option><option value="bai"${NI.theo==='bai'?' selected':''}>${tt('Ma trận theo bài','Matrix by lesson','按课')}</option></select><button class="bbtn go" data-a="thicu"${CHON.length?'':' disabled'}>${tt('Trộn đề trên Thi cử','Make test versions in Thi cử','在Thi cử组卷')} ↗</button></span></div></div>`);
+    const bx=w.querySelector('.exbrb.gvw');if(bx&&st)bx.scrollTop=st;
+    const v=w.querySelector('.gvb'),demEl=v.querySelector('#nidem');demEl.textContent=CHON.length?tt(`Đã chọn ${CHON.length} câu`,`${CHON.length} selected`,`已选 ${CHON.length} 题`):tt('Chưa chọn câu nào','None selected','未选择');
+    v.querySelectorAll('.nitree [data-mot]').forEach(x=>x.indeterminate=true);
+    v.querySelectorAll('.nitree details').forEach(d=>d.addEventListener('toggle',()=>{d.open?NI.mo.add(d.dataset.ten):NI.mo.delete(d.dataset.ten)}));
+    v.querySelectorAll('.nitree summary label').forEach(l=>l.addEventListener('click',e=>e.stopPropagation()));
+    const qi=v.querySelector('.gvq');qi.oninput=()=>{NI.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{veISA();const n=w.querySelector('.gvq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},300)};
+    v.onchange=e=>{const t=e.target,d=t.dataset||{};
+      if(d.ch!=null){const h=CH[+d.ch];h.bai.forEach(b=>t.checked?NI.pv.add(b.k):NI.pv.delete(b.k));NI.mo.add(h.ten);NI.bao='';return veISA()}
+      if(d.bi!=null){t.checked?NI.pv.add(d.bi):NI.pv.delete(d.bi);NI.bao='';return veISA()}
+      if(d.muc!=null){t.checked?NI.muc.add(d.muc):NI.muc.delete(d.muc);NI.bao='';return veISA()}
+      if(d.so!=null){NI.so[d.so]=Math.max(0,Math.min(+t.max||0,Math.floor(+t.value||0)));return veISA()}
+      if(t.id==='nitron'){NI.tron=t.checked;return}
+      if(t.id==='nitheo'){NI.theo=t.value;return}
+      if(d.i!=null){const k=NI.chon.indexOf(d.i);if(t.checked&&k<0)NI.chon.push(d.i);if(!t.checked&&k>=0)NI.chon.splice(k,1);return veISA()}};
+    v.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.bo){if(b.dataset.bo!==NI.tep){NI.tep=b.dataset.bo;NI.pv.clear();NI.muc.clear();NI.chon=[];NI.mo.clear();NI.bao='';NI.q='';nhISA()}return}
+      if(b.dataset.xem){NI.xem=b.dataset.xem;return veISA()}
+      const k=b.dataset.a;if(!k)return;
+      if(k==='huy')return veNh();
+      if(k==='pvall'){if(NI.pv.size)NI.pv.clear();else CH.forEach(h=>h.bai.forEach(x=>NI.pv.add(x.k)));NI.bao='';return veISA()}
+      if(k==='cong'||k==='tru'){const t=b.dataset.t;NI.so[t]=Math.max(0,Math.min(dem[t],(Math.min(+NI.so[t]||0,dem[t]))+(k==='cong'?1:-1)));return veISA()}
+      if(k==='boc'){const out=[];let thieu=[];for(const t of ['tn','ds','tl']){const P=PV.filter(c=>c.loai===t),n=Math.min(+NI.so[t]||0,P.length);if((+NI.so[t]||0)>P.length)thieu.push(LO[t]);out.push(...(NI.tron?xao(P):P).slice(0,n).map(c=>c.id))}
+        NI.chon=out;NI.xem='chon';NI.bao=out.length?tt(`Đã bốc ${out.length} câu${NI.tron?' ngẫu nhiên':''}. Bấm lại để bốc bộ khác; tick để thêm, bớt từng câu.`,`Picked ${out.length}. Press again for another set.`,`已抽取 ${out.length} 题。`)+(thieu.length?' '+tt(`Phạm vi không đủ câu ${thieu.join(', ')}.`,`Not enough: ${thieu.join(', ')}.`,`题量不足：${thieu.join('、')}。`):''):tt('Chưa đặt số câu nào.','Set some counts first.','请先设置题量。');return veISA()}
+      if(k==='bo'){NI.chon=[];NI.bao='';return veISA()}
+      if(k==='thicu'){if(!CHON.length)return;const ten=`ISACAL – ${bo.ten||NI.tep} – ${CHON.length} câu (${new Date().toLocaleDateString('vi-VN')})`;
+        const u=`${THICU}#isacal=${encodeURIComponent(NI.tep.replace(/\.json$/,''))}&c=${nenMa(NI.chon)}&theo=${NI.theo}&ten=${encodeURIComponent(ten)}`;
+        const o=window.open(u,'_blank','noopener');if(!o)location.href=u;return}
+      if(k==='them'){const er=v.querySelector('#lperr');er.textContent='';const ds=CHON.filter(c=>!coSan(c)).map(({loai,de,lc,da,y,ds,sai_so,mon,khoi,chuong,bai,chu_de,muc,lg,bm})=>({loai,de,lc,da,y,ds,sai_so,mon,khoi,chuong,bai,chu_de,muc,lg,bm}));
+        if(!ds.length){er.textContent=CHON.length?tt('Các câu đã chọn đều có sẵn trong ngân hàng của thầy cô.','All selected questions are already in your bank.','已全部在题库中。'):tt('Chọn ít nhất một câu.','Pick at least one question.','请至少选择一题。');return}b.disabled=true;
+        try{let them=0,sai=0;for(let i=0;i<ds.length;i+=200){const j=await gvGoi({lam:'nh_nhap',ds:ds.slice(i,i+200)});them+=j.them;sai+=j.sai.length}
+          await napNH(true);const bo2=CHON.length-ds.length;NI.bao=tt(`Đã thêm ${them} câu vào ngân hàng của thầy cô${sai?`, ${sai} câu lỗi`:''}${bo2?`, bỏ qua ${bo2} câu đã có`:''}.`,`${them} added${sai?`, ${sai} failed`:''}.`,`已添加 ${them} 题。`);veISA()}
+        catch(x){if(het401(x))return;er.textContent=x.message;b.disabled=false}}}}
+
   /* --- Giao bài mới: câu từ ngân hàng + dạng bài tự sinh --- */
   let chonGiao=new Set();
-  async function tabMoi(pre){if(pre)chonGiao=new Set(pre);khung('moi',`<p class="lopnote">${tt('Đang tải…','Loading…','加载中…')}</p>`);
-    try{await napNH()}catch(x){if(het401(x))return;w.querySelector('.gvb').innerHTML=loiMang(x);return}
-    const grp=[...document.querySelectorAll('#ltg optgroup')].map(g=>{const op=[...g.querySelectorAll('option')].filter(o=>o.value[0]!=='*');if(!op.length)return'';
-      return`<fieldset><legend>${E(g.label)}</legend>${op.map(o=>`<label><input type="checkbox" value="${E(o.value)}"> ${E(o.textContent)}</label>`).join('')}</fieldset>`}).join('');
+  async function tabMoi(pre){if(pre)chonGiao=new Set(pre);if(!NH){khung('moi',`<p class="lopnote">${tt('Đang tải…','Loading…','加载中…')}</p>`);const g=luot;
+    try{await napNH()}catch(x){if(het401(x))return;if(conLuot(g))w.querySelector('.gvb').innerHTML=loiMang(x);return}if(!conLuot(g))return}
+    /* khối, môn đang giao: lần trước giao gì thì chọn lại; chưa có thì lấy từ hồ sơ; giao từ ngân hàng thì theo các câu đã chọn */
+    const kg=docKG(),pk=pre?[...new Set(NH.filter(c=>chonGiao.has(c.id)).map(c=>c.khoi))]:[];
+    const gl={kh:pre?(pk.length===1&&KHOID.includes(pk[0])?pk[0]:''):kg.kh||((TK.khoi||[])[0]||''),mon:''};
+    gl.mon=doiMon(pre?'':kg.mon||((TK.mon||[])[0]||''),gl.kh);const chonD=new Set();let visD=new Set();
     khung('moi',`<div class="lopr"><label>${tt('Tên bài','Title','作业名称')}<input id="lpten" maxlength="80" placeholder="${tt('Ví dụ: Kiểm tra 15 phút chương 1','e.g. Chapter 1 quiz','例：第一章小测')}"></label><label>${tt('Lớp','Class','班级')}<input id="lplop" maxlength="40" placeholder="12A1"></label></div>
+      <div class="lopr gvlm"><label>${tt('Khối','Grade','年级')}<select id="lpkh"><option value="">${tt('Mọi khối','All grades','全部年级')}</option>${KHOID.map(k=>`<option value="${k}"${gl.kh===k?' selected':''}>${tt('Lớp','Grade','')} ${k}${tt('','','年级')}</option>`).join('')}</select></label><label>${tt('Môn','Subject','科目')}<select id="lpmon"></select></label></div>
+      <p class="lopnote" id="lpgy"></p>
       <div class="lopr"><label>${tt('Thời gian (phút)','Time (min)','时间（分钟）')}<input id="lpph" type="number" min="5" max="180" value="45"></label><label>${tt('Hạn nộp','Due date','截止日期')}<input id="lphan" type="date"></label>
         <label>${tt('Số lần làm','Attempts','作答次数')}<select id="lplan"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="0">${tt('Không giới hạn','Unlimited','不限')}</option></select></label>
         <label class="gvchk"><input type="checkbox" id="lptron" checked> ${tt('Trộn thứ tự câu','Shuffle questions','打乱题序')}</label></div>
       <section class="gvsec"><h4>${tt('1. Câu từ ngân hàng của thầy cô','1. From your question bank','1. 来自题库')} <span id="gvsl"></span></h4>
-        ${NH.length?`${boLoc(NH)}<div class="gvpick" id="gvpick"></div>`:`<p class="lopnote">${tt('Ngân hàng chưa có câu. Có thể giao chỉ dạng bài tự sinh ở mục 2, hoặc','Your bank is empty. Use section 2, or','题库为空。可只用第2部分，或')} <button class="bbtn" data-go="nh">${tt('soạn câu trước','build the bank first','先建题库')}</button></p>`}</section>
+        ${NH.length?`<div id="gvs1"></div>`:`<p class="lopnote">${tt('Ngân hàng chưa có câu. Có thể giao chỉ dạng bài tự sinh ở mục 2, hoặc','Your bank is empty. Use section 2, or','题库为空。可只用第2部分，或')} <button class="bbtn" data-go="nh">${tt('soạn câu trước','build the bank first','先建题库')}</button></p>`}</section>
       <section class="gvsec"><h4>${tt('2. Dạng bài tự sinh số liệu (mỗi em một số liệu khác nhau)','2. Auto-generated types (different numbers per student)','2. 自动生成题型（每人数据不同）')} <span id="lpdem"></span></h4>
         <div class="lopdh"><label>${tt('Số câu tự sinh','Generated questions','生成题数')}<input id="lpn" type="number" min="0" max="40" value="0"></label><input id="lploc" placeholder="${tt('Lọc dạng bài…','Filter…','筛选…')}"></div>
-        <div class="lopds" id="lpds">${grp}</div></section>
+        <label class="gvchk gvall"><input type="checkbox" id="lptatca"> ${tt('Hiện dạng bài của mọi khối, mọi môn','Show types for all grades and subjects','显示所有年级、科目的题型')}</label><div class="lopds" id="lpds"></div></section>
       ${KHOA.form('3. ')}
       <p class="lopnote">${tt('Câu từ ngân hàng: mọi em cùng đề, máy chủ chấm theo đáp án của thầy cô, học sinh không xem được đáp án khi đang làm; đáp án, lời giải chỉ hiện khi em đã hết lượt làm. Dạng bài tự sinh: câu trả lời ngắn, chia đều cho các dạng đã chọn. Thang điểm 10, mỗi câu như nhau; câu đúng sai tính 0,1; 0,25; 0,5; 1 phần điểm của câu theo số ý đúng như đề tốt nghiệp THPT. Mã bài và kết quả giữ 180 ngày.','Bank questions: same for everyone, marked on the server; keys appear only after the last attempt. Generated types: short answers spread across the chosen types. Out of 10; True/False items score 0.1/0.25/0.5/1 of a question. Kept for 180 days.','题库题目：所有人相同，服务器评分，最后一次提交后才显示答案。自动生成：填空题平均分配。满分10分；判断题按答对个数计0.1/0.25/0.5/1。保留180天。')}</p>
       <div class="exbra"><span class="sai" id="lperr"></span><button class="bbtn" data-x>${tt('Đóng','Close','关闭')}</button><button class="bbtn go" id="lptao">${tt('Tạo mã giao bài','Create code','生成作业代码')}</button></div>`);
     const v=w.querySelector('.gvb');v.querySelector('[data-x]').onclick=dong;KHOA.gan(v);
-    const veP=()=>{const p=v.querySelector('#gvpick');if(!p)return;const L=locNH(NH);
+    const hopG=c=>(!gl.kh||!c.khoi||c.khoi===gl.kh)&&(!gl.mon||!c.mon||c.mon===gl.mon),locG=()=>locNH(NH.filter(hopG),true);
+    const veP=()=>{const p=v.querySelector('#gvpick');if(!p)return;const L=locG();
       p.innerHTML=L.length?L.map(c=>`<label class="gvpi${chonGiao.has(c.id)?' on':''}"><input type="checkbox" data-c="${c.id}"${chonGiao.has(c.id)?' checked':''}><span class="gvtags">${cauTom(c)}</span><span class="gvde">${tex(c.de.length>160?c.de.slice(0,160)+'…':c.de)}</span></label>`).join(''):`<p class="lopnote">${tt('Không có câu khớp bộ lọc.','No match.','无匹配。')}</p>`;
       const n={tn:0,ds:0,tl:0};NH.forEach(c=>{if(chonGiao.has(c.id))n[c.loai]++});
       v.querySelector('#gvsl').textContent=chonGiao.size?tt(`đã chọn ${chonGiao.size}: ${n.tn} trắc nghiệm, ${n.ds} đúng sai, ${n.tl} trả lời ngắn`,`${chonGiao.size} selected`,`已选 ${chonGiao.size}`):''};
-    if(NH.length){ganLoc(v,()=>{v.querySelector('.gvq').value=loc.q;veP()});
-      const sel=v.querySelector('.gvloc');sel.insertAdjacentHTML('beforeend',`<button class="bbtn" data-all="1">${tt('Chọn tất cả đang lọc','Select filtered','全选筛选结果')}</button><button class="bbtn" data-all="0">${tt('Bỏ chọn','Clear','取消')}</button>`);
-      const q=v.querySelector('.gvq');q.oninput=()=>{loc.q=q.value;veP()};veP()}
+    const veS1=()=>{const s1=v.querySelector('#gvs1');if(!s1)return;const A=NH.filter(hopG);
+      s1.innerHTML=`${boLoc(A,{kh:1,mon:1})}<div class="gvpick" id="gvpick"></div>`;ganLoc(s1,veS1);
+      s1.querySelector('.gvloc').insertAdjacentHTML('beforeend',`<button class="bbtn" data-all="1">${tt('Chọn tất cả đang lọc','Select filtered','全选筛选结果')}</button><button class="bbtn" data-all="0">${tt('Bỏ chọn','Clear','取消')}</button>`);
+      const q=s1.querySelector('.gvq');q.oninput=()=>{loc.q=q.value;veP()};veP()};
+    /* dạng bài tự sinh theo khối, môn: đúng chương trình lớp đó, mở rộng, bồi dưỡng HSG; bật "mọi khối" thì xếp theo môn rồi khối */
+    const veD=()=>{const box=v.querySelector('#lpds'),all=v.querySelector('#lptatca').checked,kh=all?'':gl.kh,mn=all?'':gl.mon,M=MONL();
+      const K=Object.keys(LT.G).map(k=>[k,dangTT(k)]).filter(x=>x[1]),coK=d=>!kh||d.khoi.includes(kh);
+      const lab=(k,ghi)=>`<label><input type="checkbox" value="${E(k)}"${chonD.has(k)?' checked':''}> ${E(tenD(k))}${ghi?` <small class="gvlk">${ghi}</small>`:''}</label>`;
+      const fs=(t,ks,ghi,cls)=>ks.length?`<fieldset${cls?` class="${cls}"`:''}><legend>${t} <small>(${ks.length})</small></legend>${ks.map(k=>lab(k,ghi&&ghi(k))).join('')}</fieldset>`:'';
+      const lk=k=>tt('lớp','grade','')+' '+dangTT(k).khoi.join(', '),sx=(a,b)=>(+dangTT(a).khoi[0]||0)-(+dangTT(b).khoi[0]||0)||tenD(a).localeCompare(tenD(b),'vi');
+      const hsgOk=(!mn||mn==='toan')&&(!kh||+kh>=8),hs=hsgOk?K.filter(([k,d])=>d.nhom==='hsg').map(x=>x[0]):[];let h='',ct=[];
+      if(kh){ct=K.filter(([k,d])=>d.nhom==='ct'&&coK(d)&&hopMon(d.mon,mn)).map(x=>x[0]).sort(sx);const mr=K.filter(([k,d])=>d.nhom==='mr'&&coK(d)&&hopMon(d.mon,mn)).map(x=>x[0]);
+        h=(ct.length?fs(tt(`Theo chương trình lớp ${kh}`,`Grade ${kh} curriculum`,`${kh}年级课程`)+(mn?' · '+M[mn]:''),ct,mn?null:k=>M[dangTT(k).mon],'gvct'):`<p class="lopnote gvtrongd">${tt(`Chưa có dạng bài tự sinh ${mn?M[mn]+' ':''}lớp ${kh}. Thầy cô dùng câu trong ngân hàng ở mục 1, hoặc bật “Hiện dạng bài của mọi khối, mọi môn”.`,`No auto-generated types for ${mn?M[mn]+' ':''}grade ${kh} yet. Use bank questions or show all grades.`,`暂无该年级题型，可用题库题目或显示全部。`)}</p>`)
+          +fs(tt('Mở rộng, ngoài chương trình 2018 (bồi dưỡng)','Enrichment (beyond the 2018 curriculum)','拓展'),mr,null,'gvmr');ct=ct.concat(mr)}
+      else h=MONK.filter(m=>hopMon(m,mn)||m===mn).map(m=>fs(M[m],K.filter(([k,d])=>d.nhom!=='hsg'&&d.mon===m).map(x=>x[0]).sort(sx),lk)).join('');
+      h+=fs(tt('Bồi dưỡng học sinh giỏi giải toán trên MTCT','Calculator contest training','计算器竞赛培训'),hs,null,'gvhsg');
+      box.innerHTML=h;visD=new Set([...box.querySelectorAll('input')].map(x=>x.value));
+      const q=thuong(v.querySelector('#lploc').value);if(q)box.querySelectorAll('label').forEach(l=>{l.hidden=!thuong(l.textContent).includes(q)});demD()};
+    const demD=()=>{const n=[...chonD].filter(k=>visD.has(k)).length;v.querySelector('#lpdem').textContent=n?tt(`đã chọn ${n} dạng`,`${n} types`,`已选 ${n} 种`):'';const s=v.querySelector('#lpn');if(n&&!+s.value)s.value=10;if(!n)s.value=0};
+    const veMon=()=>{const sm=v.querySelector('#lpmon'),ms=monTheoKhoi(gl.kh);gl.mon=doiMon(gl.mon,gl.kh);if(gl.mon&&!ms.includes(gl.mon))gl.mon='';
+      sm.innerHTML=`<option value="">${tt('Mọi môn','All subjects','全部科目')}</option>`+ms.map(m=>`<option value="${m}"${gl.mon===m?' selected':''}>${MONL()[m]}</option>`).join('');
+      v.querySelector('#lpgy').innerHTML=(TK.mon||[]).length||(TK.khoi||[]).length?'':`${tt('Ghi môn, khối đang dạy ở thẻ Tài khoản để lần sau ứng dụng chọn sẵn.','Save the subjects and grades you teach under Account so they are preselected.','在账号中保存任教科目、年级，下次自动选择。')} <button class="bbtn" data-go="tk">${tt('Mở thẻ Tài khoản','Open Account','打开账号')}</button>`};
+    const doiGL=()=>{veMon();veS1();veD()};
+    v.querySelector('#lpkh').onchange=e=>{gl.kh=e.target.value;doiGL()};v.querySelector('#lpmon').onchange=e=>{gl.mon=e.target.value;veS1();veD()};
+    v.querySelector('#lptatca').onchange=veD;
+    /* gõ tên lớp như 11A2 thì chọn khối 11 */
+    v.querySelector('#lplop').oninput=e=>{const m=String(e.target.value).trim().match(/^(1[0-2]|[6-9])(?!\d)/);if(m&&m[1]!==gl.kh){gl.kh=m[1];v.querySelector('#lpkh').value=gl.kh;doiGL()}};
+    doiGL();
     v.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c){e.target.checked?chonGiao.add(c):chonGiao.delete(c);e.target.closest('label').classList.toggle('on',e.target.checked);veP()}
-      if(e.target.closest('#lpds')){const n=v.querySelectorAll('#lpds input:checked').length;v.querySelector('#lpdem').textContent=n?tt(`đã chọn ${n} dạng`,`${n} types`,`已选 ${n} 种`):'';const s=v.querySelector('#lpn');if(n&&!+s.value)s.value=10;if(!n)s.value=0}});
+      if(e.target.closest('#lpds')){e.target.checked?chonD.add(e.target.value):chonD.delete(e.target.value);demD()}});
     v.querySelector('#lploc').oninput=e=>{const q=thuong(e.target.value);v.querySelectorAll('#lpds label').forEach(l=>{l.hidden=q&&!thuong(l.textContent).includes(q)})};
     v.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
       if(b.dataset.go)return gvTK(b.dataset.go);
-      if(b.dataset.all!=null){locNH(NH).forEach(c=>b.dataset.all==='1'?chonGiao.add(c.id):chonGiao.delete(c.id));if(b.dataset.all==='0')chonGiao.clear();veP();return}
+      if(b.dataset.all!=null){locG().forEach(c=>b.dataset.all==='1'?chonGiao.add(c.id):chonGiao.delete(c.id));if(b.dataset.all==='0')chonGiao.clear();veP();return}
       if(b.id!=='lptao')return;const er=v.querySelector('#lperr');er.textContent='';
-      const bai=[...v.querySelectorAll('#lpds input:checked')].map(x=>x.value),n=+v.querySelector('#lpn').value||0,cau=NH.filter(c=>chonGiao.has(c.id)).map(c=>c.id);
+      const bai=[...chonD].filter(k=>visD.has(k)),n=+v.querySelector('#lpn').value||0,cau=NH.filter(c=>chonGiao.has(c.id)).map(c=>c.id);
       if(!cau.length&&!(bai.length&&n)){er.textContent=tt('Chọn câu trong ngân hàng, hoặc chọn dạng bài và số câu tự sinh.','Pick bank questions, or types and a number of generated questions.','请选择题库题目，或选择题型和生成题数。');return}
       if(bai.length&&!n){er.textContent=tt('Nhập số câu tự sinh.','Enter the number of generated questions.','请输入生成题数。');return}
       const hv=v.querySelector('#lphan').value,han=hv?new Date(hv+'T23:59:59').getTime():0,thi=KHOA.doc(v);b.disabled=true;
-      try{const j=await lopTK({lam:'tao',ten:v.querySelector('#lpten').value,lop:v.querySelector('#lplop').value,bai:n?bai:[],so_cau:n,cau,phut:+v.querySelector('#lpph').value,han,lan:+v.querySelector('#lplan').value,tron:v.querySelector('#lptron').checked,thi});
-        chonGiao.clear();daTao(j,true,thi)}catch(x){if(het401(x))return;er.textContent=x.message;b.disabled=false}}}
+      try{const j=await lopTK({lam:'tao',ten:v.querySelector('#lpten').value,lop:v.querySelector('#lplop').value,mon:gl.mon||undefined,khoi:gl.kh||undefined,bai:n?bai:[],so_cau:n,cau,phut:+v.querySelector('#lpph').value,han,lan:+v.querySelector('#lplan').value,tron:v.querySelector('#lptron').checked,thi});
+        chonGiao.clear();DSB=null;try{localStorage.setItem(KG,JSON.stringify({kh:gl.kh,mon:gl.mon}))}catch(x){}TDC.clear();daTao(j,true,thi)}catch(x){if(het401(x))return;er.textContent=x.message;b.disabled=false}}}
 
   /* --- Tiến độ lớp: điểm từng em qua các bài --- */
-  let tdLop=null;
-  async function tabTd(lop){if(lop!=null)tdLop=lop;khung('td',`<p class="lopnote">${tt('Đang tổng hợp…','Loading…','汇总中…')}</p>`);let j;
-    try{j=await gvGoi({lam:'tien_do',lop:tdLop||''})}catch(x){if(het401(x))return;w.querySelector('.gvb').innerHTML=loiMang(x);return}
-    if(tdLop==null&&j.lop.length){tdLop=j.lop[0];return tabTd()}
+  let tdLop=null;const TDC=new Map(); /* tiến độ đã tải theo lớp: hiện ngay, làm mới ngầm */
+  async function tabTd(lop){if(lop!=null)tdLop=lop;const k=tdLop||'',c=tdLop!=null&&TDC.get(k);khung('td',c?'':`<p class="lopnote">${tt('Đang tổng hợp…','Loading…','汇总中…')}</p>`);const g=luot;if(c)veTd(c);let j;
+    try{j=await gvGoi({lam:'tien_do',lop:k})}catch(x){if(het401(x))return;if(conLuot(g)&&!c)w.querySelector('.gvb').innerHTML=loiMang(x);return}
+    if(!conLuot(g))return;TDC.set(k,j);
+    if(tdLop==null&&j.lop.length){tdLop=j.lop[0];return tabTd()}if(!c||JSON.stringify(c)!==JSON.stringify(j))veTd(j)}
+  function veTd(j){
     const B=j.bai,HS=j.hs.map(h=>{const v=B.map(b=>h.d[b.ma]?h.d[b.ma].diem:null),c=v.filter(x=>x!=null),tb=c.length?c.reduce((s,x)=>s+x,0)/c.length:null;
       const nua=Math.floor(c.length/2),xu=c.length>=4?(c.slice(nua).reduce((s,x)=>s+x,0)/(c.length-nua))-(c.slice(0,nua).reduce((s,x)=>s+x,0)/nua):null;return{...h,v,c:c.length,tb,xu}});
     const tbB=B.map((b,i)=>{const c=HS.map(h=>h.v[i]).filter(x=>x!=null);return c.length?c.reduce((s,x)=>s+x,0)/c.length:null});
@@ -277,20 +427,33 @@ const LOP=(()=>{
       <tr class="tdtb"><td>${tt('TB bài','Assignment avg','作业平均')}</td>${tbB.map(x=>`<td>${x==null?'–':so(x,2)}</td>`).join('')}<td></td><td></td><td></td></tr></tbody></table></div>
       <p class="lopnote">${tt('Ghép học sinh theo họ tên các em tự nhập (không phân biệt hoa thường, dấu). Em ghi tên khác nhau ở các bài sẽ thành hai dòng. Xu hướng so điểm TB nửa sau với nửa đầu các bài đã làm, cần từ 4 bài. Màu ô: xanh từ 8, xanh nhạt từ 6,5, vàng từ 5, đỏ dưới 5.','Students are matched by the name they typed. Trend compares the later half of attempts with the earlier half (4+ assignments).','按学生自填姓名匹配。趋势比较后半与前半的平均分（需4次以上）。')}</p>`}
       <div class="exbra"><button class="bbtn" data-x>${tt('Đóng','Close','关闭')}</button></div>`;
-    const v=w.querySelector('.gvb');v.querySelector('[data-x]').onclick=dong;v.querySelector('#tdlop').onchange=e=>tabTd(e.target.value);
+    const v=w.querySelector('.gvb');v.querySelector('[data-x]').onclick=dong;v.querySelector('#tdlop').onchange=e=>{luot++;tabTd(e.target.value)};
     const cs=v.querySelector('#tdcsv');if(cs)cs.onclick=()=>{const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
       taiFile(`tien-do_${(tdLop||'tat-ca').replace(/[^\w-]/g,'')}_${new Date().toISOString().slice(0,10)}.csv`,'\ufeff'+[[tt('Học sinh','Student','学生'),...B.map(b=>b.ten+' ('+ngay(b.tao)+')'),tt('Đã làm','Done','已做'),'TB'].map(q).join(';'),...HS.map(h=>[h.ten,...h.v.map(x=>x==null?'':so(x,2)),h.c+'/'+B.length,h.tb==null?'':so(h.tb,2)].map(q).join(';'))].join('\r\n'),'text/csv;charset=utf-8')}}
 
   /* --- Tài khoản --- */
-  function tabTk(){khung('tk',`<section class="gvsec"><h4>${tt('Hồ sơ','Profile','资料')}</h4><div class="lopr"><label>${tt('Họ tên','Name','姓名')}<input id="tkten" maxlength="60" value="${E(TK.ten)}"></label><label>${tt('Trường','School','学校')}<input id="tktr" maxlength="100" value="${E(TK.truong||'')}"></label></div><div class="gvbar"><button class="bbtn" data-a="hs">${tt('Lưu hồ sơ','Save','保存')}</button><span class="dung" id="tkok1"></span></div></section>
-    <section class="gvsec"><h4>${tt('Đổi mật khẩu','Change password','修改密码')}</h4><div class="lopr"><label>${tt('Mật khẩu hiện tại','Current password','当前密码')}<input id="tkm0" type="password" autocomplete="current-password"></label><label>${tt('Mật khẩu mới','New password','新密码')}<input id="tkm1" type="password" autocomplete="new-password"></label></div><div class="gvbar"><button class="bbtn" data-a="mk">${tt('Đổi mật khẩu','Change','修改')}</button><span class="dung" id="tkok2"></span></div></section>
-    <p class="lopnote">${tt('Quên mật khẩu: nhờ quản trị ISA đặt lại (ứng dụng không thu email nên không gửi thư khôi phục được). Đăng xuất trên máy dùng chung sau khi làm việc.','Forgot your password? Ask the ISA admin to reset it. Sign out on shared computers.','忘记密码请联系ISA管理员。公用电脑请退出登录。')}</p>
-    <div class="exbra"><span class="sai" id="lperr"></span><button class="bbtn" data-a="out">${tt('Đăng xuất','Sign out','退出登录')}</button><button class="bbtn" data-x>${tt('Đóng','Close','关闭')}</button></div>`);
-    const v=w.querySelector('.gvb');v.querySelector('[data-x]').onclick=dong;
+  function tabTk(){const so=(NH||[]).length,nb=(DSB||[]).length;
+    khung('tk',`<div class="gvtk">
+      <section class="gvcard gvhs"><div class="gvcardh"><div class="gvav lg" aria-hidden="true">${E(vietTat(TK.ten))}</div><div><h4>${tt('Hồ sơ giáo viên','Teacher profile','教师资料')}</h4><p>${tt('Tên, trường hiện ở đầu cửa sổ và trên bài giao cho học sinh.','Shown at the top and on assignments.','显示在窗口顶部和作业上。')}</p></div></div>
+        <div class="lopr"><label>${tt('Họ tên','Name','姓名')}<input id="tkten" maxlength="60" value="${E(TK.ten)}"></label><label>${tt('Trường','School','学校')}<input id="tktr" maxlength="100" value="${E(TK.truong||'')}"></label></div>
+        <div class="gvmk"><span>${tt('Môn đang dạy','Subjects taught','任教科目')}</span><div class="gvchip c5">${MONK.map(m=>`<label><input type="checkbox" name="tkmon" value="${m}"${(TK.mon||[]).includes(m)?' checked':''}> ${MONL()[m]}</label>`).join('')}</div></div>
+        <div class="gvmk"><span>${tt('Lớp đang dạy','Grades taught','任教年级')}</span><div class="gvchip c7">${KHOID.map(k=>`<label title="${tt('Lớp','Grade','')} ${k}"><input type="checkbox" name="tkkh" value="${k}"${(TK.khoi||[]).includes(k)?' checked':''}> ${k}</label>`).join('')}</div></div>
+        <p class="lopnote">${tt('Khi giao bài và mở Ngân hàng ISACAL, ứng dụng chọn sẵn khối, môn này. THCS (lớp 6 đến 9) chọn KHTN; THPT chọn Vật lí, Hóa học, Sinh học.','These are preselected when assigning and in the ISACAL bank. Grades 6–9: KHTN (Science); 10–12: Physics, Chemistry, Biology.','布置作业和ISACAL题库时自动选择。')}</p>
+        <div class="gvbar"><button class="bbtn go" data-a="hs">${tt('Lưu hồ sơ','Save','保存')}</button><span class="dung" id="tkok1"></span></div></section>
+      <div class="gvcol">
+        <section class="gvcard gvso"><div><b>${NH?so:'–'}</b><span>${tt('câu trong ngân hàng','questions in bank','题库题数')}</span></div><div><b>${DSB?nb:'–'}</b><span>${tt('bài đã giao','assignments','已布置')}</span></div></section>
+        <section class="gvcard gvlk"><h4>${tt('Công cụ đi cùng','Companion tools','配套工具')}</h4>
+          <button class="gvlkr" data-go="nh"><span class="gvlki nh">▦</span><span><b>${tt('Ngân hàng ISACAL','ISACAL bank','ISACAL题库')}</b><small>${tt('Chọn chương, bài, số câu; trộn câu','Pick chapters, lessons, counts; shuffle','选章节、题量，随机抽题')}</small></span></button>
+          <a class="gvlkr" href="https://thicu.isavietnam.app/nganhang" target="_blank" rel="noopener"><span class="gvlki tc">✎</span><span><b>Thi cử ↗</b><small>${tt('Lập ma trận, trộn mã đề, xuất Word, chấm phiếu','Matrix, test versions, Word, answer sheets','矩阵组卷、导出Word、阅卷')}</small></span></a></section>
+        <section class="gvcard"><h4>${tt('Đổi mật khẩu','Change password','修改密码')}</h4><div class="lopr"><label>${tt('Mật khẩu hiện tại','Current password','当前密码')}<input id="tkm0" type="password" autocomplete="current-password"></label><label>${tt('Mật khẩu mới','New password','新密码')}<input id="tkm1" type="password" autocomplete="new-password"></label></div><div class="gvbar"><button class="bbtn" data-a="mk">${tt('Đổi mật khẩu','Change','修改')}</button><span class="dung" id="tkok2"></span></div>
+          <p class="lopnote">${tt('Quên mật khẩu: nhờ quản trị ISA đặt lại (ứng dụng không thu email). Dùng máy chung thì đăng xuất sau khi làm việc.','Forgot it? Ask the ISA admin to reset. Sign out on shared computers.','忘记密码请联系ISA管理员。公用电脑请退出。')}</p></section>
+      </div></div>
+    <div class="exbra"><span class="sai" id="lperr"></span><button class="bbtn gvout" data-a="out">${tt('Đăng xuất','Sign out','退出登录')}</button><button class="bbtn" data-x>${tt('Đóng','Close','关闭')}</button></div>`);
+    const v=w.querySelector('.gvb');v.querySelector('[data-x]').onclick=dong;v.querySelector('[data-go="nh"]').onclick=()=>{luot++;nhISA()};if(!NH||!DSB){const g=luot;Promise.all([NH?0:napNH(),DSB?0:gvGoi({lam:'bai_ds'}).then(j=>{DSB=j.ds})]).then(()=>{const b=conLuot(g)&&w.querySelectorAll('.gvso b');if(b&&b.length===2){b[0].textContent=(NH||[]).length;b[1].textContent=(DSB||[]).length}}).catch(()=>{})}
     v.onclick=async e=>{const b=e.target.closest('button');if(!b||!b.dataset.a)return;const er=v.querySelector('#lperr');er.textContent='';
-      try{if(b.dataset.a==='hs'){const j=await gvGoi({lam:'sua_ho_so',ten:v.querySelector('#tkten').value,truong:v.querySelector('#tktr').value});setTK({...TK,ten:j.ten,truong:j.truong});v.querySelector('#tkok1').textContent=tt('Đã lưu','Saved','已保存');w.querySelector('.gvhd h3').textContent=j.ten}
+      try{if(b.dataset.a==='hs'){const ck=n=>[...v.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value);const j=await gvGoi({lam:'sua_ho_so',ten:v.querySelector('#tkten').value,truong:v.querySelector('#tktr').value,mon:ck('tkmon'),khoi:ck('tkkh')});setTK({...TK,ten:j.ten,truong:j.truong,mon:j.mon||[],khoi:j.khoi||[]});try{localStorage.removeItem(KG)}catch(x){}v.querySelector('#tkok1').textContent=tt('Đã lưu','Saved','已保存');const h=w.querySelector('.gvhd');if(h)h.outerHTML=gvHead()}
         if(b.dataset.a==='mk'){await gvGoi({lam:'doi_mk',mk_cu:v.querySelector('#tkm0').value,mk:v.querySelector('#tkm1').value});v.querySelector('#tkm0').value=v.querySelector('#tkm1').value='';v.querySelector('#tkok2').textContent=tt('Đã đổi mật khẩu','Password changed','密码已修改')}
-        if(b.dataset.a==='out'){try{await gvGoi({lam:'dang_xuat'})}catch(x){}setTK(null);NH=null;chon.clear();chonGiao.clear();dangNhap()}}
+        if(b.dataset.a==='out'){try{await gvGoi({lam:'dang_xuat'})}catch(x){}setTK(null);NH=null;DSB=null;TDC.clear();chon.clear();chonGiao.clear();dangNhap()}}
       catch(x){if(het401(x))return;er.textContent=x.message}}}
 
   /* ===== Giáo viên, kiểu cũ: mã + khóa lưu trên máy ===== */

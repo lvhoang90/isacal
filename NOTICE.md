@@ -12,6 +12,7 @@ The components below were not written by the author and keep their own licences.
 | nerdamer | 2.1.0 | Apache-2.0 | `vendor/nerdamer-2.1.0.min.js`, licence `vendor/LICENSE-nerdamer.md` |
 | math.js | 15.3.0 | Apache-2.0 | `vendor/mathjs-15.3.0.min.js`, licence `vendor/LICENSE-mathjs.txt` |
 | Compute Engine (CortexJS) | 0.215.0 | MIT | `vendor/compute-engine-0.215.0/`, licence `vendor/compute-engine-0.215.0/LICENSE` |
+| qrcode-generator (Kazuhiko Arase) | 1.4.4 | MIT | `vendor/qrcode-generator-1.4.4.js`, licence `vendor/LICENSE-qrcode-generator.txt` |
 | KaTeX fonts (KaTeX_Main, KaTeX_Math) | 0.16.22 | MIT | embedded in `index.html` under the font name "LM Math"; <https://github.com/KaTeX/KaTeX/blob/main/LICENSE> |
 
 ## Downloaded by the browser when the user turns on the extension core (not in this repository)

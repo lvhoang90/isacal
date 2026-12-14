@@ -365,7 +365,7 @@ const DT3=(()=>{
     box.setAttribute('aria-label',tt('Đồ thị màn hình lớn 2D và 3D','Big-screen 2D and 3D graphs','二维和三维大屏图像'));
     box.innerHTML=`<div class="d3h"><b class="t">${tt('Đồ thị màn hình lớn','Big-screen graphs','大屏图像')}</b><div class="d3tabs" role="tablist"><button type="button" role="tab" data-tab="2" aria-selected="${U.tab==='2'}">2D</button><button type="button" role="tab" data-tab="3" aria-selected="${U.tab==='3'}">3D</button></div>
       <span class="d3msg" role="status" aria-live="polite"></span><span class="sp"></span>
-      <button class="d3bt" type="button" data-a="png" title="${tt('Tải hình đang xem về máy dạng PNG','Download the current picture as PNG','把当前图像下载为 PNG')}">PNG</button><button class="d3bt" type="button" data-a="link" title="${tt('Chép liên kết mở lại đúng đồ thị này','Copy a link that reopens this graph','复制可重新打开此图像的链接')}">${tt('Sao chép liên kết','Copy link','复制链接')}</button>
+      <button class="d3bt" type="button" data-a="png" title="${tt('Tải hình đang xem về máy dạng PNG','Download the current picture as PNG','把当前图像下载为 PNG')}">PNG</button><button class="d3bt" type="button" data-a="link" title="${tt('Chia sẻ đồ thị này bằng liên kết hoặc mã QR; người nhận mở là thấy đúng đồ thị','Share this graph by link or QR code','用链接或二维码分享此图像')}">${tt('Chia sẻ, QR','Share, QR','分享、二维码')}</button>
       <button class="d3bt" type="button" data-a="help" aria-expanded="${!!ho}" title="${tt('Trợ giúp','Help','帮助')}" aria-label="${tt('Trợ giúp','Help','帮助')}">?</button><button class="d3bt x" type="button" data-a="close" title="${tt('Đóng (Esc)','Close (Esc)','关闭 (Esc)')}" aria-label="${tt('Đóng','Close','关闭')}">×</button></div>
       <div class="d3b"><div class="d3side"><h4>${U.tab==='2'?tt('Hàm số (GRAPH của fx-9860GIII)','Functions (fx-9860GIII GRAPH)','函数（fx-9860GIII 的 GRAPH）'):tt('Mặt, đường cong, điểm','Surfaces, curves, points','曲面、曲线、点')}</h4>
         <div class="d3rows"></div><div class="d3cn"></div>
@@ -424,7 +424,7 @@ const DT3=(()=>{
       if(d.tab){if(U.tab!==d.tab){U.tab=d.tab;PLAY.clear();build();box.querySelector(`[data-tab="${d.tab}"]`).focus()}return}
       if(d.a==='close')return close();if(d.a==='help'){const h=box.querySelector('.d3help');h.hidden=!h.hidden;b.setAttribute('aria-expanded',!h.hidden);return}
       if(d.a==='zin')return zoomBtn(1.25);if(d.a==='zout')return zoomBtn(.8);if(d.a==='home')return home();if(d.a==='fitz'){fitZ=true;const D=U.d3,za=D.za;D.za=true;size();draw3();D.za=za;return need()}
-      if(d.a==='png')return png();if(d.a==='link')return link();if(d.a==='add')return addRow();
+      if(d.a==='png')return png();if(d.a==='link')return chiaSe();if(d.a==='add')return addRow();
       if(d.a==='cn'){U.cn=true;rows2();slKey='';sliders();need();return}if(d.cnoff){U.cn=false;rows2();slKey='';sliders();need();return}
       if(d.mau){if(U.tab==='2'){for(const c of['A','B'])if(d.mau.includes(c)&&!U.sl[c]&&st().vars[c]===0)st().vars[c]=1}return addRow(d.mau,d.mty)}
       if(d.on!=null){const k=+d.on,o=U.tab==='2'?st().fns[k]:U.d3.rows[k];o.on=!o.on;b.setAttribute('aria-pressed',!!o.on);pv++;fitZ=true;sliders();if(U.tab==='2'){gsBar();setBox()}need();return}
@@ -460,7 +460,14 @@ const DT3=(()=>{
     return true}
   function keep(){clearTimeout(saveTm);saveTm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}},500)}
   const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-  const fromHash=()=>{const m=/[#&]dt=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return null;try{return JSON.parse(unb64(m[1]))}catch(e){return null}};
+  /* 14/12/2026: liên kết đồ thị nén deflate (tiền tố z) cho ngắn, mã QR thưa, dễ quét; dạng cũ (JSON base64, bắt đầu bằng e) vẫn mở được */
+  const ub=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),bb=a=>{let t='';for(let i=0;i<a.length;i+=8192)t+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+  const nenDT=async o=>{const j=JSON.stringify(o);if(typeof CompressionStream==='undefined')return b64(j);try{return'z'+bb(new Uint8Array(await new Response(new Blob([new TextEncoder().encode(j)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}catch(e){return b64(j)}};
+  const fromHash=async()=>{const m=/[#&]dt=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return null;try{const v=m[1];if(v[0]!=='z')return JSON.parse(unb64(v));
+    return JSON.parse(await new Response(new Blob([ub(v.slice(1))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}catch(e){return null}};
+  /* 14/12/2026: mở hộp chia sẻ dùng chung (liên kết, mã QR); không nạp được thì chép liên kết như cũ */
+  async function chiaSe(){if(typeof MOD==='undefined')return link();const u=location.origin+location.pathname+'#dt='+await nenDT(snap());
+    MOD.run('cs',()=>CHIASE.mo({url:u,tieu_de:U.tab==='2'?tt('Chia sẻ đồ thị 2D','Share 2D graph','分享二维图像'):tt('Chia sẻ đồ thị 3D','Share 3D graph','分享三维图像'),mo_ta:tt('Người nhận mở liên kết là thấy đúng các hàm, khung nhìn và giá trị thanh trượt đang có.','The recipient sees the same functions, view window and slider values.','对方打开即可看到相同的函数、视窗和滑块数值。'),ten_tep:'do-thi-qr'})).catch(()=>link())}
   function link(){const u=location.origin+location.pathname+'#dt='+b64(JSON.stringify(snap()));const ok=()=>msg(tt('Đã chép liên kết.','Link copied.','链接已复制。')),alt=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;left:-999px';box.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();if(r)ok();else window.prompt(tt('Chép liên kết này:','Copy this link:','请复制此链接：'),u)};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,alt);else alt();return u}
   function png(){const k=2,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);const sv=sel;try{U.tab==='2'?draw2(x,true):draw3(x,true)}catch(e){}sel=sv;
@@ -482,7 +489,7 @@ const DT3=(()=>{
   function open(o){if(window.ISA_KHOA&&ISA_KHOA.cam('dt'))return;/* đang thi khóa mềm mà bài không cho đồ thị thì không mở (10/12/2026) */o=o||{};css();if(!box){box=document.createElement('div');box.className='d3w';box.setAttribute('role','dialog');box.hidden=true;document.body.appendChild(box);bind()}
     /* khổ điện thoại: khung phủ kín màn hình nên ẩn phần trang phía sau (trình duyệt khỏi vẽ lại nó mỗi khung hình) */
     box.hidden=false;document.body.classList.add('d3on');const b=document.getElementById('g3tog');if(b)b.classList.add('on');box.innerHTML=`<div class="d3h"><b class="t">${tt('Đang nạp…','Loading…','正在加载…')}</b></div>`;
-    return g().needMath().then(()=>{tkInit();const S=st(),hs=first&&fromHash();
+    return g().needMath().then(()=>first?fromHash():null).then(hs=>{tkInit();const S=st();
       if(first){first=false;let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
         if(hs)load(hs,true);else if(sv)load(sv,!o.g9&&!S.fns.some(used));
         if(!hs&&!o.g9&&!S.fns.some(used)){for(const c of['A','B'])if(S.vars[c]===0)S.vars[c]=1;SHOW.add(0);setRow(0,'t','Asin(BX)+C')}}

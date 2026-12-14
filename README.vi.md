@@ -15,6 +15,8 @@ Thư viện, phông chữ của bên thứ ba giữ giấy phép riêng, xem [NO
 - 18 mẫu máy tính cầm tay bấm phím như máy thật, trong đó có **ISACAL 990VN PLUS**: máy CAS cho đại học và nghiên cứu (tính ký hiệu, số chính xác cao đến 1000 chữ số, nhận dạng hằng số, phương trình vi phân, biến đổi Laplace, đồ thị 2D và 3D).
 - **Lõi mở rộng SymPy** cho ISACAL (mặc định tắt): khi người dùng bật, trình duyệt tải Pyodide và SymPy để giải các bài lõi ISACAL chưa giải được.
 - Giấy nháp toán học, cẩm nang công thức Toán, Lý, Hóa, Sinh, ngân hàng dạng bài luyện tập, thi thử, lớp học.
+- Cân bằng phương trình hóa học với hệ số nguyên đúng (hiện hệ phương trình bảo toàn nguyên tố; báo rõ khi phương trình không cân bằng được hoặc cân bằng được theo nhiều cách độc lập).
+- Chia sẻ đồ thị, phương trình đã cân bằng, lời giải AI bằng liên kết hoặc mã QR (tải được ảnh mã QR để in).
 - Giao diện tiếng Việt, tiếng Anh, tiếng Trung và một số ngôn ngữ khác.
 
 ## Chạy trên máy
@@ -28,14 +30,14 @@ python3 -m http.server 8000
 
 Mở thẳng `index.html` bằng `file://` thì máy CAS không nạp được thư viện (trình duyệt chặn Web Worker), nên cần chạy qua `http`.
 
-Các tính năng cần máy chủ riêng **không có trong kho này**: AI giải toán (`/api/giai`), lớp học và tài khoản (`/api/lop`, `/api/gv`), trang quản trị. Thiếu máy chủ thì các tính năng đó báo lỗi kết nối, phần còn lại vẫn chạy.
+Ngân hàng câu hỏi ISACAL (`ngan-hang/`) và các trang thư viện câu hỏi là nội dung, không phải mã nguồn, nên **không có trong kho này**; tính năng gợi ý bài học sẽ báo không nạp được ngân hàng. Các tính năng cần máy chủ riêng cũng **không có trong kho này**: AI giải toán (`/api/giai`), lớp học và tài khoản (`/api/lop`, `/api/gv`), trang quản trị. Thiếu máy chủ thì các tính năng đó báo lỗi kết nối, phần còn lại vẫn chạy.
 
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 |---|---|
 | `index.html` | Ứng dụng chính (giao diện, các mẫu máy, lõi CAS của ISACAL) |
-| `mod/` | Mô-đun nạp khi cần: lõi mạnh ISACAL, cẩm nang, đồ thị 3D, fx-9860GIII, lớp học, luyện tập, cầu nối SymPy (`loi-sympy.py`) |
+| `mod/` | Mô-đun nạp khi cần: lõi mạnh ISACAL, cẩm nang, đồ thị 3D, fx-9860GIII, lớp học, luyện tập, gợi ý bài học (`goi-y.js`), cân bằng phương trình hóa học (`can-bang-hoa.js`), chia sẻ bằng liên kết và mã QR (`chia-se.js`), cầu nối SymPy (`loi-sympy.py`) |
 | `kiem-thu/cas-990/loi-manh/` | **Mã nguồn** của `mod/loi-manh.js` và bộ kiểm thử. `node dong-goi.js` đóng gói lại thành `mod/loi-manh.js`; chạy từng `*.test.js` bằng `node` để kiểm thử |
 | `vendor/` | Thư viện bên thứ ba (nerdamer, math.js, Compute Engine) kèm giấy phép |
 | `i18n/` | Bản dịch giao diện |

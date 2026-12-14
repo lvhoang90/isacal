@@ -23,8 +23,11 @@ DIR = os.path.dirname(os.path.abspath(__file__))
 TRANG = []  # (slug, nhãn menu)
 # Trang viết tay, không sinh từ tệp này nhưng có trong menu, chân trang, trang liên quan, sitemap (11/12/2026)
 NGOAI = [dict(slug='isacal-990', menu='ISACAL 990VN PLUS', ngay='2026-12-11',
-              mo_ta='Máy tính CAS giả lập của Viện ISA cho đại học và nghiên cứu: tính ký hiệu, 1000 chữ số, nhận dạng hằng số, tích phân suy rộng, chuỗi vô hạn, đồ thị 2D và 3D.')]
-NGOAI_SITEMAP = ['en/isacal-990', 'giai-dau-2026', 'giai-dau-2026-h3', 'giai-dau-2026-de-thi-h1-h2', 'giai-dau-2026-de-thi-h3']  # bản tiếng Anh, chỉ thêm vào sitemap
+              mo_ta='Máy tính CAS giả lập của Viện ISA cho đại học và nghiên cứu: tính ký hiệu, 1000 chữ số, nhận dạng hằng số, tích phân suy rộng, chuỗi vô hạn, đồ thị 2D và 3D.'),
+         # sinh bởi tao_thu_vien_cau_hoi.py (14/12/2026); các trang câu nằm trong sitemap-cau-hoi.xml
+         dict(slug='thu-vien-cau-hoi', menu='Thư viện câu hỏi', ngay='2026-12-14',
+              mo_ta='2.400 câu hỏi Toán, Vật lí, Hóa học, Sinh học lớp 10 đến 12 do Viện ISA biên soạn theo Chương trình 2018, mỗi câu có đáp án, lời giải và làm thử trong ứng dụng.')]
+NGOAI_SITEMAP = ['en/isacal-990', 'giai-dau-2026', 'giai-dau-2026-h3', 'giai-dau-2026-de-thi-h1-h2', 'giai-dau-2026-de-thi-h3', 'giai-dau-2026-h8', 'giai-dau-2026-de-thi-h8', 'giai-dau-2026-h4', 'giai-dau-2026-de-thi-h4', 'giai-dau-2026-h6', 'giai-dau-2026-de-thi-h6', 'giai-dau-2026-h5', 'giai-dau-2026-h7', 'giai-dau-2026-h9', 'giai-dau-2026-h10', 'giai-dau-2026-h11', 'giai-dau-2026-h12', 'giai-dau-2026-all-stars', 'giai-dau-2026-tong-sap']  # bản tiếng Anh, chỉ thêm vào sitemap
 
 
 def e(s):
@@ -106,10 +109,10 @@ document.addEventListener('click',function(ev){var a=ev.target.closest('a[data-m
 </script>"""
 
 
-def trang(slug, menu, tieu_de, mo_ta, h1, mo_dau, nhan, noi_dung, hoi_dap, nut_app, tu_khoa=''):
+def trang(slug, menu, tieu_de, mo_ta, h1, mo_dau, nhan, noi_dung, hoi_dap, nut_app, tu_khoa='', **kw):
     """Đăng ký một trang; ghi tệp sau khi đủ danh sách (để menu có mọi trang)."""
     TRANG.append(dict(slug=slug, menu=menu, tieu_de=tieu_de, mo_ta=mo_ta, h1=h1, mo_dau=mo_dau, nhan=nhan,
-                      noi_dung=noi_dung, hoi_dap=hoi_dap, nut_app=nut_app, tu_khoa=tu_khoa))
+                      noi_dung=noi_dung, hoi_dap=hoi_dap, nut_app=nut_app, tu_khoa=tu_khoa, **kw))  # kw: ngay, ngay_vn, en (có bản tiếng Anh)
 
 
 def nut(app):
@@ -133,11 +136,13 @@ def ghi_trang(t):
             {"@type": "ListItem", "position": 1, "name": "ISA Calculator", "item": GOC + '/'},
             {"@type": "ListItem", "position": 2, "name": t['menu'], "item": url}]},
         {"@context": "https://schema.org", "@type": "WebPage", "name": t['tieu_de'], "url": url, "description": t['mo_ta'],
-         "inLanguage": "vi", "dateModified": NGAY,
+         "inLanguage": "vi", "dateModified": t.get('ngay', NGAY),
          "isPartOf": {"@type": "WebSite", "name": "ISA Calculator", "url": GOC + '/'},
          "about": {"@type": "WebApplication", "name": "ISA Calculator", "url": GOC + '/', "applicationCategory": "EducationalApplication",
                    "operatingSystem": "Trình duyệt web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "VND"}},
          "author": {"@type": "Person", "name": "Lương Việt Hoàng", "jobTitle": "NCS. ThS.", "affiliation": {"@type": "Organization", "name": DON_VI}}}]
+    hl = (f'<link rel="alternate" hreflang="vi" href="{url}">\n<link rel="alternate" hreflang="en" href="{GOC}/en/{t["slug"]}">\n'
+          f'<link rel="alternate" hreflang="x-default" href="{url}">') if t.get('en', True) else ''
     ld_html = '\n'.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + '</script>' for x in ld)
     nhan = ''.join(f'<span>{e(x)}</span>' for x in t['nhan'])
     co_may = 'data-may=' in nut(t['nut_app']) or 'data-may=' in t['noi_dung']
@@ -151,9 +156,7 @@ def ghi_trang(t):
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="{TAC_GIA}, {DON_VI}">
 <link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="vi" href="{url}">
-<link rel="alternate" hreflang="en" href="{GOC}/en/{t["slug"]}">
-<link rel="alternate" hreflang="x-default" href="{url}">
+{hl}
 <meta name="theme-color" content="#1f5fae">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/icons/app.svg">
@@ -176,7 +179,7 @@ def ghi_trang(t):
 </head>
 <body>
 <header class="dau">
-<div class="thanh"><a class="logo" href="/">{LOGO}ISA Calculator</a><nav class="menu" aria-label="Các trang giới thiệu">{menu}<a href="/en/{t['slug']}" hreflang="en" lang="en">English</a></nav></div>
+<div class="thanh"><a class="logo" href="/">{LOGO}ISA Calculator</a><nav class="menu" aria-label="Các trang giới thiệu">{menu}{f'<a href="/en/{t["slug"]}" hreflang="en" lang="en">English</a>' if t.get('en', True) else ''}</nav></div>
 <div class="bia">
 <nav class="vet" aria-label="Đường dẫn"><a href="/">ISA Calculator</a> › {e(t['menu'])}</nav>
 <h1>{e(t['h1'])}</h1>
@@ -190,10 +193,10 @@ def ghi_trang(t):
 <section id="hoi-dap"><h2>Câu hỏi thường gặp</h2>{faq_html}</section>
 <section class="keu"><p>ISA Calculator chạy ngay trên trình duyệt, không cần cài đặt.</p>{nut(t['nut_app'])}</section>
 <section><h2>Trang liên quan</h2><ul class="lienquan">{lien_quan}</ul></section>
-<p class="cn">Nội dung trang đối chiếu với ứng dụng ngày {NGAY_VN}. Chỗ ghi “chưa xác minh” là chưa có nguồn hoặc chưa thử trên máy thật.</p>
+<p class="cn">Nội dung trang đối chiếu với ứng dụng ngày {t.get('ngay_vn', NGAY_VN)}. Chỗ ghi “chưa xác minh” là chưa có nguồn hoặc chưa thử trên máy thật.</p>
 </main>
 <footer class="chan"><div class="trong">
-<div><b>ISA Calculator</b><br>Máy tính cầm tay giả lập, giấy nháp, cẩm nang công thức, luyện thi.<br>Tác giả: {TAC_GIA}, {DON_VI}.<br>Miễn phí, không quảng cáo. <a href="/">cal.isavietnam.app</a><br>Mã nguồn mở (GPL-3.0): <a href="https://github.com/lvhoang90/isacal/blob/main/README.vi.md" rel="noopener">GitHub</a></div>
+<div><b>ISA Calculator</b><br>Máy tính cầm tay giả lập, giấy nháp, cẩm nang công thức, luyện thi.<br>Tác giả: {TAC_GIA}, {DON_VI}.<br>Miễn phí, không quảng cáo. <a href="/">cal.isavietnam.app</a><br>Mã nguồn mở (GPL-3.0): <a href="https://github.com/lvhoang90/isacal/blob/main/README.vi.md" rel="noopener">GitHub</a><br><small>Casio, ClassWiz là nhãn hiệu của Casio Computer Co., Ltd. ISA Calculator là phần mềm giả lập độc lập, không liên kết với hãng, không dùng ROM của hãng.</small></div>
 <div><b>Các trang</b><ul>{''.join(f'<li><a href="/{x["slug"]}">{e(x["menu"])}</a></li>' for x in TRANG + NGOAI)}</ul></div>
 </div></footer>
 {JS_MAY if co_may else ''}
@@ -226,10 +229,10 @@ PHONG_THI = ('Thông tư 24/2024/TT-BGDĐT (Quy chế thi tốt nghiệp THPT), 
 # ---------------------------------------------------------------- 1. fx-580VN X
 trang(
     'gia-lap-may-tinh-580vn-x', 'Giả lập 580VN X',
-    'Giả lập máy tính 580VN X online miễn phí - ISA Calculator',
+    'Giả lập máy tính Casio fx-580VN X online miễn phí | ISA Calculator',
     'Giả lập máy tính Casio fx-580VN X online miễn phí: MENU tiếng Việt, OPTN, phương trình, bất phương trình, ma trận, vectơ, thống kê. '
     'Hướng dẫn bấm từng phím, không cần cài đặt.',
-    'Giả lập máy tính 580VN X online',
+    'Giả lập máy tính Casio fx-580VN X online',
     'ISA Calculator giả lập máy tính cầm tay dòng ClassWiz fx-580VN X ngay trên trình duyệt. '
     'Bấm phím như máy thật, có giấy nháp bên cạnh và chế độ chỉ cách bấm từng phím cho học sinh.',
     ['Miễn phí', 'Không quảng cáo', 'Không cần cài đặt', 'Chạy trên điện thoại, máy tính'],
@@ -296,10 +299,10 @@ trang(
 # ---------------------------------------------------------------- 2. fx-880BTG
 trang(
     'gia-lap-may-tinh-880btg', 'Giả lập 880BTG',
-    'Giả lập máy tính 880BTG online miễn phí - ISA Calculator',
+    'Giả lập máy tính Casio fx-880BTG online miễn phí | ISA Calculator',
     'Giả lập máy tính Casio fx-880BTG (ClassWiz CW) online miễn phí: HOME, CATALOG, TOOLS, bảng tính, Math Box. '
     'Bấm phím như máy thật, kèm giấy nháp và luyện tập.',
-    'Giả lập máy tính 880BTG online',
+    'Giả lập máy tính Casio fx-880BTG online',
     'ISA Calculator giả lập máy tính cầm tay Casio fx-880BTG, dòng ClassWiz CW, ngay trên trình duyệt. '
     'Bố cục phím và chức năng SHIFT theo hướng dẫn sử dụng fx-880BTG của Casio.',
     ['Miễn phí', 'Không quảng cáo', 'Có cả fx-880BTG PLUS', 'Không cần cài đặt'],
@@ -434,7 +437,7 @@ trang(
           'Mỗi em giữ điểm cao nhất trong các lần nộp. Mã bài và kết quả giữ 180 ngày.</p>')
     + muc('bat-dau', 'Bắt đầu trong 4 bước',
           buoc([
-              'Mở <a href="/">cal.isavietnam.app</a>, vào thẻ <b>Luyện tập</b>, bấm <b>Giao bài</b>.',
+              'Bấm <a href="/?vaitro=gv">Mở thẻ Lớp học</a>: ứng dụng chọn sẵn vai trò Giáo viên và mở thẻ <b>Lớp học</b> (có Giao bài mới, Bài đã giao, Ngân hàng câu hỏi, Tiến độ lớp). Cách khác: vào thẻ <b>Luyện tập</b>, bấm <b>Giao bài</b>.',
               'Tạo tài khoản giáo viên: tên đăng nhập, mật khẩu, họ tên, trường (không bắt buộc). Có thể bấm “Dùng không cần tài khoản”, khi đó bài giao chỉ xem được trên máy đang dùng.',
               'Soạn câu ở mục <b>Ngân hàng câu hỏi</b>, hoặc bỏ qua và dùng dạng bài tự sinh.',
               'Mục <b>Giao bài mới</b>: chọn câu, chọn dạng bài, đặt thời gian, hạn nộp, bấm <b>Tạo mã giao bài</b>. Xem chi tiết ở <a href="/huong-dan-giao-bai-kiem-tra-truc-tuyen">hướng dẫn giao bài và kiểm tra trực tuyến</a>.',
@@ -459,7 +462,7 @@ trang(
         ('Câu đúng sai được chấm thế nào?', 'Theo số ý đúng, tính 0,1; 0,25; 0,5 hoặc 1 phần điểm của câu, như cách chấm đề thi tốt nghiệp THPT.'),
         ('Kết quả lưu bao lâu?', 'Mã bài và kết quả giữ 180 ngày. Thầy cô nên tải bảng điểm CSV về máy để lưu lâu hơn.'),
     ],
-    ('/', 'Mở ISA Calculator', None))
+    ('/?vaitro=gv', 'Mở thẻ Lớp học cho giáo viên', None))
 
 # ---------------------------------------------------------------- 5. Cẩm nang
 TOAN = 'Mệnh đề, tập hợp; Hàm số bậc hai, tam thức; Hệ thức lượng trong tam giác; Vectơ trong mặt phẳng; Tọa độ trong mặt phẳng; Đại số tổ hợp, xác suất; Thống kê; Lượng giác; Dãy số, giới hạn; Mũ, lôgarit; Đạo hàm; Ứng dụng đạo hàm; Nguyên hàm, tích phân; Hình học không gian; Tọa độ trong không gian'
@@ -525,7 +528,7 @@ trang(
     ['Mã 6 ký tự', 'Máy tính và giấy nháp trong bài làm', 'Máy tự chấm', 'Miễn phí'],
     muc('giao-vien', 'Phần giáo viên',
         buoc([
-            '<b>Mở mục giao bài.</b> Vào <a href="/">cal.isavietnam.app</a>, thẻ <b>Luyện tập</b>, bấm <b>Giao bài</b>. Đăng nhập hoặc tạo tài khoản giáo viên.',
+            '<b>Mở thẻ Lớp học.</b> Bấm <a href="/?vaitro=gv">mở thẻ Lớp học</a>, hoặc vào <a href="/">cal.isavietnam.app</a>, chọn vai trò <b>Giáo viên</b> (nút vai trò trên thanh tiêu đề) rồi vào thẻ <b>Lớp học</b>. Cách khác: thẻ <b>Luyện tập</b>, bấm <b>Giao bài</b>. Đăng nhập hoặc tạo tài khoản giáo viên.',
             '<b>Chuẩn bị câu hỏi.</b> Ở mục <b>Ngân hàng câu hỏi</b>: thêm câu tự soạn, <b>Tạo từ mẫu ISA</b>, hoặc nhập file CSV. Có thể bỏ qua nếu chỉ giao dạng bài tự sinh.',
             '<b>Tạo bài.</b> Mục <b>Giao bài mới</b>: ghi tên bài (ví dụ “Kiểm tra 15 phút chương 1”), tên lớp (ví dụ 12A1), thời gian (phút), hạn nộp, số lần làm, chọn có trộn thứ tự câu hay không.',
             '<b>Chọn nội dung.</b> Phần 1: chọn câu trong ngân hàng (mọi em cùng đề). Phần 2: chọn dạng bài tự sinh và số câu (mỗi em một bộ số liệu).',
@@ -545,7 +548,7 @@ trang(
               ('Kiểm tra 15 phút', 'Đặt thời gian 15 phút, số lần làm là 1, bật trộn thứ tự câu, đặt hạn nộp ngay sau giờ học.'),
               ('Theo cấu trúc đề tốt nghiệp', 'Trộn câu trắc nghiệm, đúng sai, trả lời ngắn trong ngân hàng; câu đúng sai chấm theo số ý đúng như đề thi.'),
               ('Thi thử học sinh giỏi máy tính cầm tay', 'Chọn các dạng học sinh giỏi (số dư, liên phân số, dãy truy hồi…) ở phần dạng bài tự sinh.'),
-              ('Máy được dùng', 'Bài làm dùng máy giả lập học sinh chọn. Máy ISACAL 990VN PLUS và fx-9860GIII (không thuộc danh sách máy dùng trong phòng thi ở Việt Nam) bị khóa khi làm bài giao và thi thử.'),
+              ('Máy được dùng', 'Bài làm dùng máy giả lập học sinh chọn. Mặc định, máy ISACAL 990VN PLUS và fx-9860GIII (không thuộc danh sách máy dùng trong phòng thi ở Việt Nam) bị khóa khi làm bài giao và thi thử. Muốn cho dùng CAS, khi giao bài thầy cô bật <b>Chế độ thi</b> và đánh dấu <b>CAS (máy ISACAL 990VN PLUS)</b>; học sinh khi đó được chọn ISACAL 990VN PLUS. Máy fx-9860GIII vẫn khóa; thi thử học sinh tự làm vẫn khóa cả hai máy.'),
               ('Theo dõi em yếu', 'Ghi tên lớp khi giao bài để mục Tiến độ lớp đánh dấu em có trung bình dưới 5 hoặc điểm đang giảm.'),
           ])
           + '<div class="luu" style="margin-top:14px"><p>Ứng dụng ghép học sinh theo họ tên các em tự nhập (không phân biệt hoa thường, dấu). '
@@ -571,19 +574,139 @@ trang(
     ('/', 'Mở ISA Calculator để giao bài', None))
 
 
+# ---------------------------------------------------------------- cân bằng phương trình hóa học (14/12/2026)
+# Ví dụ trên trang được tính lại độc lập bằng SymPy (nhân không gian của ma trận bảo toàn nguyên tố),
+# không lấy từ mod/can-bang-hoa.js; kiểm thử thiết bị đối chiếu hai cách tính.
+def _cbh(pt):
+    import sympy
+    from urllib.parse import quote
+
+    def nhom(s):
+        out, i = {}, 0
+        def doc():
+            nonlocal i
+            nt = {}
+            while i < len(s):
+                c = s[i]
+                if c in '([':
+                    i += 1; t = doc(); i += 1; k = so()
+                    for x in t: nt[x] = nt.get(x, 0) + t[x] * k
+                elif c in ')]':
+                    return nt
+                else:
+                    m = re.match(r'[A-Z][a-z]?', s[i:]); x = m.group(); i += len(x); k = so(); nt[x] = nt.get(x, 0) + k
+            return nt
+        def so():
+            nonlocal i
+            m = re.match(r'\d+', s[i:])
+            if not m: return 1
+            i += len(m.group()); return int(m.group())
+        return doc()
+
+    def chat(c):
+        q = 0
+        m = re.search(r'\^(\d*)([+-])$', c)
+        if m:
+            q = (int(m.group(1)) if m.group(1) else 1) * (1 if m.group(2) == '+' else -1); c = c[:m.start()]
+        nt = {}
+        for k, p_ in enumerate(c.split('·')):
+            he = 1
+            if k:
+                m2 = re.match(r'\d+', p_)
+                if m2: he = int(m2.group()); p_ = p_[len(m2.group()):]
+            for x, v in nhom(p_).items(): nt[x] = nt.get(x, 0) + v * he
+        return c, nt, q
+
+    trai, phai = [[chat(x.strip()) for x in re.split(r' \+ ', v)] for v in pt.split(' = ')]
+    ds = [(c, 1) for c in trai] + [(c, -1) for c in phai]
+    nt = sorted({x for (c, n, q), _ in ds for x in n})
+    hang = [[n.get(x, 0) * d for (c, n, q), d in ds] for x in nt]
+    if any(q for (c, n, q), _ in ds): hang.append([q * d for (c, n, q), d in ds])
+    ns = sympy.Matrix(hang).nullspace()
+    assert len(ns) == 1, pt
+    v = ns[0]; L = sympy.ilcm(*[x.q for x in v]); v = [int(x * L) for x in v]
+    g = 0
+    for x in v: g = sympy.igcd(g, x)
+    v = [x // g for x in v]
+    if v[0] < 0: v = [-x for x in v]
+    assert all(x > 0 for x in v), pt
+
+    def hien(c, q):
+        h = re.sub(r'(?<=[A-Za-z)\]])(\d+)', r'<sub>\1</sub>', e(c))
+        if q: h += f'<sup>{abs(q) if abs(q) > 1 else ""}{"+" if q > 0 else "−"}</sup>'
+        return h
+    vt = lambda lst, hs: ' + '.join((str(k) if k > 1 else '') + hien(c, q) for (c, n, q), k in zip(lst, hs))
+    return (f'<a href="/?pthh={quote(pt)}">{e(pt)}</a>', vt(trai, v[:len(trai)]) + ' → ' + vt(phai, v[len(trai):]))
+
+
+CBH_VD = [_cbh(x) for x in [
+    'Fe + O2 = Fe3O4', 'C3H8 + O2 = CO2 + H2O', 'Al + HNO3 = Al(NO3)3 + NO + H2O', 'Cu + HNO3 = Cu(NO3)2 + NO2 + H2O',
+    'KMnO4 + HCl = KCl + MnCl2 + Cl2 + H2O', 'FeS2 + O2 = Fe2O3 + SO2', 'Fe3O4 + HNO3 = Fe(NO3)3 + NO + H2O',
+    'MnO4^- + Fe^2+ + H^+ = Mn^2+ + Fe^3+ + H2O', 'Cr2O7^2- + I^- + H^+ = Cr^3+ + I2 + H2O', 'CuSO4·5H2O = CuSO4 + H2O',
+    'K4[Fe(CN)6] + KMnO4 + H2SO4 = KHSO4 + Fe2(SO4)3 + MnSO4 + HNO3 + CO2 + H2O']]
+
+trang(
+    'can-bang-phuong-trinh-hoa-hoc', 'Cân bằng PTHH',
+    'Cân bằng phương trình hóa học trực tuyến, có cách tính - ISA Calculator',
+    'Cân bằng phương trình hóa học miễn phí: phản ứng oxi hóa khử, ion (Fe^3+, SO4^2-), muối ngậm nước. '
+    'Ra hệ số nguyên nhỏ nhất, bảng kiểm số nguyên tử và hệ phương trình bảo toàn.',
+    'Cân bằng phương trình hóa học',
+    'Gõ phương trình, ISA Calculator tìm hệ số nguyên dương nhỏ nhất, kèm bảng kiểm số nguyên tử từng nguyên tố '
+    'và hệ phương trình bảo toàn để học sinh tự kiểm lại.',
+    ['Phân số chính xác, không làm tròn', 'Ion và electron', 'Có cách tính', 'Miễn phí'],
+    muc('cach-dung', 'Cách dùng',
+        buoc([
+            'Mở <a href="/">ISA Calculator</a>, ở nhóm <b>Công cụ</b> bấm <b>Cân bằng PTHH</b>. Hoặc bấm một ví dụ bên dưới để mở thẳng.',
+            'Gõ phương trình: các chất cách nhau dấu <kbd>+</kbd>, hai vế cách nhau <kbd>=</kbd> hoặc <kbd>→</kbd>. Ví dụ: <code>Al + HNO3 = Al(NO3)3 + NO + H2O</code>.',
+            'Bấm <b>Cân bằng</b> (hoặc phím <kbd>Enter</kbd>). Kết quả có phương trình đã cân bằng, bảng kiểm số nguyên tử hai vế và mục <b>Cách tính</b>.',
+            'Bấm <b>Chép phương trình</b> để dán vào bài, hoặc <b>Chép liên kết</b> để gửi cho bạn, cho lớp: người nhận mở liên kết là thấy đúng phương trình đó.',
+        ]))
+    + muc('vi-du', 'Ví dụ đã cân bằng',
+          '<p>Bấm phương trình ở cột trái để mở trong ứng dụng. Hệ số ở cột phải được tính lại độc lập khi sinh trang.</p>'
+          + '<div class="bang"><table><tr><th>Phương trình gõ vào</th><td><b>Sau khi cân bằng</b></td></tr>'
+          + ''.join(f'<tr><th>{a}</th><td>{b}</td></tr>' for a, b in CBH_VD) + '</table></div>')
+    + muc('quy-uoc', 'Cách gõ',
+          bang([
+              ('Chỉ số', 'Gõ số liền sau kí hiệu: <code>H2SO4</code>, <code>Fe2(SO4)3</code>, <code>K4[Fe(CN)6]</code>'),
+              ('Kí hiệu nguyên tố', 'Chữ đầu viết hoa: <code>Co</code> là coban, <code>CO</code> là cacbon monoxit'),
+              ('Ion', 'Điện tích sau dấu ^: <code>Fe^3+</code>, <code>SO4^2-</code>, <code>H^+</code>; electron gõ <code>e</code>'),
+              ('Muối ngậm nước', 'Dấu chấm giữa: <code>CuSO4·5H2O</code> (gõ <code>CuSO4.5H2O</code> cũng được)'),
+              ('Mũi tên', '<code>=</code>, <code>-&gt;</code>, <code>→</code>, <code>⇌</code> đều được hiểu là ngăn hai vế'),
+              ('Trạng thái', '<code>(s)</code>, <code>(l)</code>, <code>(g)</code>, <code>(aq)</code>, <code>↑</code>, <code>↓</code> được bỏ qua khi tính'),
+          ]))
+    + muc('cach-tinh', 'Cách tính (phương pháp đại số)',
+          '<p>Đặt hệ số chưa biết cho mỗi chất, ví dụ <i>a</i>Fe + <i>b</i>O<sub>2</sub> → <i>c</i>Fe<sub>3</sub>O<sub>4</sub>. '
+          'Mỗi nguyên tố cho một phương trình bảo toàn: Fe: <i>a</i> = 3<i>c</i>; O: 2<i>b</i> = 4<i>c</i>. '
+          'Phản ứng có ion thì thêm phương trình bảo toàn điện tích. Hệ này luôn có nghiệm 0; ứng dụng giải bằng phân số chính xác '
+          '(không làm tròn), lấy họ nghiệm khác 0 rồi quy về số nguyên dương nhỏ nhất: <i>a</i> = 3, <i>b</i> = 2, <i>c</i> = 1.</p>'
+          + '<div class="luu"><p><b>Ứng dụng báo rõ, không đoán hệ số</b> khi:</p>'
+          '<p>• hệ chỉ có nghiệm 0 (thiếu chất, sai công thức);</p>'
+          '<p>• có nhiều cách cân bằng độc lập, thường do gộp hai phản ứng, ví dụ kim loại tác dụng HNO<sub>3</sub> sinh cả NO và N<sub>2</sub>O: cần thêm tỉ lệ mol hai khí;</p>'
+          '<p>• có chất nhận hệ số 0 hoặc âm (chất không tham gia, hoặc đặt nhầm vế).</p>'
+          '<p>Công cụ chỉ kiểm bảo toàn nguyên tố và điện tích; nó không cho biết phản ứng có xảy ra trong thực tế hay không.</p></div>'),
+    [
+        ('Cân bằng phản ứng oxi hóa khử được không?', 'Được. Phương pháp đại số cho cùng hệ số với phương pháp thăng bằng electron khi phương trình có một cách cân bằng duy nhất, ví dụ Al + HNO<sub>3</sub> → Al(NO<sub>3</sub>)<sub>3</sub> + NO + H<sub>2</sub>O ra 1, 4, 1, 1, 2.'),
+        ('Phương trình ion thu gọn có cân bằng được không?', 'Được. Gõ điện tích sau dấu ^, ví dụ MnO4^- + Fe^2+ + H^+ = Mn^2+ + Fe^3+ + H2O. Ứng dụng thêm phương trình bảo toàn điện tích.'),
+        ('Vì sao có phương trình báo "nhiều cách cân bằng"?', 'Vì phương trình đó là tổng của hai phản ứng độc lập, nên hệ số phụ thuộc tỉ lệ giữa hai phản ứng. Đề bài thường cho thêm tỉ lệ mol sản phẩm; khi đó tách thành hai phương trình để cân bằng.'),
+        ('Có dùng được khi làm bài thi không?', 'Không. Trong phòng thi chỉ được dùng máy tính cầm tay theo quy chế. Công cụ này dùng khi học, tự kiểm tra bài làm.'),
+    ],
+    ('/?pthh=Al%20%2B%20HNO3%20%3D%20Al(NO3)3%20%2B%20NO%20%2B%20H2O', 'Mở công cụ cân bằng', None),
+    ngay='2026-12-14', ngay_vn='14/12/2026', en=False)
+
+
 for t in TRANG:
     ghi_trang(t)
 
 # ---------------------------------------------------------------- sitemap, robots
-urls = [(GOC + '/', '1.0')] + [(f'{GOC}/{t["slug"]}', '0.8') for t in TRANG]
+urls = [(GOC + '/', '1.0', NGAY)] + [(f'{GOC}/{t["slug"]}', '0.8', t.get('ngay', NGAY)) for t in TRANG]
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-urls = [(u, p, NGAY) for u, p in urls] + [(f'{GOC}/{x["slug"]}', '0.8', x['ngay']) for x in NGOAI] + [(f'{GOC}/{u}', '0.7', '2026-12-11') for u in NGOAI_SITEMAP + [f'en/{t["slug"]}' for t in TRANG]]
+urls = urls + [(f'{GOC}/{x["slug"]}', '0.8', x['ngay']) for x in NGOAI] + [(f'{GOC}/{u}', '0.7', '2026-12-11') for u in NGOAI_SITEMAP + [f'en/{t["slug"]}' for t in TRANG if t.get('en', True)]]
 for u, p, ng in urls:
     sm.append(f'  <url><loc>{u}</loc><lastmod>{ng}</lastmod><changefreq>weekly</changefreq><priority>{p}</priority></url>')
 sm.append('</urlset>')
 with open(os.path.join(DIR, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('\n'.join(sm) + '\n')
 with open(os.path.join(DIR, 'robots.txt'), 'w', encoding='utf-8', newline='\n') as f:
-    f.write('User-agent: *\nAllow: /\nDisallow: /quan-tri\nDisallow: /api/\n\nSitemap: https://cal.isavietnam.app/sitemap.xml\n')
+    f.write('User-agent: *\nAllow: /\nDisallow: /quan-tri\nDisallow: /api/\n\nSitemap: https://cal.isavietnam.app/sitemap.xml\nSitemap: https://cal.isavietnam.app/sitemap-cau-hoi.xml\n')
 
 print('Đã sinh', len(TRANG), 'trang:', ', '.join(t['slug'] for t in TRANG))

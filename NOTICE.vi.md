@@ -12,6 +12,7 @@ Các thành phần dưới đây không do tác giả viết và giữ giấy ph
 | nerdamer | 2.1.0 | Apache-2.0 | `vendor/nerdamer-2.1.0.min.js`, giấy phép `vendor/LICENSE-nerdamer.md` |
 | math.js | 15.3.0 | Apache-2.0 | `vendor/mathjs-15.3.0.min.js`, giấy phép `vendor/LICENSE-mathjs.txt` |
 | Compute Engine (CortexJS) | 0.215.0 | MIT | `vendor/compute-engine-0.215.0/`, giấy phép `vendor/compute-engine-0.215.0/LICENSE` |
+| qrcode-generator (Kazuhiko Arase) | 1.4.4 | MIT | `vendor/qrcode-generator-1.4.4.js`, giấy phép `vendor/LICENSE-qrcode-generator.txt` |
 | Phông KaTeX (KaTeX_Main, KaTeX_Math) | 0.16.22 | MIT | nhúng trong `index.html` với tên phông "LM Math"; <https://github.com/KaTeX/KaTeX/blob/main/LICENSE> |
 
 ## Tải về trình duyệt khi người dùng bật "Lõi mở rộng" (không có trong kho)

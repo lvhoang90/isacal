@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Lương Việt Hoàng. SPDX-License-Identifier: GPL-3.0-or-later
 // Kiểm thử chuoi.js: chạy `node chuoi.test.js`. In số ca đạt/tổng, thoát mã 1 nếu có ca trượt.
 // Đáp số đã đối chiếu với SymPy 1.14 (limit từng phía, series) và kiểm bằng số chính xác cao (mpmath) ngày 2026-12-10.
-const math = require(__dirname+'/../../../vendor/mathjs-15.3.0.min.js');
+const math = require('/home/user/insa_internal/07_chuyen_doi_so/may-tinh-cam-tay-gia-lap/vendor/mathjs-15.3.0.min.js');
 const C = require('./chuoi.js')(math);
 
 let dat = 0, tong = 0, chamNhat = 0, caCham = '';

@@ -947,6 +947,79 @@ function loiSoHoc(math){
     return tong;
   }
 
+  // Tổng dạng r^k·P(k) (P đa thức, r hữu tỉ khác 1; vá 14/12/2026 sau vòng 5, câu V5-16 Σ(−1)^k k³ tới 10^15).
+  // Tìm r từ các lũy thừa có số mũ chứa biến (số mũ phải tuyến tính, hệ số nguyên), lấy P(t) = f(a+t)/r^(a+t) tại
+  // các điểm t = 0, 1, … rồi dò bậc bằng sai phân; giải r·Q(t+1) − Q(t) = P(t) (Q cùng bậc với P) để có
+  // Σ_{t=0}^{n} r^t P(t) = r^(n+1) Q(n+1) − Q(0). Kiểm lại tại các điểm ngoài lúc dò; sai thì trả null.
+  function tongHinhHoc(bt, bien, a, b, ham){
+    let r = Q1, coMu = false;
+    const mu = [];
+    bt.goc.traverse(function(x){ if (x.type === 'OperatorNode' && x.op === '^' && chuaBien(x.args[1], [bien]) && !chuaBien(x.args[0], [bien])) mu.push(x); });
+    for (let i = 0; i < mu.length; i++) {
+      const co = bienDich(mu[i].args[0], [bien], bt.hang)([]);
+      const e = bienDich(mu[i].args[1], [bien], bt.hang);
+      const e0 = e([Q0]), e1 = e([Q1]), e2 = e([{ tu: 2n, mau: 1n }]);
+      const al = truQ(e1, e0);
+      if (al.mau !== 1n || ssQ(truQ(e2, e1), al) !== 0) return null;   // số mũ không tuyến tính nguyên
+      r = nhanQ(r, muQ(co, al.tu)); coMu = true;
+    }
+    if (!coMu || (r.tu === r.mau)) return null;
+    const n = b - a;
+    if (n < 64n) return null;                           // ít số hạng: cộng thẳng đã nhanh
+    const rTuyetDoi = r.tu < 0n ? -r.tu : r.tu;
+    if (!(rTuyetDoi === 1n && r.mau === 1n) && Number(n) * Math.max(soBit(rTuyetDoi), soBit(r.mau)) > GIOI_HAN_BIT) return null;
+    const ra = muQ(r, a);
+    const P = [];                                       // P(t) = f(a+t) / r^(a+t)
+    let rt = Q1;
+    for (let t = 0; t <= 40; t++) {
+      P.push(chiaQ(ham([{ tu: a + BigInt(t), mau: 1n }]), nhanQ(ra, rt)));
+      rt = nhanQ(rt, r);
+    }
+    // Dò bậc D: sai phân bậc D+1 triệt tiêu tại mọi điểm còn lại (cần ít nhất 6 điểm kiểm)
+    let D = -1, sp = P.slice();
+    for (let d = 0; d <= 30; d++) {
+      if (sp.every(function(v){ return v.tu === 0n; })) { D = d - 1; break; }
+      if (sp.length < 8) return null;
+      const m = [];
+      for (let i = 0; i + 1 < sp.length; i++) m.push(truQ(sp[i + 1], sp[i]));
+      sp = m;
+    }
+    if (D < 0) return D === -1 && P.every(function(v){ return v.tu === 0n; }) ? Q0 : null;
+    // Hệ số P theo t (nội suy Newton rồi khai triển)
+    const nw = [P[0]]; let bang = P.slice(0, D + 1);
+    for (let d = 1; d <= D; d++) { const m = []; for (let i = 0; i + 1 < bang.length; i++) m.push(truQ(bang[i + 1], bang[i])); bang = m; nw.push(bang[0]); }
+    let hs = [Q0];                                      // Σ nw[d]·C(t, d)
+    let co = [Q1];                                      // C(t, d) dạng đa thức
+    for (let d = 0; d <= D; d++) {
+      for (let i = 0; i < co.length; i++) { while (hs.length <= i) hs.push(Q0); hs[i] = congQ(hs[i], nhanQ(nw[d], co[i])); }
+      const moi = [];                                   // co·(t − d)/(d + 1)
+      for (let i = 0; i <= co.length; i++) {
+        let v = Q0;
+        if (i > 0) v = congQ(v, co[i - 1]);
+        if (i < co.length) v = truQ(v, nhanQ({ tu: BigInt(d), mau: 1n }, co[i]));
+        moi.push(chiaQ(v, { tu: BigInt(d + 1), mau: 1n }));
+      }
+      co = moi;
+    }
+    // Giải q_j (r − 1) + r Σ_{i>j} q_i C(i, j) = p_j từ bậc cao xuống
+    const q = new Array(D + 1).fill(Q0), r1 = truQ(r, Q1);
+    const C = function(i, j){ let v = 1n; for (let l = 0; l < j; l++) v = v * BigInt(i - l) / BigInt(l + 1); return { tu: v, mau: 1n }; };
+    for (let j = D; j >= 0; j--) {
+      let v = hs[j] || Q0;
+      for (let i = j + 1; i <= D; i++) v = truQ(v, nhanQ(r, nhanQ(q[i], C(i, j))));
+      q[j] = chiaQ(v, r1);
+    }
+    // Kiểm: Σ_{t=0}^{m} r^t P(t) đúng với tổng cộng thẳng tại m = 0..40
+    let cong = Q0; rt = Q1;
+    for (let m = 0; m <= 40; m++) {
+      cong = congQ(cong, nhanQ(rt, P[m])); rt = nhanQ(rt, r);
+      const ct = truQ(nhanQ(rt, pGiaTri(q, { tu: BigInt(m + 1), mau: 1n })), pGiaTri(q, Q0));
+      if (ssQ(ct, cong) !== 0) return null;
+    }
+    const kq = truQ(nhanQ(muQ(r, n + 1n), pGiaTri(q, { tu: n + 1n, mau: 1n })), pGiaTri(q, Q0));
+    return kiemCo(nhanQ(ra, kq));
+  }
+
   // tongQ(f, tenBien, a, b, hanMs) → chuỗi "p/q" | null
   function tongQ(f, tenBien, a, b, hanMs){
     return voiHan(hanMs, function(){
@@ -960,6 +1033,10 @@ function loiSoHoc(math){
         const r = tongPhanThuc(bt, bien, a, b, ham);
         return r === null ? null : chuoiQ(kiemCo(r));
       } catch (e) { if (e !== LOI_CHUYEN) throw e; }
+      try {
+        const r = tongHinhHoc(bt, bien, a, b, ham);
+        if (r !== null) return chuoiQ(r);
+      } catch (e) { if (e !== LOI_CHUYEN && e !== LOI_QUA_LON && e !== LOI_KHONG_HUU_TI) throw e; }
       // Cộng trực tiếp bằng phân số
       const N = b - a + 1n;
       if (N > 5000000n) return null;
@@ -1333,6 +1410,167 @@ function loiSoHoc(math){
   ];
   const NGUONG_RHO = 1n << 70n;
   // Tìm một ước thật sự của hợp số lẻ n (không có ước nguyên tố < 100000). Ném LOI_QUA_HAN nếu hết giờ.
+  // MPQS (sàng bậc hai nhiều đa thức) cho số nguyên n hợp số không là lũy thừa, khoảng 35–70 chữ số.
+  // Trả một ước thật sự của n (BigInt) hoặc null khi quá hạn. Thuần JS, BigInt cho số lớn, Number cho phần sàng.
+  function mpqs(n, hetGio) { // Thêm 13/12/2026 (đợt 1, H6): số 40–58 chữ số trong vài giây (ECM cần hàng chục giây đến vài phút)
+    const nd = n.toString().length;
+    // tham số theo số chữ số (theo bảng thường dùng của SIQS/MPQS)
+    const BANG = [[30, 200, 20000], [36, 400, 30000], [40, 600, 40000], [44, 900, 50000], [48, 1300, 60000], [52, 1800, 70000],
+      [56, 2400, 80000], [60, 3200, 90000], [64, 4200, 100000], [70, 6000, 120000]];
+    let F = 200, M = 20000;
+    for (const r of BANG) if (nd >= r[0]) { F = r[1]; M = r[2]; }
+    const mulMod = (a, b, m) => m < 67108864 ? (a * b) % m : Number((BigInt(a) * BigInt(b)) % BigInt(m));
+    const powMod = (b, e, m) => { let r = 1, x = b % m; while (e > 0) { if (e & 1) r = mulMod(r, x, m); x = mulMod(x, x, m); e = Math.floor(e / 2); } return r; };
+    const inv = (a, m) => { let r0 = ((a % m) + m) % m, r1 = m, s0 = 1, s1 = 0; while (r1) { const q = Math.floor(r0 / r1); let t = r0 - q * r1; r0 = r1; r1 = t; t = s0 - q * s1; s0 = s1; s1 = t; } return ((s0 % m) + m) % m; }; // 14/12/2026 (vòng 5): bỏ gán phân rã, nhanh gấp nhiều lần
+    const sqrtMod = (a, p) => { // Tonelli–Shanks, p lẻ nguyên tố, a là thặng dư
+      a %= p; if (p % 4 === 3) return powMod(a, (p + 1) / 4, p);
+      let q = p - 1, s = 0; while (q % 2 === 0) { q /= 2; s++; }
+      let z = 2; while (powMod(z, (p - 1) / 2, p) !== p - 1) z++;
+      let m = s, c = powMod(z, q, p), t = powMod(a, q, p), r = powMod(a, (q + 1) / 2, p);
+      while (t !== 1) { let i = 0, tt = t; while (tt !== 1) { tt = mulMod(tt, tt, p); i++; } let b = c; for (let j = 0; j < m - i - 1; j++) b = mulMod(b, b, p); m = i; c = mulMod(b, b, p); t = mulMod(t, c, p); r = mulMod(r, b, p); }
+      return r;
+    };
+    const isqrt = (x) => { if (x < 2n) return x; let y = 1n << BigInt((x.toString(2).length + 1) >> 1); for (;;) { const z = (y + x / y) >> 1n; if (z >= y) return y; y = z; } };
+    // nhân tử Knuth–Schroeppel nhỏ: chọn k làm kn có nhiều thặng dư bậc hai nhỏ
+    const nhoP = []; for (let p = 3; nhoP.length < 60; p += 2) { let ok = true; for (let d = 3; d * d <= p; d += 2) if (p % d === 0) { ok = false; break; } if (ok) nhoP.push(p); }
+    let K = 1, tot = -1e9;
+    for (const k of [1, 3, 5, 7, 11, 13, 15, 17, 19, 21, 23, 29, 31, 33, 35, 37, 39, 41, 43]) {
+      const kn = n * BigInt(k); let f = -0.5 * Math.log(k);
+      const m8 = Number(kn % 8n); f += m8 === 1 ? 2 * Math.log(2) : m8 === 5 ? Math.log(2) : 0.5 * Math.log(2);
+      for (const p of nhoP) { if (k % p === 0) { f += Math.log(p) / p; continue; } if (powMod(Number(kn % BigInt(p)), (p - 1) / 2, p) === 1) f += 2 * Math.log(p) / (p - 1); }
+      if (f > tot) { tot = f; K = k; }
+    }
+    const N = n * BigInt(K);
+    // cơ sở phân tích: -1, 2, các p lẻ có (N/p) = 1
+    const fb = [2], tr = [Number(N % 2n)], lg = [1];
+    for (let p = 3; fb.length < F; p += 2) {
+      let ok = true; for (let d = 3; d * d <= p; d += 2) if (p % d === 0) { ok = false; break; } if (!ok) continue;
+      const r = Number(N % BigInt(p)); if (r === 0) { if (n % BigInt(p) === 0n) return BigInt(p); continue; }
+      if (powMod(r, (p - 1) / 2, p) !== 1) continue;
+      fb.push(p); tr.push(sqrtMod(r, p)); lg.push(Math.round(Math.log2(p)));
+    }
+    const NF = fb.length, maxP = fb[NF - 1], LP = maxP * 64; // giới hạn số nguyên tố lớn
+    const sieve = new Uint8Array(2 * M);
+    const nguong = Math.round(Math.log2(M * Math.sqrt(Number(N) / 2)) - Math.log2(LP) * 1.0) - 8; // 14/12/2026: hạ ngưỡng thêm 6 (đo 54–56 chữ số nhanh hơn ~25%)
+    const rel = []; // {X: BigInt (ax+b), v: Uint32Array số mũ mod 2..., e: Int32Array đầy đủ? -> lưu danh sách thừa số}
+    const partial = new Map();
+    const pmB = (b, e, m) => { let r = 1n; b %= m; if (b < 0n) b += m; while (e) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };
+    const want = NF + 40;
+    // 14/12/2026 (vòng 5, V5-48): chuyển sang SIQS. a = tích s số nguyên tố trong cơ sở, mỗi a cho 2^(s−1) đa thức;
+    // a⁻¹ mod p tính một lần cho mỗi a, gốc sàng của đa thức kế tiếp chỉ cần cộng (mã Gray), không nghịch đảo lại.
+    const target = isqrt(2n * N) / BigInt(M);
+    const lnT = Math.log(Number(target));
+    const s = Math.max(2, Math.ceil(lnT / Math.log(fb[Math.floor(NF * 0.6)])));
+    const g = Math.exp(lnT / s);
+    const ung = []; for (let i = 1; i < NF; i++) if (fb[i] >= 5 && fb[i] > g * 0.5 && fb[i] < g * 2) ung.push(i);
+    if (ung.length < s + 3) return null;
+    let hat = 2463534242; const ngau = () => { hat ^= hat << 13; hat ^= hat >>> 17; hat ^= hat << 5; return (hat >>> 0) / 4294967296; };
+    const daDung = new Set(), laA = new Uint8Array(NF);
+    const Bainv = []; for (let l = 0; l < s; l++) Bainv.push(new Int32Array(NF));
+    const R1 = new Int32Array(NF), R2 = new Int32Array(NF);
+    let thu = 0;
+    while (rel.length < want) {
+      if (Date.now() > hetGio) return null;
+      let idx, a;
+      for (;;) { // chọn s − 1 số ngẫu nhiên quanh g, số cuối để a gần target nhất
+        idx = []; a = 1n; const co = new Set();
+        while (idx.length < s - 1) { const i = ung[Math.floor(ngau() * ung.length)]; if (!co.has(i)) { co.add(i); idx.push(i); a *= BigInt(fb[i]); } }
+        const can = Number(target / a); let tot = -1, kc = Infinity;
+        for (let i = 1; i < NF; i++) { if (co.has(i) || fb[i] < 5) continue; const d = Math.abs(fb[i] - can); if (d < kc) { kc = d; tot = i; } }
+        idx.push(tot); a *= BigInt(fb[tot]);
+        const khoa = idx.slice().sort((u, v) => u - v).join(',');
+        if (!daDung.has(khoa)) { daDung.add(khoa); break; }
+        if (++thu > 2000) return null;
+      }
+      const B = [];
+      for (const i of idx) { const ql = BigInt(fb[i]), aq = a / ql; const gm = BigInt(tr[i]) * pmB(aq % ql, ql - 2n, ql) % ql; B.push(aq * gm); }
+      let b = 0n; for (const x of B) b += x;
+      laA.fill(0); for (const i of idx) laA[i] = 1;
+      for (let i = 1; i < NF; i++) {
+        const p = fb[i]; if (p < 5 || laA[i]) { R1[i] = -1; continue; }
+        const pb = BigInt(p), ai = inv(Number(a % pb), p);
+        for (let l = 0; l < s; l++) Bainv[l][i] = mulMod((2 * Number(B[l] % pb)) % p, ai, p);
+        const bp = Number(b % pb), r = tr[i];
+        R1[i] = mulMod(((r - bp) % p + p) % p, ai, p); R2[i] = mulMod((((p - r) - bp) % p + p) % p, ai, p);
+      }
+      const dau = new Int8Array(s).fill(1), soDT = 1 << (s - 1);
+      for (let k = 0; k < soDT && rel.length < want; k++) {
+        if (k > 0) { // đổi dấu B_v: b ← b − 2σB_v, gốc dời σ·2B_v·a⁻¹ (mod p)
+          let v = 0; while (!((k >> v) & 1)) v++;
+          const sg = dau[v]; dau[v] = -sg; b -= sg > 0 ? 2n * B[v] : -2n * B[v];
+          const Bv = Bainv[v];
+          for (let i = 1; i < NF; i++) {
+            if (R1[i] < 0) continue;
+            const p = fb[i], d = sg > 0 ? Bv[i] : p - Bv[i];
+            let x1 = R1[i] + d; if (x1 >= p) x1 -= p; let x2 = R2[i] + d; if (x2 >= p) x2 -= p;
+            R1[i] = x1; R2[i] = x2;
+          }
+          if (Date.now() > hetGio) return null;
+        }
+        const c = (b * b - N) / a;
+        sieve.fill(0);
+        for (let i = 1; i < NF; i++) {
+          if (R1[i] < 0) continue;
+          const p = fb[i], l = lg[i];
+          const s1 = (R1[i] + M) % p, s2 = (R2[i] + M) % p;
+          for (let j = s1; j < 2 * M; j += p) sieve[j] += l;
+          if (s2 !== s1) for (let j = s2; j < 2 * M; j += p) sieve[j] += l;
+        }
+        for (let j = 0; j < 2 * M; j++) {
+          if (sieve[j] < nguong) continue;
+          const x = BigInt(j - M);
+          let Qx = (a * x + 2n * b) * x + c; // (ax+b)^2 - N = a·Q(x)
+          const X = a * x + b;
+          const fac = idx.map(i => i + 1);
+          if (Qx < 0n) { Qx = -Qx; fac.push(0); }
+          if (Qx === 0n) continue;
+          while ((Qx & 1n) === 0n) { Qx >>= 1n; fac.push(1); }
+          const xm = j - M;
+          for (let i = 1; i < NF; i++) {
+            const p = fb[i];
+            if (R1[i] >= 0) { const xr = ((xm % p) + p) % p; if (xr !== R1[i] && xr !== R2[i]) continue; }
+            const pb = BigInt(p);
+            if (Qx % pb !== 0n) continue;
+            do { Qx /= pb; fac.push(i + 1); } while (Qx % pb === 0n);
+            if (Qx === 1n) break;
+          }
+          if (Qx === 1n) rel.push({ X, fac, q: 1n });
+          else if (Qx < BigInt(LP)) {
+            const kk = Number(Qx), old = partial.get(kk);
+            if (old) { rel.push({ X: X * old.X % n, fac: fac.concat(old.fac), q: 1n, L: Qx }); partial.delete(kk); }
+            else partial.set(kk, { X, fac });
+          }
+        }
+      }
+    }
+    // ma trận GF(2): mỗi quan hệ một hàng bit theo cột 0..NF
+    const W = Math.ceil((NF + 1) / 32), R = rel.length, WI = Math.ceil(R / 32);
+    const A = rel.map(r => { const v = new Uint32Array(W); for (const c of r.fac) v[c >> 5] ^= 1 << (c & 31); return v; });
+    const H = rel.map((_, i) => { const h = new Uint32Array(WI); h[i >> 5] = 1 << (i & 31); return h; });
+    let row = 0;
+    for (let col = 0; col <= NF && row < R; col++) {
+      let piv = -1; for (let i = row; i < R; i++) if ((A[i][col >> 5] >>> (col & 31)) & 1) { piv = i; break; }
+      if (piv < 0) continue;
+      [A[row], A[piv]] = [A[piv], A[row]]; [H[row], H[piv]] = [H[piv], H[row]];
+      for (let i = 0; i < R; i++) if (i !== row && ((A[i][col >> 5] >>> (col & 31)) & 1)) { const ai = A[i], ar = A[row], hi = H[i], hr = H[row]; for (let w = 0; w < W; w++) ai[w] ^= ar[w]; for (let w = 0; w < WI; w++) hi[w] ^= hr[w]; }
+      row++;
+    }
+    const gcd = (x, y) => { x = x < 0n ? -x : x; while (y) { [x, y] = [y, x % y]; } return x; };
+    for (let i = row; i < R; i++) {
+      if (Date.now() > hetGio) return null;
+      const dung = []; for (let k = 0; k < R; k++) if ((H[i][k >> 5] >>> (k & 31)) & 1) dung.push(k);
+      if (!dung.length) continue;
+      const exp = new Int32Array(NF + 1); let X = 1n, Y = 1n;
+      for (const k of dung) { const r = rel[k]; X = X * r.X % n; for (const c of r.fac) exp[c]++; Y = Y * r.q % n; if (r.q2) Y = Y * r.q2 % n; if (r.L) Y = Y * r.L % n; }
+      let ok = true;
+      for (let c = 0; c <= NF; c++) { if (exp[c] & 1) { ok = false; break; } if (c >= 1 && exp[c]) Y = Y * pmB(BigInt(fb[c - 1]), BigInt(exp[c] >> 1), n) % n; }
+      if (!ok) continue;
+      const g = gcd(((X - Y) % n + n) % n, n);
+      if (g > 1n && g < n) return g;
+    }
+    return null;
+  }
+
   function timUoc(n){
     // lũy thừa đúng?
     const bitN = soBit(n);
@@ -1345,9 +1583,24 @@ function loiSoHoc(math){
     }
     let g = rhoBrent(n, 1n, 40000);
     if (g) return g;
+    { // đợt 1b (H6 S08): Fermat ngắn bắt hai thừa số nguyên tố sát nhau (|p − q| nhỏ so với n^(1/4)), như SymPy factorint
+      let a = canNguyen(n); if (a * a < n) a += 1n;
+      for (let i = 0; i < 3000; i++, a += 1n) { const b2 = a * a - n, b = canNguyen(b2); if (b * b === b2) { const u = a - b; if (u > 1n && u < n) return u; break; } }
+    }
     g = pTru1(n);
     if (g) return g;
     let hat = 20231 + Number(n % 1000003n);
+    // Đợt 1 (13/12/2026): số từ 36 chữ số: ECM ngắn để bắt ước nhỏ, rồi sàng bậc hai (thời gian không phụ thuộc cỡ ước)
+    const soCS = n.toString().length;
+    if (soCS >= 36 && soCS <= 58) {             // 14/12/2026: SIQS nhanh gấp đôi, nới từ 54 lên 58 chữ số (58 chữ số ~9 giây); trên nữa để ECM bắt ước vừa (như S17)
+      const ketThucEcm = Math.min(hanChung, Date.now() + 1500);
+      const du0 = mucEcm(CAC_MUC_ECM[0][0], CAC_MUC_ECM[0][1]);
+      while (Date.now() < ketThucEcm) { hat = (hat * 48271) % 2147483647; g = ecmMotDuong(n, 6 + hat, du0); if (g) return g; }
+      kiemHan();
+      g = mpqs(n, hanChung);
+      if (g) return g;
+      kiemHan();
+    }
     for (let muc = 0; ; muc++) {
       const cau = CAC_MUC_ECM[Math.min(muc, CAC_MUC_ECM.length - 1)];
       const du = mucEcm(cau[0], cau[1]);
@@ -1613,7 +1866,8 @@ function loiSoHoc(math){
     daThucDacTrung: daThucDacTrung,
     // Hàm nội bộ để kiểm thử
     _noiBo: { ucln2: ucln2, lucasManh: lucasManh, canNguyen: canNguyen, canBacK: canBacK, tachSo: tachSo,
-      ecm: function(n, sigma, B1, B2){ return ecmMotDuong(BigInt(n), sigma, mucEcm(B1, B2)); } }
+      ecm: function(n, sigma, B1, B2){ return ecmMotDuong(BigInt(n), sigma, mucEcm(B1, B2)); },
+      mpqs: function(n, ms){ return mpqs(BigInt(n), Date.now() + ms); } }
   };
 }
 if(typeof module!=='undefined')module.exports=loiSoHoc;

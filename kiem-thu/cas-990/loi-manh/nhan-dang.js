@@ -16,18 +16,18 @@
  */
 function loiNhanDang(){
   'use strict';
-  var P = 110; // số chữ số lưu sẵn của hằng số gốc (tính bằng mpmath 120 chữ số, đối chiếu hai cách)
+  var P = 150; // số chữ số lưu sẵn của hằng số gốc. 14/12/2026 (vòng 5, V5-20): nâng lên 162 chữ số (mpmath 200 và 260 chữ số khớp nhau)
   var GOC = {
-    pi:      '3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808',
-    ln2:     '0.69314718055994530941723212145817656807550013436025525412068000949339362196969471560586332699641868754200148',
-    ln3:     '1.09861228866810969139524523692252570464749055782274945173469433363749429321860896687361575481373208878797002',
-    zeta3:   '1.20205690315959428539973816151144999076498629234049888179227155534183820578631309018645587360933525814619915',
-    catalan: '0.91596559417721901505460351493238411077414937428167213426649811962176301977625476947935651292611510624857442',
-    e:       '2.71828182845904523536028747135266249775724709369995957496696762772407663035354759457138217852516642742746639',
-    gamma:   '0.57721566490153286060651209008240243104215933593992359880576723488486772677766467093694706329174674951463144',
-    zeta5:   '1.03692775514336992633136548645703416805708091950191281197419267790380358978628148456004310655713333637962034147',
-    varpi:   '2.622057554292119810464839589891119413682754951431623162816821703800790587070414250230295532961429093446135752671783', // hằng số lemniscate Γ(1/4)²/(2√(2π)), mpmath 125 chữ số, đối chiếu 2K(1/2)/√2
-    li4h:    '0.517479061673899386330758161898862945622377475141379258244319347977008281581864976936485777826560900647722865'
+    pi:      '3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028',
+    ln2:     '0.69314718055994530941723212145817656807550013436025525412068000949339362196969471560586332699641868754200148102057068573368552023575813055703267075163507596193072',
+    ln3:     '1.09861228866810969139524523692252570464749055782274945173469433363749429321860896687361575481373208878797002906595786574236800422593051982105280187076727741060316',
+    zeta3:   '1.20205690315959428539973816151144999076498629234049888179227155534183820578631309018645587360933525814619915779526071941849199599867328321377639683720790016145394',
+    catalan: '0.91596559417721901505460351493238411077414937428167213426649811962176301977625476947935651292611510624857442261919619957903589880332585905943159473748115840699533',
+    e:       '2.71828182845904523536028747135266249775724709369995957496696762772407663035354759457138217852516642742746639193200305992181741359662904357290033429526059563073813',
+    gamma:   '0.57721566490153286060651209008240243104215933593992359880576723488486772677766467093694706329174674951463144724980708248096050401448654283622417399764492353625350',
+    zeta5:   '1.03692775514336992633136548645703416805708091950191281197419267790380358978628148456004310655713333637962034146655660904280096177915597084183511072180087644866286',
+    varpi:   '2.62205755429211981046483958989111941368275495143162316281682170380079058707041425023029553296142909344613575267178321805560895690139393569470111943477523584042264', // hằng số lemniscate Γ(1/4)²/(2√(2π)), mpmath 125 chữ số, đối chiếu 2K(1/2)/√2
+    li4h:    '0.51747906167389938633075816189886294562237747514137925824431934797700828158186497693648577782656090064772286499999350039645928798795116323545862915196051635043017'
   };
   function chuoiThanhBig(s, w){ // chuỗi thập phân (có thể có e±n) -> round(x·10^w) dạng BigInt; null nếu không đọc được
     var m = /^\s*([+-]?)(\d*)\.?(\d*)(?:e([+-]?\d+))?\s*$/i.exec(String(s)); if (!m || (!m[2] && !m[3])) return null;
@@ -87,7 +87,8 @@ function loiNhanDang(){
       li4hln2: ['polylog(4,1/2)*ln(2)', '\\operatorname{Li}_4\\left(\\tfrac12\\right)\\ln 2', nhan(L4, l2)] };
     for (var k in them) HANG[k] = { s: them[k][0], tex: them[k][1], v: them[k][2] }; })();
   var HO = [['pi', 'ln2', 'pi2', 'ln22', 'piln2'], ['pi2', 'ln22', 'piln2', 'G'], ['pi3', 'z3', 'pi2ln2', 'ln23', 'piln22', 'piG', 'ln2G'],
-    ['pi4', 'z3ln2', 'pi2ln22', 'ln24', 'li4h'], ['z5', 'pi2z3', 'pi4ln2', 'z3ln22', 'pi2ln23', 'ln25', 'li4hln2']];
+    ['pi4', 'z3ln2', 'pi2ln22', 'ln24', 'li4h'], ['z5', 'pi2z3', 'pi4ln2', 'z3ln22', 'pi2ln23', 'ln25', 'li4hln2'],
+    ['pi', 'e', 'r2', 'r3', 'r5', 'ln2', 'ln3']];   // đợt 1b (H11): tổ hợp tuyến tính hữu tỉ của 1, π, e, √2, √3, √5, ln 2, ln 3
   // ln(1+√2) = asinh(1): chuỗi atanh: ln(1+√2) = 2·atanh(√2−1)... tính bằng ln((1+t)/(1−t))/2 với t = (√2+1−1)/(√2+1+1)? dùng
   // ln(1+√2) = 2·atanh(u), u = (1+√2−1)/(1+√2+1) = √2/(2+√2)
   (function(){ var u = chia(r2, 2n * T + r2), u2 = nhan(u, u), s = 0n, p = u, k = 1n;
@@ -174,7 +175,7 @@ function loiNhanDang(){
     var giam = function(i, jMax){ for (var j = jMax; j >= 0; j--) { if (!H[j][j]) continue; var t = rd(H[i][j], H[j][j]); if (!t) continue;
       y[j] += t * y[i]; for (var k = 0; k <= j; k++) H[i][k] -= t * H[j][k]; for (k = 0; k < n; k++) { A[i][k] -= t * A[j][k]; B[k][j] += t * B[k][i]; } } };
     for (i = 1; i < n; i++) giam(i, i - 1);
-    var tol = 10n ** BigInt(G + 12), lgG = Math.log10(Math.sqrt(4 / 3)), tran = 10n ** 9n;
+    var tol = 10n ** BigInt(G + 12), lgG = Math.log10(Math.sqrt(4 / 3)), tran = 10n ** BigInt(Math.max(9, gioiHanHeSo(n, W) + 2));
     for (var buoc = 0; buoc < 4000; buoc++) {
       var m = 0, best = -Infinity; for (i = 0; i < n - 1; i++) { var sc = (i + 1) * lgG + lg(H[i][i]); if (sc > best) { best = sc; m = i; } }
       var tg = y[m]; y[m] = y[m + 1]; y[m + 1] = tg; tg = A[m]; A[m] = A[m + 1]; A[m + 1] = tg; tg = H[m]; H[m] = H[m + 1]; H[m + 1] = tg;
@@ -186,10 +187,13 @@ function loiNhanDang(){
       for (i = 0; i < n; i++) for (j = 0; j < n; j++) if (abs(B[i][j]) > tran) return null; }
     return null;
   }
+  // 14/12/2026 (vòng 5, V5-20): hệ số tối đa 7 chữ số; khi có nhiều chữ số hơn thì nới theo số chữ số dư
+  // (mỗi hệ số ≤ (W − 15)/n chữ số, trần 12), điều kiện tổng chữ số ≤ W − 15 vẫn giữ nguyên để còn 15 chữ số kiểm chứng
+  function gioiHanHeSo(n, W){ return Math.min(12, Math.max(7, Math.floor((W - 15) / n))); }
   // kiểm quan hệ (giống quanHe): khớp đến sai số làm tròn, hệ số nhỏ, còn dư ≥ 15 chữ số kiểm chứng
   function quanHePSLQ(v, W){ var c = pslq(v, W); if (!c || c[0] === 0n) return null;
     var res = 0n, tong = 0n, mx = 0n, can = 0; for (var j = 0; j < v.length; j++) { res += c[j] * v[j]; tong += abs(c[j]); if (abs(c[j]) > mx) mx = abs(c[j]); if (c[j]) can += abs(c[j]).toString().length; }
-    if (abs(res) > 4n * tong + 4n || can > W - 15 || mx.toString().length > 7) return null; return c; }
+    if (abs(res) > 4n * tong + 4n || can > W - 15 || mx.toString().length > gioiHanHeSo(v.length, W)) return null; return c; }
   function phanSo(p, q){ if (q < 0n) { p = -p; q = -q; } var g = ucln(p, q) || 1n; return [p / g, q / g]; }
   // Ghép các hạng tử (hệ số hữu tỉ, hằng số) thành chuỗi và TeX
   function ghep(hang){
@@ -224,7 +228,7 @@ function loiNhanDang(){
    * Trả { s, tex, chuSo } hoặc null.
    */
   function nhanDang(x, chuSo){
-    chuSo = Math.min(chuSo | 0, 100);
+    chuSo = Math.min(chuSo | 0, 140); // 14/12/2026: trần 100 -> 140 chữ số (hằng số gốc đủ 150)
     if (!(chuSo >= 30)) return null;
     var m = /^\s*[+-]?(\d*)\.?(\d*)/.exec(String(x)); if (!m) return null;
     // độ lớn: chữ số trước dấu phẩy ăn vào số chữ số tin được sau dấu phẩy
@@ -268,6 +272,6 @@ function loiNhanDang(){
             r.chuSo = chuSo; return r; } } } }
     return null;
   }
-  return { nhanDang: nhanDang, HANG: HANG };
+  return { nhanDang: nhanDang, HANG: HANG, P: P };
 }
 if (typeof module !== 'undefined') module.exports = loiNhanDang;

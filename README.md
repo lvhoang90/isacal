@@ -15,6 +15,8 @@ Third-party libraries and fonts keep their own licences; see [NOTICE.md](NOTICE.
 - 18 handheld-calculator models with key-by-key operation, including **ISACAL 990VN PLUS**, a CAS calculator for university study and research: symbolic computation, arbitrary precision up to 1000 digits, constant recognition (integer relation / PSLQ), differential equations, Laplace transforms, 2D and 3D graphs.
 - An optional **SymPy extension core** for ISACAL (off by default). When the user turns it on, the browser downloads Pyodide and SymPy and uses them for problems the native ISACAL core cannot solve.
 - Mathematical scratch paper, a formula handbook for mathematics, physics, chemistry and biology, practice problem banks, mock exams and online classes.
+- Chemical equation balancer with exact integer coefficients (the element-balance system is shown; equations that cannot be balanced, or that balance in more than one independent way, are reported as such).
+- Sharing of graphs, balanced equations and AI solutions by link or QR code (QR images can be downloaded for printing).
 - User interface in Vietnamese, English, Chinese and several other languages.
 
 ## Running locally
@@ -28,14 +30,14 @@ python3 -m http.server 8000
 
 Opening `index.html` directly through `file://` does not work for the CAS, because browsers block Web Workers there; serve it over `http`.
 
-Features that need a separate server are **not in this repository**: the AI solver (`/api/giai`), classes and accounts (`/api/lop`, `/api/gv`) and the admin pages. Without that server these features report a connection error; everything else still works.
+The ISACAL question banks (`ngan-hang/`) and the public question library pages are content, not code, and are **not in this repository**; the study-suggestion feature reports that a bank could not be loaded. Features that need a separate server are also **not in this repository**: the AI solver (`/api/giai`), classes and accounts (`/api/lop`, `/api/gv`) and the admin pages. Without that server these features report a connection error; everything else still works.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `index.html` | Main application (interface, calculator models, ISACAL CAS core) |
-| `mod/` | Modules loaded on demand: ISACAL strong core, handbook, 3D graphs, fx-9860GIII, classes, practice, SymPy bridge (`loi-sympy.py`) |
+| `mod/` | Modules loaded on demand: ISACAL strong core, handbook, 3D graphs, fx-9860GIII, classes, practice, study suggestions (`goi-y.js`), chemical equation balancer (`can-bang-hoa.js`), link and QR sharing (`chia-se.js`), SymPy bridge (`loi-sympy.py`) |
 | `kiem-thu/cas-990/loi-manh/` | **Source code** of `mod/loi-manh.js` and its test suite. `node dong-goi.js` rebuilds `mod/loi-manh.js`; run each `*.test.js` with `node` to test |
 | `vendor/` | Third-party libraries (nerdamer, math.js, Compute Engine) with their licences |
 | `i18n/` | Interface translations |
