@@ -1723,6 +1723,14 @@ html body #calc.mdl-isa990:is(.skin,:not(.skin)) #ind,html body #calc.mdl-isa990
 html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcd small,html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .cash small{color:#4a5058!important}
 html body #calc.mdl-isa990:is(.skin,:not(.skin)) .icons .ic.sel,html body #calc.mdl-isa990:is(.skin,:not(.skin)) .menu .it.sel{background:#1b1f24!important;color:#e9ece8!important}
 html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcdwrap::after{background:linear-gradient(162deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 26%,transparent 27%)!important}
+/* Phông màn hình ISACAL 990 (góp ý 15/12/2026 "số hiển thị xấu khó đọc"): bỏ Courier New (trên Android rơi về phông máy chữ nét mảnh),
+   dòng nhập dùng phông không chân rõ nét, chữ số đều bề rộng; kết quả: chữ số và chữ đứng dùng phông không chân, biến giữ nghiêng, ký hiệu lớn giữ phông toán */
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .casi{font-family:"Roboto","Segoe UI","SF Pro Text",-apple-system,"Noto Sans","Helvetica Neue",Arial,sans-serif!important;font-weight:500;letter-spacing:.01em;font-variant-numeric:tabular-nums lining-nums}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .caso .mx{font-family:"Roboto","Segoe UI","SF Pro Text",-apple-system,"Noto Sans","Helvetica Neue",Arial,sans-serif;font-weight:500;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.005em}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .caso .mx .mi{font-family:"Cambria Math","LM Math","Times New Roman",serif;font-weight:400}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .caso .mx .bo,html body #calc.mdl-isa990:is(.skin,:not(.skin)) .caso .mx .lim{font-family:"LM Math","Cambria Math","Times New Roman",serif;font-weight:400}
+/* tiêu đề khung AI: dòng phụ một dòng, hết chỗ thì rút gọn bằng dấu …, không xuống dòng từng chữ */
+#aic .lth b{white-space:nowrap}#aic .lth .ltsc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 /* Màn hình ISACAL 990 gần tràn viền: viền mỏng, sát mép thân máy (ý thầy 15/12/2026) */
 html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcdwrap{padding:3px!important;margin-left:-11px;margin-right:-11px;border-radius:14px!important}
 html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcd{border-radius:11px!important}
@@ -5552,6 +5560,7 @@ const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1
   'ISACAL 990: thân máy rộng hơn, màn hình lớn và tương phản cao, phím to mặt cong, chữ chức năng trên phím to rõ; cụm phím trên làm mới với vòng điều hướng tròn lớn, nút OK nổi, phím nguồn ON; thêm phím GRAPH (vẽ biểu thức vừa tính) và AI SOLVE.',
   'ISACAL 990: màn hình xám chữ đen như máy cầm tay thật, gần tràn viền; thân máy rộng hơn trên máy tính; đổi màu vỏ chỉ đổi màu, giữ nguyên dáng phím.',
   'ISACAL 990: phím COPY chép kết quả vừa tính (thay phím lật trang). Điện thoại: máy lấp đủ bề ngang, ô Loại máy lên thanh tiêu đề, phím AI mở đúng khung AI, Cẩm nang và AI không tự bật bàn phím ảo, nút Ghim ribbon không che nút.',
+  'ISACAL 990: phông chữ trên màn hình mới, chữ số đậm rõ, đều nét, dễ đọc cả số dài; tiêu đề khung AI không còn xuống dòng từng chữ khi khung hẹp.',
   'Chế độ Đơn giản: các công cụ (đồ thị, cẩm nang, cân bằng phương trình, bàn phím toán) tự nằm cạnh máy tính, không che máy; kéo thanh tiêu đề hoặc bấm ⤢ để tự đặt hoặc phóng to.',
   'Dùng trên điện thoại dễ hơn: xoay ngang vẫn bấm được phím cỡ vừa tay, các nút dưới kết quả và nút nhỏ trên máy dễ chạm hơn, thẻ Luyện tập, Lớp học tự hiện khi chọn, đồ thị khi xoay ngang thấy đủ nút, máy tính bảng không còn bị cắt góc phải.',
   'Chế độ Đơn giản: thanh tiêu đề dồn nút về hai bên cho máy rộng tối đa; mở giấy nháp thì tờ nháp chiếm hết phần còn lại.',
