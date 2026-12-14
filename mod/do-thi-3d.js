@@ -365,7 +365,7 @@ const DT3=(()=>{
     box.setAttribute('aria-label',tt('Đồ thị màn hình lớn 2D và 3D','Big-screen 2D and 3D graphs','二维和三维大屏图像'));
     box.innerHTML=`<div class="d3h"><b class="t">${tt('Đồ thị màn hình lớn','Big-screen graphs','大屏图像')}</b><div class="d3tabs" role="tablist"><button type="button" role="tab" data-tab="2" aria-selected="${U.tab==='2'}">2D</button><button type="button" role="tab" data-tab="3" aria-selected="${U.tab==='3'}">3D</button></div>
       <span class="d3msg" role="status" aria-live="polite"></span><span class="sp"></span>
-      <button class="d3bt" type="button" data-a="png" title="${tt('Tải hình đang xem về máy dạng PNG','Download the current picture as PNG','把当前图像下载为 PNG')}">PNG</button><button class="d3bt" type="button" data-a="link" title="${tt('Chia sẻ đồ thị này bằng liên kết hoặc mã QR; người nhận mở là thấy đúng đồ thị','Share this graph by link or QR code','用链接或二维码分享此图像')}">${tt('Chia sẻ, QR','Share, QR','分享、二维码')}</button>
+      <button class="d3bt" type="button" data-a="giay" title="${tt('Đưa hình đang xem (kèm công thức, tham số) xuống giấy nháp; chọn, dời, xóa, in như nét bút','Put the current picture (with formulas and parameters) onto the scratch paper','把当前图像（含公式和参数）放到草稿纸上')}">${tt('Lên giấy nháp','To scratch paper','放到草稿纸')}</button><button class="d3bt" type="button" data-a="png" title="${tt('Tải hình đang xem về máy dạng PNG','Download the current picture as PNG','把当前图像下载为 PNG')}">PNG</button><button class="d3bt" type="button" data-a="link" title="${tt('Chia sẻ đồ thị này bằng liên kết hoặc mã QR; người nhận mở là thấy đúng đồ thị','Share this graph by link or QR code','用链接或二维码分享此图像')}">${tt('Chia sẻ, QR','Share, QR','分享、二维码')}</button>
       <button class="d3bt" type="button" data-a="help" aria-expanded="${!!ho}" title="${tt('Trợ giúp','Help','帮助')}" aria-label="${tt('Trợ giúp','Help','帮助')}">?</button><button class="d3bt x" type="button" data-a="close" title="${tt('Đóng (Esc)','Close (Esc)','关闭 (Esc)')}" aria-label="${tt('Đóng','Close','关闭')}">×</button></div>
       <div class="d3b"><div class="d3side"><h4>${U.tab==='2'?tt('Hàm số (GRAPH của fx-9860GIII)','Functions (fx-9860GIII GRAPH)','函数（fx-9860GIII 的 GRAPH）'):tt('Mặt, đường cong, điểm','Surfaces, curves, points','曲面、曲线、点')}</h4>
         <div class="d3rows"></div><div class="d3cn"></div>
@@ -424,7 +424,7 @@ const DT3=(()=>{
       if(d.tab){if(U.tab!==d.tab){U.tab=d.tab;PLAY.clear();build();box.querySelector(`[data-tab="${d.tab}"]`).focus()}return}
       if(d.a==='close')return close();if(d.a==='help'){const h=box.querySelector('.d3help');h.hidden=!h.hidden;b.setAttribute('aria-expanded',!h.hidden);return}
       if(d.a==='zin')return zoomBtn(1.25);if(d.a==='zout')return zoomBtn(.8);if(d.a==='home')return home();if(d.a==='fitz'){fitZ=true;const D=U.d3,za=D.za;D.za=true;size();draw3();D.za=za;return need()}
-      if(d.a==='png')return png();if(d.a==='link')return chiaSe();if(d.a==='add')return addRow();
+      if(d.a==='png')return png();if(d.a==='giay')return lenGiay();if(d.a==='link')return chiaSe();if(d.a==='add')return addRow();
       if(d.a==='cn'){U.cn=true;rows2();slKey='';sliders();need();return}if(d.cnoff){U.cn=false;rows2();slKey='';sliders();need();return}
       if(d.mau){if(U.tab==='2'){for(const c of['A','B'])if(d.mau.includes(c)&&!U.sl[c]&&st().vars[c]===0)st().vars[c]=1}return addRow(d.mau,d.mty)}
       if(d.on!=null){const k=+d.on,o=U.tab==='2'?st().fns[k]:U.d3.rows[k];o.on=!o.on;b.setAttribute('aria-pressed',!!o.on);pv++;fitZ=true;sliders();if(U.tab==='2'){gsBar();setBox()}need();return}
@@ -470,14 +470,20 @@ const DT3=(()=>{
     MOD.run('cs',()=>CHIASE.mo({url:u,tieu_de:U.tab==='2'?tt('Chia sẻ đồ thị 2D','Share 2D graph','分享二维图像'):tt('Chia sẻ đồ thị 3D','Share 3D graph','分享三维图像'),mo_ta:tt('Người nhận mở liên kết là thấy đúng các hàm, khung nhìn và giá trị thanh trượt đang có.','The recipient sees the same functions, view window and slider values.','对方打开即可看到相同的函数、视窗和滑块数值。'),ten_tep:'do-thi-qr'})).catch(()=>link())}
   function link(){const u=location.origin+location.pathname+'#dt='+b64(JSON.stringify(snap()));const ok=()=>msg(tt('Đã chép liên kết.','Link copied.','链接已复制。')),alt=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;left:-999px';box.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();if(r)ok();else window.prompt(tt('Chép liên kết này:','Copy this link:','请复制此链接：'),u)};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,alt);else alt();return u}
-  function png(){const k=2,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);const sv=sel;try{U.tab==='2'?draw2(x,true):draw3(x,true)}catch(e){}sel=sv;
+  function anhCv(k){const c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);const sv=sel;try{U.tab==='2'?draw2(x,true):draw3(x,true)}catch(e){}sel=sv;
     /* chú giải: công thức và giá trị tham số */
     const L=[];if(U.tab==='2'){st().fns.forEach((f,i)=>{if(f.on&&f.t.length)L.push([COL[i%COL.length],fty(f)==='P'?`Xt${i+1} = ${show(f.t)};  Yt${i+1} = ${show(f.t2)}`:lab2(f,i)+' '+(f.iq||'=')+' '+show(f.t)])});if(U.cn)L.push(['#111827',g().CF[st().cn.sel][0]])}
     else U.d3.rows.forEach((r,i)=>{if(r.on&&r.ok)L.push([COL[i%COL.length],r.ty==='Z'?'z = '+show(r.t[0]):'('+r.t.map(show).join('; ')+')'])});
     const ps=slIds().map(id=>id.slice(2)+' = '+nf(getV(id))).join(',  ');if(ps)L.push(['#55606f',ps]);
     x.font='13px Consolas,"Courier New",monospace';x.textBaseline='middle';x.textAlign='left';const w=Math.min(W-16,Math.max(0,...L.map(l=>x.measureText(l[1]).width))+30);
     if(L.length){x.fillStyle='rgba(255,255,255,.9)';x.strokeStyle='#c9d0da';x.lineWidth=1;x.beginPath();x.rect(8.5,8.5,w,L.length*19+8);x.fill();x.stroke();L.forEach((l,i)=>{x.fillStyle=l[0];x.fillRect(15,17+i*19,10,10);x.fillStyle='#1c2430';x.fillText(l[1],31,22.5+i*19,w-36)})}
-    x.font='11px system-ui,sans-serif';x.fillStyle='#9aa6b8';x.textAlign='right';x.textBaseline='bottom';x.fillText('ISA Calculator · cal.isavietnam.app',W-6,H-4);
+    x.font='11px system-ui,sans-serif';x.fillStyle='#9aa6b8';x.textAlign='right';x.textBaseline='bottom';x.fillText('ISA Calculator · cal.isavietnam.app',W-6,H-4);return c}
+  /* 15/12/2026 (góp ý thầy Hoàng): đưa đồ thị 2D, 3D xuống giấy nháp thành một ảnh JPEG, hoàn tác một lần là bỏ */
+  function lenGiay(){if(typeof NB==='undefined'||!NB.anh)return msg(tt('Chưa mở được giấy nháp.','Scratch paper is not available.','草稿纸不可用。'));
+    const c=anhCv(1.5),u=c.toDataURL('image/jpeg',.86);try{if(window.ISA_CHEDO&&ISA_CHEDO.get()==='dg')ISA_CHEDO.giay(true)}catch(e){}
+    const room=NB.anh(u,c.width,c.height);DT3.lastGiay=u.length;
+    msg(room?tt('Đã đưa hình xuống giấy nháp. Hoàn tác (Ctrl+Z) nếu muốn bỏ.','Placed on the scratch paper. Undo (Ctrl+Z) to remove.','已放到草稿纸。撤销 (Ctrl+Z) 可删除。'):tt('Tờ đã kín nên hình đặt đè. Hoàn tác, thêm tờ mới rồi đưa lại.','The page is full, so the picture overlaps. Undo, add a page, then try again.','本页已满，图像重叠。撤销后加新页再放。'))}
+  function png(){const c=anhCv(2);
     c.toBlob(b=>{if(!b)return;DT3.lastPng=b.size;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=U.tab==='2'?'do-thi-2d.png':'do-thi-3d.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg(tt('Đã xuất ảnh PNG.','PNG exported.','已导出 PNG。'))},'image/png')}
 
   /* ---------- mở, đóng ---------- */

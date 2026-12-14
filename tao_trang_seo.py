@@ -19,6 +19,9 @@ NGAY_VN = '09/12/2026'
 TAC_GIA = 'NCS. ThS. Lương Việt Hoàng'
 DON_VI = 'Viện ISA'
 DIR = os.path.dirname(os.path.abspath(__file__))
+# Trang đích từng công cụ (14/12/2026): sinh bởi tao_trang_cong_cu.py; ở đây chỉ lấy danh sách để ghi sitemap và liên kết liên quan
+from tao_trang_cong_cu import DS as _DS_CC, LIEN_QUAN_GT as LIEN_QUAN_CC
+CONG_CU = {x['slug']: x for x in _DS_CC}
 
 TRANG = []  # (slug, nhãn menu)
 # Trang viết tay, không sinh từ tệp này nhưng có trong menu, chân trang, trang liên quan, sitemap (11/12/2026)
@@ -129,6 +132,9 @@ def ghi_trang(t):
     lien_quan = ''.join(
         f'<li><a href="/{x["slug"]}">{e(x["menu"])}<small>{e(x["mo_ta"][:96].rsplit(" ", 1)[0])}…</small></a></li>'
         for x in TRANG + NGOAI if x is not t)
+    # trang công cụ liên quan (tao_trang_cong_cu.py, 14/12/2026)
+    lien_quan += ''.join(f'<li><a href="/{s}">{e(CONG_CU[s]["menu"])}<small>{e(CONG_CU[s]["mo_ta"])}</small></a></li>'
+                         for s in LIEN_QUAN_CC.get(t['slug'], []))
     ld = [
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": bo_the(a)}} for q, a in t['hoi_dap']]},
@@ -700,7 +706,8 @@ for t in TRANG:
 # ---------------------------------------------------------------- sitemap, robots
 urls = [(GOC + '/', '1.0', NGAY)] + [(f'{GOC}/{t["slug"]}', '0.8', t.get('ngay', NGAY)) for t in TRANG]
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-urls = urls + [(f'{GOC}/{x["slug"]}', '0.8', x['ngay']) for x in NGOAI] + [(f'{GOC}/{u}', '0.7', '2026-12-11') for u in NGOAI_SITEMAP + [f'en/{t["slug"]}' for t in TRANG if t.get('en', True)]]
+urls = urls + [(f'{GOC}/{x["slug"]}', '0.8', x['ngay']) for x in NGOAI] + [(f'{GOC}/{s}', '0.8', '2026-12-14') for s in CONG_CU] + [(f'{GOC}/{u}', '0.7', '2026-12-11') for u in NGOAI_SITEMAP + [f'en/{t["slug"]}' for t in TRANG if t.get('en', True)]]
+urls += [(f'{GOC}/en/{s}', '0.7', '2026-12-14') for s in CONG_CU]
 for u, p, ng in urls:
     sm.append(f'  <url><loc>{u}</loc><lastmod>{ng}</lastmod><changefreq>weekly</changefreq><priority>{p}</priority></url>')
 sm.append('</urlset>')

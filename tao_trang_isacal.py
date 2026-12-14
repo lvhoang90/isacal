@@ -5,6 +5,10 @@ Chạy: python3 tao_trang_isacal.py  (11/12/2026). Ảnh ở anh-isacal-990/, ch
 import os, html
 DIR = os.path.dirname(os.path.abspath(__file__))
 GOC = 'https://cal.isavietnam.app'
+from tao_trang_cong_cu import DS as _DS_CC
+CONG_CU = {x['slug']: x for x in _DS_CC}
+CC_ISA = ['giai-phuong-trinh-online', 'giai-he-phuong-trinh-online', 'tinh-dao-ham-online', 'tinh-tich-phan-online', 'tinh-gioi-han-online',
+          'tinh-ma-tran-online', 'phan-tich-thua-so-nguyen-to', 'doi-don-vi-online', 've-do-thi-ham-so-online']
 
 ANH = ['tich-phan-zeta', 'tich-phan-gauss', 'lemniscate', 'chuoi-basel', 'chuoi-giai-thua',
        'chuoi-cham', 'phan-ky', 'bpt-luong-giac', 'luy-thua-tang', 'mordell']
@@ -74,9 +78,11 @@ VI = dict(
           ('Chi phí', 'Miễn phí, không quảng cáo')],
     end='Mở ứng dụng với ISACAL 990VN PLUS chọn sẵn. Bấm MENU, chọn CAS rồi gõ bài.',
     foot_org='Viện ISA', foot_author='Tác giả: NCS. ThS. Lương Việt Hoàng', gh=('https://github.com/lvhoang90/isacal/blob/main/README.vi.md', 'Mã nguồn mở trên GitHub'),
-    foot_links=[('/gia-lap-may-tinh-580vn-x', 'Giả lập 580VN X'), ('/gia-lap-may-tinh-880btg', 'Giả lập 880BTG'),
+    foot_links=[('/lenh-isacal-990', 'Tài liệu lệnh'), ('/gia-lap-may-tinh-580vn-x', 'Giả lập 580VN X'), ('/gia-lap-may-tinh-880btg', 'Giả lập 880BTG'),
                 ('/giay-nhap-toan-hoc-truc-tuyen', 'Giấy nháp toán học'), ('/cong-cu-day-hoc-toan-cho-giao-vien', 'Công cụ cho giáo viên'),
-                ('/cam-nang-cong-thuc-toan-ly-hoa-sinh', 'Cẩm nang công thức'), ('/huong-dan-giao-bai-kiem-tra-truc-tuyen', 'Giao bài, kiểm tra')],
+                ('/cam-nang-cong-thuc-toan-ly-hoa-sinh', 'Cẩm nang công thức'), ('/huong-dan-giao-bai-kiem-tra-truc-tuyen', 'Giao bài, kiểm tra')]
+    # trang công cụ (tao_trang_cong_cu.py, 14/12/2026)
+    + [('/' + s, CONG_CU[s]['menu']) for s in CC_ISA],
     checked='Nội dung đối chiếu với ứng dụng ngày 14/12/2026.',
     set_lang='',
 )
@@ -146,7 +152,7 @@ EN = dict(
           ('Price', 'Free, no ads')],
     end='Open the app with ISACAL 990VN PLUS selected. Press MENU, choose CAS and type a problem.',
     foot_org='ISA Institute', foot_author='Author: Luong Viet Hoang', gh=('https://github.com/lvhoang90/isacal', 'Open source on GitHub'),
-    foot_links=[],
+    foot_links=[('/en/isacal-990-commands', 'Command reference')] + [('/en/' + s, CONG_CU[s]['menu_en']) for s in CC_ISA],
     checked='Content checked against the app on 14 December 2026.',
     set_lang="localStorage.setItem('isa-lang','en');",
 )

@@ -5,3 +5,4 @@ Disallow: /api/
 
 Sitemap: https://cal.isavietnam.app/sitemap.xml
 Sitemap: https://cal.isavietnam.app/sitemap-cau-hoi.xml
+Sitemap: https://cal.isavietnam.app/sitemap-lenh.xml
