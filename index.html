@@ -1032,7 +1032,8 @@ body.one #tpane:not([hidden]){position:fixed;left:50%;top:50%;right:auto;bottom:
 @keyframes tpIn{from{opacity:0;transform:translate(-50%,-46%)}}@keyframes tpBg{from{opacity:0}}
 @media print{#tpbg{display:none!important}}
 .langsel{height:28px;margin:0 4px;padding:0 4px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;font:600 12.5px var(--font);cursor:pointer;align-self:center}.langsel:hover{background:rgba(255,255,255,.22)}.langsel option{color:#13294b;background:#fff}
-.lcdwrap{position:relative}.ranhap{height:20px;padding:0 7px;margin:0 auto 0 10px;border:0;border-radius:6px;background:transparent;color:inherit;opacity:.55;font:600 11px "Segoe UI",Arial,sans-serif;letter-spacing:0;cursor:pointer;transition:opacity .15s,background .15s}.ranhap:hover,.ranhap:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.lcdwrap{position:relative}
+.kqbar{position:absolute;left:50%;top:calc(100% - 9px);transform:translateX(-50%);z-index:3;display:flex;gap:4px;white-space:nowrap}.kqbar[hidden]{display:none}.kqbar button{font:600 11px/1 'Segoe UI',Arial,sans-serif;padding:3px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:#2b3a55;color:#eef4ff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35)}.kqbar button:hover{background:#3a5280}.kqbar button.tat{opacity:.5;cursor:default}.kqtx{font-size:17px;margin:8px 0;padding:10px 12px;background:#f5f7fb;border-radius:8px;overflow-x:auto;white-space:pre-wrap}.kqmay{margin:0;color:#475569}.ranhap{height:20px;padding:0 7px;margin:0 auto 0 10px;border:0;border-radius:6px;background:transparent;color:inherit;opacity:.55;font:600 11px "Segoe UI",Arial,sans-serif;letter-spacing:0;cursor:pointer;transition:opacity .15s,background .15s}.ranhap:hover,.ranhap:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .tepm{min-width:280px}.tepmh{padding:6px 10px 4px;font-weight:700;font-size:12px;letter-spacing:.04em;color:var(--fg-3);text-transform:uppercase}.tepmf{padding:6px 10px 4px;font-size:11.5px;color:var(--fg-3);line-height:1.45;border-top:1px solid var(--stroke-2);margin-top:4px}#appicon.on{background:rgba(255,255,255,.26)}
 .langsel2{height:30px;margin:0 6px;padding:0 6px;border-radius:8px;border:1px solid var(--stroke-2,#cfd8e3);background:var(--bg-1,#fff);color:inherit;font:600 12.5px var(--font);cursor:pointer;flex:none}.langsel2:hover{border-color:#1f5fae}
 /* thẻ Trang: bỏ Mở, Lưu, Xuất PDF, Word (đã có ở menu Tệp trên logo), góp ý 08/12/2026 */#tepmo,#tepluu,#teppdf,#tepword{display:none!important}
@@ -3333,6 +3334,7 @@ function render(){if(S.model&&S.model.g9&&typeof G9!=='undefined')return G9.rend
       t+='</table>';const row=T.rows[T.sel];const vals=[row[0]];if(T.hasF)vals.push(row[1]);if(T.hasG)vals.push(row[2]);const sv=vals[Math.min(T.col,cols.length-1)];
       h=t+`<div class="gfoot">${sv==='ERROR'?'ERROR':sv===undefined?'':realHtml(sv,{dec:true})}</div>`;break}}
   scr.innerHTML=h;
+  if(window.ISA_KQ)ISA_KQ.cap();
   {const ch=scr.querySelector('.cas .cashs');if(ch){const cuon=()=>{const s=ch.querySelector('.cash.sel');if(s)ch.scrollTop+=s.getBoundingClientRect().top-ch.getBoundingClientRect().top;else ch.scrollTop=ch.scrollHeight};cuon();requestAnimationFrame(cuon);if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(cuon)}}/* CAS: hiện đầu mục đang chọn (▲), không chọn thì cuộn xuống kết quả mới nhất */
   const c=scr.querySelector('.l1 .cur')||scr.querySelector('.gfoot .cur');if(c){const box=c.closest('.l1')||c.closest('.gfoot');const cr=c.getBoundingClientRect(),br=box.getBoundingClientRect();if(cr.right>br.right-6)box.scrollLeft+=cr.right-br.right+30;if(cr.left<br.left)box.scrollLeft-=br.left-cr.left+30}
   side()}
@@ -5152,7 +5154,9 @@ const GR=(()=>{
     cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
     new ResizeObserver(()=>draw()).observe(cv)}
   function init(){const b=$('#gtog');if(b)b.onclick=()=>box&&!box.hidden?close():open()}
-  return{init,open,compile}
+  /* thanh nút dưới kết quả: vẽ các hàm lấy từ phép tính, giữ hàm đang có nếu còn chỗ */
+  function dung(a){a=(a||[]).filter(Boolean);if(!a.length)return;fs=[...a,...fs.filter(f=>!a.includes(f))].slice(0,MAXF);keep();open();requestAnimationFrame(()=>{try{fit()}catch(e){}})}
+  return{init,open,compile,dung}
 })();
 /* CN: tách ra mod/, nạp lười qua MOD.load */
 /* ================= KHUNG ỨNG DỤNG: thanh tiêu đề, ribbon, thanh trạng thái, tìm lệnh, menu chuột phải, Giới thiệu ================= */
@@ -5240,6 +5244,8 @@ const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1
   'ISACAL 990: tích phân có trị tuyệt đối, phương trình Pell, chứng minh vô nghiệm phương trình Mordell.'],[
   'Nút Thư viện câu hỏi ở thẻ Trang chủ và Luyện tập; mở câu từ thư viện thì nút Về câu hỏi trả về đúng câu đó.',
   'Chấm bài tách Đúng, Sai, Chưa làm; có nút Luyện lại câu sai.',
+  'Dưới màn hình máy có thanh nút Giải thích, Đồ thị, Giấy nháp, Chia sẻ khi đang có kết quả (mọi dòng máy; ẩn trong phòng thi). Liên kết chia sẻ mở lại đúng phép tính, đúng dòng máy.',
+  'Thư viện câu hỏi tìm được không dấu, lọc theo chương, bài, mức độ, dạng câu. Giáo viên chưa có tài khoản vẫn xem thử ngân hàng ISACAL, bốc câu và mở Thi cử để in đề.',
   'ISACAL 990: kết quả nhiều tầng cao hơn màn hình cuộn lên được tới dòng đầu. Đồ thị nhanh gặp tham số (như a*x^2-3) thì mở Đồ thị màn hình lớn có thanh trượt.',
   'ISACAL 990: các thông báo lỗi tiếng Anh còn sót của thư viện nền (sai số đối số, thiếu ngoặc, ma trận suy biến, cần danh sách…) nay báo bằng tiếng Việt, kèm cách gõ đúng.',
   'Trang giới thiệu cho giáo viên có nút Mở thẻ Lớp học: bấm vào là chọn sẵn vai trò Giáo viên và mở thẳng thẻ Lớp học.',
@@ -7294,7 +7300,7 @@ ${sec(tt('Giới hạn của máy','Limits','规格'),li([
   function tinh(src,ms=15000){return new Promise(ok=>{const chay=()=>{const id=++seq;const tm=setTimeout(()=>{if(!wait[id])return;delete wait[id];try{W.terminate()}catch(_){}W=null;K.ok=false;ok({err:'timeout'})},ms);
       wait[id]=o=>{clearTimeout(tm);ok(o||{err:'?'})};W.postMessage({id,src:String(src),dec:true})};
     if(W&&K.ok)return chay();boot();let n=0;const iv=setInterval(()=>{if(W&&K.ok){clearInterval(iv);chay()}else if(++n>200||(!W&&K.err)){clearInterval(iv);ok({err:'boot'})}},100)})}
-  return{key,typed,html,open,intro,noExam,init,put,step,lmr,tinh,get st(){return K}}})();
+  return{key,typed,html,open,intro,noExam,init,put,step,lmr,tinh,buoc,dlg,get st(){return K}}})();
 /* ===== ISACAL 990VN PLUS: màn hình lớn, đồ thị 2D màu và hình học không gian 3D (math.js 15.3.0, Apache-2.0) ===== */
 const ISAV=(()=>{
   const LG=()=>(window.ISA_LANG&&ISA_LANG.get())||(()=>{try{const l=localStorage.getItem('isa-lang');return !l?'vi':['vi','en','zh'].includes(l)?l:'en'}catch(e){return'vi'}})();
@@ -7666,6 +7672,7 @@ init();shell();layoutMode();NB.resize();fitCalc();CAS.init();AI.init();GR.init()
       o+=tex(n)}
     if(idx!=null)o+=idx;return o.replace(/\s+$/,'')}
   function lay(){const scr=document.getElementById('scr');if(!scr||typeof S==='undefined'||S.off||S.err)return null;
+    if(S.screen==='cas'&&typeof CAS!=='undefined'&&CAS.st){const K=CAS.st,it=K.sel>=0?K.h[K.sel]:K.h[K.h.length-1];if(!it)return null;const r=it.err?'':(K.dec||it.dec)&&it.d?it.d:it.s;return String(it.i||'')+(r?' = '+r:'')}
     if(S.screen!=='calc'){const t=scr.innerText.trim();return t?t.split('\n').map(x=>x.trim()).filter(Boolean).join('\n'):null}
     const a=scr.querySelector('.l1'),b=scr.querySelector('.l2');const e=a?tex(a):'';const r=S.shown&&b?tex(b):'';
     if(!e&&!r)return null;return'$'+e+(r?' = '+r:'')+'$'}
@@ -7680,7 +7687,66 @@ init();shell();layoutMode();NB.resize();fitCalc();CAS.init();AI.init();GR.init()
   const h=document.createElement('button');h.id='hd990';h.className='ranhap';h.type='button';h.textContent='?';h.title='Hướng dẫn dùng ISACAL 990VN PLUS';h.setAttribute('aria-label','Hướng dẫn dùng ISACAL 990VN PLUS');
   h.addEventListener('pointerdown',e=>e.stopPropagation());h.addEventListener('click',e=>{e.stopPropagation();if(typeof CAS!=='undefined')CAS.intro(true)});w.appendChild(h);
   document.addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='n'||e.key==='N')){e.preventDefault();ra()}},true);
-  window.ISA_RANHAP={lay,ra}})();</script>
+  window.ISA_RANHAP={lay,ra,tex}})();</script>
+<script>/* Thanh nút dưới kết quả (15/12/2026): Giải thích, Đồ thị, Giấy nháp, Chia sẻ. Hiện ngay dưới màn hình máy khi đang có kết quả, ẩn trong phòng thi.
+   Chỉ là lối tắt giao diện tới các phần sẵn có (lời giải từng bước của ISACAL 990, AI giải toán, đồ thị nhanh, giấy nháp, hộp chia sẻ QR):
+   các dòng máy chuẩn không được tính thêm gì ngoài đúng chức năng của hãng. */
+(()=>{const wrap=document.querySelector('#calc .lcdwrap');if(!wrap)return;
+  const tt=(v,e,z)=>{const L=(window.ISA_LANG&&ISA_LANG.get())||'vi';return L==='en'&&e!=null?e:L==='zh'&&z!=null?z:v};
+  const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const bar=document.createElement('div');bar.id='kqbar';bar.className='kqbar';bar.hidden=true;bar.setAttribute('role','toolbar');wrap.appendChild(bar);
+  ['pointerdown','mousedown','touchstart'].forEach(k=>bar.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
+  const may=()=>(S.model&&(S.model.name||S.model.ten||S.model.id))||'';
+  /* biểu thức của máy chuẩn đổi sang cú pháp đồ thị nhanh: phân số, căn, mũ; X là biến */
+  function gt(el){let o='',idx=null;for(const n of el.childNodes){if(n.nodeType===3){o+=n.nodeValue;continue}if(n.nodeType!==1)continue;const c=n.classList;
+      if(c.contains('cur')||c.contains('box'))continue;if(c.contains('rt')){idx=gt(n);continue}
+      if(c.contains('fr')){const k=n.children;o+='(('+gt(k[0])+')/('+gt(k[1])+'))';continue}
+      if(c.contains('sq')){const i=n.querySelector('.sqi'),a=i?gt(i):'';o+=idx!=null?'(('+a+')^(1/('+idx+')))':'sqrt('+a+')';idx=null;continue}
+      if(n.localName==='sup'){o+='^('+gt(n)+')';continue}if(n.localName==='sub'){o+='_('+gt(n)+')';continue}o+=gt(n)}
+    return o}
+  /* một vế hoặc hai vế của phương trình thành danh sách hàm của x; không vẽ được thì trả lí do */
+  function hamX(src,cas){let t=String(src||'').replace(/\s+/g,'');if(!cas)t=t.replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/ᴇ/g,'*10^').replace(/Abs\(/g,'abs(').replace(/X/g,'x');
+    if(!/x/.test(t.replace(/exp/g,'')))return{ly:tt('Phép tính không có biến x','No variable x in this calculation','此计算中没有变量 x')};
+    if(!cas&&/[A-WYZ]/.test(t))return{ly:tt('Phép tính có biến nhớ khác ngoài X','Uses memory variables other than X','含有 X 以外的变量')};
+    const v=t.split('=');if(v.length>2)return{ly:tt('Không vẽ được biểu thức này','Cannot graph this expression','无法绘制此表达式')};
+    const fx=v.filter((x,i)=>!(i===1&&/^0$/.test(x))).filter(Boolean);
+    try{for(const f of fx){if(!GR.compile(f))throw 0}}catch(e){return{ly:tt('Đồ thị nhanh chưa vẽ được biểu thức này','The quick graph cannot draw this expression','快速图像无法绘制此表达式')}}
+    return{fx}}
+  /* kết quả đang hiện trên máy, hoặc null */
+  function kq(){if(typeof S==='undefined'||S.off||S.err||document.body.classList.contains('thi'))return null;
+    if(S.model&&S.model.cas&&S.screen==='cas'){const K=CAS.st;if(!K||K.busy||K.ed.trim())return null;const it=K.sel>=0?K.h[K.sel]:K.h[K.h.length-1];if(!it||it.err||it.i==null)return null;
+      const r=String(((K.dec||it.dec)&&it.d?it.d:it.s)||'').trim();if(!r)return null;return{cas:true,e:String(it.i),r,g:hamX(it.i,true)}}
+    if(S.screen!=='calc'||!S.shown)return null;const scr=document.getElementById('scr'),a=scr&&scr.querySelector('.l1'),b=scr&&scr.querySelector('.l2');
+    if(!a||!b||!window.ISA_RANHAP||!ISA_RANHAP.tex)return null;const e=ISA_RANHAP.tex(a),r=ISA_RANHAP.tex(b);if(!e||!r)return null;return{cas:false,e,r,g:hamX(gt(a),false)}}
+  let cur=null;
+  const NUT=[['gt',()=>tt('Giải thích','Explain','解释'),k=>k.cas?tt('Lời giải từng bước ngay trên máy (không cần mạng)','Step-by-step solution on this device (offline)','本机分步解答（无需联网）'):tt('Mở AI giải toán, điền sẵn phép tính để hỏi cách tính và cách bấm máy (cần mạng, bấm Giải mới gửi)','Open the AI solver with this calculation filled in (needs network; nothing is sent until you press Solve)','打开AI解题并填入此计算（需联网，按“解”才发送）')],
+    ['dt',()=>tt('Đồ thị','Graph','图像'),k=>k.g.fx?tt('Vẽ biểu thức theo x trên đồ thị nhanh','Draw this expression of x on the quick graph','在快速图像中绘制'):k.g.ly],
+    ['nh',()=>tt('Giấy nháp','Scratch','草稿'),()=>tt('Ghi phép tính và kết quả xuống giấy nháp (Alt + N)','Write the calculation and result on the scratch paper (Alt + N)','把计算和结果写到草稿纸 (Alt + N)')],
+    ['cs',()=>tt('Chia sẻ','Share','分享'),()=>tt('Tạo liên kết và mã QR của phép tính này','Create a link and QR code for this calculation','生成此计算的链接和二维码')]];
+  function cap(){cur=kq();bar.hidden=!cur;if(!cur)return;
+    bar.innerHTML=NUT.map(([k,l,ti])=>`<button type="button" data-kq="${k}"${k==='dt'&&!cur.g.fx?' aria-disabled="true" class="tat"':''} title="${E(ti(cur))}">${E(l())}</button>`).join('')}
+  const bao=(b,t)=>{const c=b.textContent;b.textContent=t;setTimeout(()=>{if(b.isConnected)b.textContent=c},1300)};
+  bar.addEventListener('click',async e=>{const b=e.target.closest('[data-kq]');if(!b||!cur)return;e.stopPropagation();const k=cur,a=b.dataset.kq;
+    if(a==='gt'){if(k.cas)return CAS.buoc(k.e);if(typeof AI==='undefined')return;AI.open();setTimeout(()=>{const t=document.getElementById('aide');if(!t)return;
+        t.value=tt(`Giải thích từng bước phép tính sau và cách bấm trên máy ${may()}: $${k.e} = ${k.r}$`,`Explain step by step how to compute this and how to key it in on the ${may()}: $${k.e} = ${k.r}$`,`请逐步解释以下计算以及在 ${may()} 上的按键方法：$${k.e} = ${k.r}$`);t.focus()},80);return}
+    if(a==='dt'){if(!k.g.fx)return bao(b,tt('Không vẽ được','Cannot graph','无法绘制'));return GR.dung(k.g.fx)}
+    if(a==='nh'){if(window.ISA_RANHAP)ISA_RANHAP.ra();return bao(b,tt('✓ Đã ghi','✓ Written','✓ 已写入'))}
+    if(a==='cs'){const goi={v:1,m:S.model.id,n:may(),cas:k.cas?1:0,e:String(k.e).slice(0,3000),r:String(k.r).slice(0,3000)};
+      try{await MOD.load('cs');const z=await CHIASE.nen(JSON.stringify(goi));
+        CHIASE.mo({url:location.origin+location.pathname+'#kq='+z,tieu_de:tt('Chia sẻ phép tính','Share calculation','分享计算'),
+          mo_ta:tt(`Người nhận mở liên kết là thấy phép tính và kết quả này trên máy ${may()}.`,`The recipient sees this calculation and result on the ${may()}.`,`对方打开即可看到此计算和结果（${may()}）。`)})}
+      catch(er){alert(tt('Chưa tạo được liên kết chia sẻ. Kiểm tra mạng rồi thử lại.','Could not create the share link. Check the network and try again.','无法创建分享链接，请检查网络后重试。'))}}});
+  document.addEventListener('isa-lang',cap);new MutationObserver(cap).observe(document.body,{attributes:true,attributeFilter:['class']});
+  /* mở liên kết chia sẻ: hiện phép tính, chọn đúng dòng máy, ghi xuống giấy nháp được */
+  async function moKQ(){const m=/[#&]kq=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return;let g=null;try{await MOD.load('cs');g=JSON.parse(await CHIASE.giaiNen(m[1]))}catch(e){}
+    const H=g&&g.v===1?(g.cas?`<pre class="kqtx">${E(g.e)}\n= ${E(g.r)}</pre>`:`<div class="kqtx">${TEX.doc('$'+String(g.e)+' = '+String(g.r)+'$')}</div>`):'';
+    if(!H)return CAS.dlg(`<h3>${tt('Liên kết bị hỏng','Broken link','链接已损坏')}</h3><p>${tt('Liên kết chia sẻ phép tính bị hỏng hoặc thiếu (có thể bị cắt khi gửi). Nhờ người gửi chép lại liên kết.','The shared link is broken or truncated. Ask the sender to copy it again.','分享链接已损坏或不完整，请让对方重新复制。')}</p>`,[[tt('Đóng','Close','关闭')]]);
+    const coMay=MODELS.some(x=>x.id===g.m),nhap=()=>{try{NB.addText(g.cas?`${g.e} = ${g.r}`:`$${g.e} = ${g.r}$`)}catch(e){}};
+    if(coMay&&(!S.model||S.model.id!==g.m)&&!(window.ISA_KHOA&&ISA_KHOA.camMay&&ISA_KHOA.camMay(g.m))){const s0=document.getElementById('model');if(s0){s0.value=g.m;s0.dispatchEvent(new Event('change'))}}
+    CAS.dlg(`<h3>${tt('Phép tính được chia sẻ','Shared calculation','分享的计算')}</h3><p class="kqmay">${tt('Máy','Calculator','计算器')}: <b>${E(g.n||g.m)}</b></p>${H}`,
+      [[tt('Ghi xuống giấy nháp','Write on scratch paper','写到草稿纸'),nhap],...(g.cas&&coMay?[[tt('Đưa lên máy','Put on calculator','放到计算器'),()=>CAS.put(g.e)]]:[]),[tt('Đóng','Close','关闭')]])}
+  window.ISA_KQ={cap,kq,hamX,moKQ};
+  if(/[#&]kq=/.test(location.hash))setTimeout(moKQ,600)})();</script>
 <script>/* Ô đổi ngôn ngữ trong khung Cẩm nang, Hướng dẫn: dùng chung với ô chính trên thanh tiêu đề */
 (()=>{const main=document.getElementById('langsel');if(!main)return;
   const sync=()=>document.querySelectorAll('.langsel2').forEach(x=>{x.value=main.value});

@@ -62,7 +62,7 @@ const LOP=(()=>{
   const loiMang=(x)=>`<p class="sai">${E(x.message)}</p>`;
 
   let daToi=false;
-  function gv(tab){mode='tk';if(!TK)return dangNhap();if(!daToi){daToi=true;gvGoi({lam:'toi'}).then(j=>{if(TK){setTK({...TK,ten:j.ten,truong:j.truong,mon:j.mon||[],khoi:j.khoi||[]});const h=w&&w.querySelector('.gvhd');if(h)h.outerHTML=gvHead()}}).catch(()=>{})}return gvTK(tab||'ds')}
+  function gv(tab){mode='tk';if(!TK&&tab==='nh'){luot++;return nhISA()}/* chưa đăng nhập mà bấm Ngân hàng: xem thử ngân hàng ISACAL ngay */if(!TK)return dangNhap();if(!daToi){daToi=true;gvGoi({lam:'toi'}).then(j=>{if(TK){setTK({...TK,ten:j.ten,truong:j.truong,mon:j.mon||[],khoi:j.khoi||[]});const h=w&&w.querySelector('.gvhd');if(h)h.outerHTML=gvHead()}}).catch(()=>{})}return gvTK(tab||'ds')}
   function dangNhap(dk){
     mo(`<header class="bhd"><div class="beye">${tt('Lớp học · giáo viên','Class · teacher','班级 · 教师')}</div><h3>${dk?tt('Tạo tài khoản giáo viên','Create a teacher account','创建教师账号'):tt('Đăng nhập giáo viên','Teacher sign-in','教师登录')}</h3>
       <p>${tt('Có tài khoản, thầy cô soạn ngân hàng câu hỏi, giao bài và xem kết quả trên mọi máy.','With an account you can build a question bank, assign work and see results on any device.','有账号即可建题库、布置作业并在任何设备查看成绩。')}</p></header>
@@ -72,9 +72,9 @@ const LOP=(()=>{
           <label>${tt('Mật khẩu','Password','密码')}<input id="gvmk" type="password" name="password" autocomplete="${dk?'new-password':'current-password'}" maxlength="100"></label></div>
         ${dk?`<div class="lopr"><label>${tt('Họ tên giáo viên','Full name','姓名')}<input id="gvten" maxlength="60" placeholder="${tt('Nguyễn Thị Lan','Jane Doe','张老师')}"></label><label>${tt('Trường (không bắt buộc)','School (optional)','学校（可选）')}<input id="gvtr" maxlength="100"></label></div>
         <p class="lopnote">${tt('Tên đăng nhập 4 đến 24 ký tự: chữ thường không dấu, số, dấu chấm, gạch dưới. Mật khẩu từ 8 ký tự, có cả chữ và số. Máy chủ chỉ lưu tên đăng nhập, họ tên, trường và bản băm mật khẩu; không thu email, số điện thoại. Quên mật khẩu: nhờ quản trị ISA đặt lại.','Username: 4–24 lowercase letters, digits, dots or underscores. Password: 8+ characters with letters and digits. Only username, name, school and a password hash are stored; no email or phone. Forgot your password? Ask the ISA admin to reset it.','用户名4–24位小写字母、数字、点或下划线。密码至少8位，含字母和数字。仅保存用户名、姓名、学校和密码哈希，不收集邮箱和电话。忘记密码请联系ISA管理员重置。')}</p>`:''}
-        <div class="exbra"><span class="sai" id="gverr"></span><button type="button" class="bbtn" id="gvcu" title="${tt('Giao bài như trước, mã và khóa lưu trên máy này','Assign the old way; code and key saved on this device','按旧方式布置，代码和密钥保存在本机')}">${tt('Dùng không cần tài khoản','Continue without an account','不登录继续')}</button><button type="submit" class="bbtn go" id="gvgo">${dk?tt('Tạo tài khoản','Create account','注册'):tt('Đăng nhập','Sign in','登录')}</button></div></form>`);
+        <div class="exbra"><span class="sai" id="gverr"></span><button type="button" class="bbtn" id="gvthu" title="${tt('Xem, lọc, bốc câu ngân hàng ISACAL và mở Thi cử để in đề; không cần tài khoản','Browse the ISACAL bank and print via Exams; no account','无需账号浏览ISACAL题库')}">${tt('Xem thử ngân hàng ISACAL','Preview ISACAL bank','试用ISACAL题库')}</button><button type="button" class="bbtn" id="gvcu" title="${tt('Giao bài như trước, mã và khóa lưu trên máy này','Assign the old way; code and key saved on this device','按旧方式布置，代码和密钥保存在本机')}">${tt('Dùng không cần tài khoản','Continue without an account','不登录继续')}</button><button type="submit" class="bbtn go" id="gvgo">${dk?tt('Tạo tài khoản','Create account','注册'):tt('Đăng nhập','Sign in','登录')}</button></div></form>`);
     w.querySelector('.loptab').onclick=e=>{const t=e.target.closest('button');if(t)dangNhap(t.dataset.t==='1')};
-    w.querySelector('#gvcu').onclick=()=>gvCu();
+    w.querySelector('#gvcu').onclick=()=>gvCu();w.querySelector('#gvthu').onclick=()=>{luot++;nhISA()};
     w.querySelector('form').onsubmit=async e=>{e.preventDefault();const er=w.querySelector('#gverr'),b=w.querySelector('#gvgo');er.textContent='';b.disabled=true;
       try{const o={lam:dk?'dang_ky':'dang_nhap',u:w.querySelector('#gvu').value,mk:w.querySelector('#gvmk').value};if(dk){o.ten=w.querySelector('#gvten').value;o.truong=w.querySelector('#gvtr').value}
         const j=await post(GV_API(),o);setTK({tk:j.tk,u:j.u,ten:j.ten,truong:j.truong,mon:j.mon||[],khoi:j.khoi||[]});NH=null;DSB=null;TDC.clear();gvTK(ds().length?'ds':'nh')}catch(x){er.textContent=x.message;b.disabled=false}};
@@ -86,8 +86,11 @@ const LOP=(()=>{
   const ICO={ds:'<path d="M4 5h12M4 10h12M4 15h8"/>',moi:'<path d="M10 4v12M4 10h12"/>',nh:'<path d="M4 4h5v12H4zM11 4h5v12h-5z"/>',td:'<path d="M4 16V9M10 16V4M16 16v-5"/>',tk:'<circle cx="10" cy="7" r="3"/><path d="M4 17c1-3.5 3.3-5 6-5s5 1.5 6 5"/>'};
   const gvTabs=t=>`<nav class="loptab gvtabs">${[['ds',tt('Bài đã giao','Assignments','已布置')],['moi',tt('Giao bài mới','New assignment','布置新作业')],['nh',tt('Ngân hàng câu hỏi','Question bank','题库')+(NH?` (${NH.length})`:'')],['td',tt('Tiến độ lớp','Class progress','班级进度')],['tk',tt('Tài khoản','Account','账号')]].map(([k,l])=>`<button data-t="${k}" class="${t===k?'on':''}"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>${l}</button>`).join('')}</nav>`;
   /* đổi thẻ trong cửa sổ đang mở thì chỉ thay nội dung, không đóng rồi dựng lại cửa sổ (sửa giật khi chuyển thẻ, 14/12/2026) */
-  function khung(t,body,cls){const html=`${gvHead()}${gvTabs(t)}<div class="lopf gvb">${body}</div>`,c='lopwide gvw '+(cls||''),bx=w&&w.isConnected&&w.querySelector('.exbrb.gvw');
+  /* Xem thử ngân hàng ISACAL không cần tài khoản (15/12/2026): xem, lọc, bốc câu, mở Thi cử để in đề; chỉ cần đăng nhập khi lưu vào ngân hàng riêng hoặc giao bài */
+  const khachHead=()=>`<header class="bhd gvhd"><div class="gvav" aria-hidden="true">?</div><div class="gvhi"><div class="beye">${tt('Ngân hàng ISACAL · xem thử','ISACAL bank · preview','ISACAL题库 · 试用')}</div><h3>${tt('Chưa đăng nhập','Not signed in','未登录')}</h3><p>${tt('Xem, lọc, bốc câu và mở Thi cử để in đề không cần tài khoản. Đăng nhập khi cần lưu vào ngân hàng riêng hoặc giao bài.','Browse, filter, pick questions and open Exams to print without an account. Sign in to save to your bank or assign.','无需账号即可浏览、筛选、抽题并打开考试页打印。保存或布置作业需登录。')}</p></div><button type="button" class="bbtn go" data-dn="1">${tt('Đăng nhập, tạo tài khoản','Sign in / sign up','登录 / 注册')}</button></header>`;
+  function khung(t,body,cls){const html=`${TK?gvHead()+gvTabs(t):khachHead()}<div class="lopf gvb">${body}</div>`,c='lopwide gvw '+(cls||''),bx=w&&w.isConnected&&w.querySelector('.exbrb.gvw');
     if(bx){bx.className='exbrb lopb '+c;bx.innerHTML=html;bx.scrollTop=0}else mo(html,c);
+    if(!TK){const d=w.querySelector('[data-dn]');if(d)d.onclick=()=>dangNhap();return}
     w.querySelector('.loptab').onclick=e=>{const b=e.target.closest('button');if(b)gvTK(b.dataset.t)};{const o=w.querySelector('.loptab .on'),n=w.querySelector('.loptab');if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=o.offsetLeft-(n.clientWidth-o.offsetWidth)/2}}
   function gvTK(t,arg){if(!TK)return dangNhap();luot++;
     if(t==='ds')return tabDs();if(t==='moi')return tabMoi(arg);if(t==='nh')return tabNh();if(t==='td')return tabTd(arg);if(t==='tk')return tabTk();if(t==='sua')return suaCau(arg)}
@@ -258,7 +261,7 @@ const LOP=(()=>{
   const layJ=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(tt('Chưa tải được ngân hàng ISACAL.','Could not load the ISACAL bank.','无法加载ISACAL题库。'));return r.json()};
   async function nhISA(){if(!NI.ml||!NI.bo[NI.tep]){khung('nh',`<p class="lopnote">${tt('Đang tải ngân hàng ISACAL…','Loading…','加载中…')}</p>`);const g=luot;
       try{if(!NI.ml)NI.ml=await layJ('ngan-hang/muc-luc.json');const B=NI.ml.bo||[];
-        if(!NI.tep){const k=(TK.khoi||[]),m=(TK.mon||[]);NI.tep=((B.find(b=>k.includes(b.khoi)&&m.includes(b.mon))||B.find(b=>k.includes(b.khoi))||B[0])||{}).tep||''}
+        if(!NI.tep){const k=((TK&&TK.khoi)||[]),m=((TK&&TK.mon)||[]);NI.tep=((B.find(b=>k.includes(b.khoi)&&m.includes(b.mon))||B.find(b=>k.includes(b.khoi))||B[0])||{}).tep||''}
         if(NI.tep&&!NI.bo[NI.tep])NI.bo[NI.tep]=await layJ('ngan-hang/'+NI.tep)}catch(x){if(conLuot(g))w.querySelector('.gvb').innerHTML=loiMang(x);return}
       if(!conLuot(g))return}
     veISA()}
@@ -321,7 +324,7 @@ const LOP=(()=>{
       if(b.dataset.bo){if(b.dataset.bo!==NI.tep){NI.tep=b.dataset.bo;NI.pv.clear();NI.muc.clear();NI.chon=[];NI.mo.clear();NI.bao='';NI.q='';nhISA()}return}
       if(b.dataset.xem){NI.xem=b.dataset.xem;return veISA()}
       const k=b.dataset.a;if(!k)return;
-      if(k==='huy')return veNh();
+      if(k==='huy')return TK?veNh():dangNhap();
       if(k==='pvall'){if(NI.pv.size)NI.pv.clear();else CH.forEach(h=>h.bai.forEach(x=>NI.pv.add(x.k)));NI.bao='';return veISA()}
       if(k==='cong'||k==='tru'){const t=b.dataset.t;NI.so[t]=Math.max(0,Math.min(dem[t],(Math.min(+NI.so[t]||0,dem[t]))+(k==='cong'?1:-1)));return veISA()}
       if(k==='boc'){const out=[];let thieu=[];for(const t of ['tn','ds','tl']){const P=PV.filter(c=>c.loai===t),n=Math.min(+NI.so[t]||0,P.length);if((+NI.so[t]||0)>P.length)thieu.push(LO[t]);out.push(...(NI.tron?xao(P):P).slice(0,n).map(c=>c.id))}
@@ -330,6 +333,7 @@ const LOP=(()=>{
       if(k==='thicu'){if(!CHON.length)return;const ten=`ISACAL – ${bo.ten||NI.tep} – ${CHON.length} câu (${new Date().toLocaleDateString('vi-VN')})`;
         const u=`${THICU}#isacal=${encodeURIComponent(NI.tep.replace(/\.json$/,''))}&c=${nenMa(NI.chon)}&theo=${NI.theo}&ten=${encodeURIComponent(ten)}`;
         const o=window.open(u,'_blank','noopener');if(!o)location.href=u;return}
+      if(k==='them'&&!TK){const er=v.querySelector('#lperr');er.textContent=tt('Cần đăng nhập để lưu vào ngân hàng riêng. Không cần tài khoản thì bấm Mở Thi cử để in đề.','Sign in to save to your bank, or use Open Exams to print.','需登录才能保存；不登录可点“打开考试”打印。');return}
       if(k==='them'){const er=v.querySelector('#lperr');er.textContent='';const ds=CHON.filter(c=>!coSan(c)).map(({loai,de,lc,da,y,ds,sai_so,mon,khoi,chuong,bai,chu_de,muc,lg,bm})=>({loai,de,lc,da,y,ds,sai_so,mon,khoi,chuong,bai,chu_de,muc,lg,bm}));
         if(!ds.length){er.textContent=CHON.length?tt('Các câu đã chọn đều có sẵn trong ngân hàng của thầy cô.','All selected questions are already in your bank.','已全部在题库中。'):tt('Chọn ít nhất một câu.','Pick at least one question.','请至少选择一题。');return}b.disabled=true;
         try{let them=0,sai=0;for(let i=0;i<ds.length;i+=200){const j=await gvGoi({lam:'nh_nhap',ds:ds.slice(i,i+200)});them+=j.them;sai+=j.sai.length}
