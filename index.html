@@ -1603,6 +1603,8 @@ body.dg:not(.one):not(.thi) #titlebar .tbr{margin-left:auto}
 /* ISACAL 990 (máy của ISA): thân rộng, màn hình lớn, phím to dễ bấm (ý thầy 15/12/2026). Các máy Casio giữ tỉ lệ như máy thật. */
 /* thân rộng, màn hình lớn chỉ cho máy tính, máy tính bảng; điện thoại bề ngang có hạn nên giữ cỡ gọn để phím và vùng chạm đủ lớn */
 body:not(.one) #calc.mdl-isa990{width:620px}
+/* Màn máy tính xách tay (1366, 1440): thân hẹp lại để công cụ ở chế độ Đơn giản gắn được cạnh máy (ý thầy 15/12/2026) */
+@media (max-width:1600px){body:not(.one) #calc.mdl-isa990{width:560px}}
 body:not(.one) .mdl-isa990 .lcd{height:290px}
 body:not(.one) .mdl-isa990 .scr{height:268px}
 body:not(.one) .mdl-isa990 .row6 .k button{height:38px;font-size:16px}
@@ -1725,6 +1727,8 @@ body.dg .gph.dgmax,body.dg .d3w.dgmax,body.dg .cnp.dgmax{left:var(--mxL)!importa
 body.dg .cnp.dgdk{left:var(--dkL)!important;top:var(--dkT)!important;right:auto!important;bottom:auto!important;width:var(--dkW)!important;height:var(--dkH)!important}
 body.dg .cnp.dgdk,body.dg .cnp.dgmax{padding:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;inset:auto}
 body.dg .cnp.dgdk .cnbox,body.dg .cnp.dgmax .cnbox{width:100%;height:100%;box-shadow:0 10px 30px rgba(20,35,60,.25);border:1px solid #c9d0da}
+/* Cẩm nang gắn cạnh ở khung hẹp: bỏ dòng phụ, ô tìm co lại để nút phóng to và nút đóng luôn hiện */
+body.dg .cnp.dgdk .cnhd{gap:6px;padding:8px 10px}body.dg .cnp.dgdk .cnsub{display:none}body.dg .cnp.dgdk #cnq{flex:1 1 60px;min-width:0;width:auto}body.dg .cnp.dgdk .cnhd>*{flex-shrink:0}body.dg .cnp.dgdk .cnhd>#cnq{flex-shrink:1}
 body.dg .mkb.dgdk{left:var(--dkL)!important;top:auto!important;bottom:12px!important;width:min(var(--dkW),800px)!important;z-index:520}
 body.dg .exbr.dgdk{inset:auto!important;left:var(--dkL)!important;top:var(--dkT)!important;width:var(--dkW)!important;height:var(--dkH)!important;padding:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;align-items:flex-start;z-index:60}
 body.dg .exbr.dgdk .exbrb{pointer-events:auto;width:100%;max-height:100%;box-shadow:0 10px 30px rgba(20,35,60,.25);border:1px solid #c9d0da}
@@ -3659,7 +3663,12 @@ function layoutMode(){const b=document.body,one=!(innerWidth>=700&&innerHeight>=
   const dg=!one&&b.classList.contains('dg')&&!b.classList.contains('thi'),m=$('#model'),to=one?$('#mbar'):dg?$('#tbmay'):$('#mslot');if(m&&to&&m.parentNode!==to){if(one&&!to.firstChild)to.insertAdjacentHTML('beforeend','<span>Loại máy</span>');to.appendChild(m)}}
 function fitCalc(){const fit=$('#calcfit'),c=$('#calc'),lp=$('.lpane');if(!fit)return;layoutMode();const b=document.body,one=b.classList.contains('one');
   if(one&&b.classList.contains('v-paper'))return;
-  c.style.transform='none';const w=c.offsetWidth,h=c.offsetHeight,bar=$('#mbar').offsetHeight;let s;
+  c.style.transform='none';c.style.width='';
+  /* điện thoại dọc, ISACAL 990 (góp ý 15/12/2026 "vẫn còn tối ưu không gian được"): máy bị giới hạn theo chiều cao nên hai bên thừa chỗ;
+     nới thân máy ra ngang (phím rộng hơn, không cao hơn) cho vừa đúng tỉ lệ khung còn trống, tối đa 480 px. Máy Casio giữ đúng dáng hãng. */
+  if(one&&innerWidth<innerHeight&&c.classList.contains('mdl-isa990')){const AW=innerWidth-24,AH=lp.clientHeight-$('#mbar').offsetHeight-26;
+    for(let i=0;i<2;i++){const nw=Math.min(480,Math.floor(c.offsetHeight*AW/AH));if(nw>c.offsetWidth+2)c.style.width=nw+'px';else break}}
+  const w=c.offsetWidth,h=c.offsetHeight,bar=$('#mbar').offsetHeight;let s;
   /* điện thoại ngang (rà soát 14/12/2026): không ép máy vừa chiều cao (phím chỉ còn ~22 px); giữ cỡ như điện thoại dọc, cuộn dọc để xem hết máy */
   if(one){s=Math.min((innerWidth-24)/w,(lp.clientHeight-bar-26)/h,1.6);if(innerWidth>innerHeight)s=Math.min((innerWidth-24)/w,Math.max(s,.85))}else if(b.classList.contains('dg')&&!b.classList.contains('thi'))s=b.classList.contains('dg-p')?Math.min(($('.app').clientHeight-bar-40)/h,$('.app').clientWidth*.4/w,2.4):Math.min(($('.app').clientHeight-bar-40)/h,(lp.clientWidth-32)/w,2.4);else s=Math.min(($('.app').clientHeight-bar-26)/h,innerWidth*.46/w,1.9);
   const doc=!one&&b.classList.contains('thi')&&innerHeight>innerWidth&&innerWidth<1100;b.classList.toggle('tdoc',doc);
