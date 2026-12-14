@@ -492,11 +492,13 @@ const DT3=(()=>{
     return g().needMath().then(()=>first?fromHash():null).then(hs=>{tkInit();const S=st();
       if(first){first=false;let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
         if(hs)load(hs,true);else if(sv)load(sv,!o.g9&&!S.fns.some(used));
-        if(!hs&&!o.g9&&!S.fns.some(used)){for(const c of['A','B'])if(S.vars[c]===0)S.vars[c]=1;SHOW.add(0);setRow(0,'t','Asin(BX)+C')}}
+        if(!hs&&!o.g9&&!o.fx&&!S.fns.some(used)){for(const c of['A','B'])if(S.vars[c]===0)S.vars[c]=1;SHOW.add(0);setRow(0,'t','Asin(BX)+C')}}
       if(o.g9)fromG9(o.g9);if(o.tab)U.tab=o.tab;
+      /* o.fx: hàm có tham số chuyển từ khung đồ thị nhỏ (15/12/2026); tham số chưa có giá trị thì đặt 1 để thấy ngay đồ thị */
       build();if(U.tab==='2'&&U.sq){size();square();vwShow()}pv++;fitZ=true;need();
       if(fromG9.play){const id=fromG9.play;fromG9.play=null;sliders(true);play(id,true)}
-      const c=box.querySelector('canvas');if(c&&!o.nofocus)c.focus({preventScroll:true})},()=>{box.hidden=true;document.body.classList.remove('d3on');if(window.dlg)dlg('<h3>'+tt('Chưa tải được','Could not load','无法加载')+'</h3><p>math.js</p>',[[tt('Đóng','Close','关闭')]])})}
+      const c=box.querySelector('canvas');if(c&&!o.nofocus)c.focus({preventScroll:true});
+      if(o.fx&&U.tab==='2')requestAnimationFrame(()=>{const S=st();for(const c of new Set(o.fx.match(/[A-WYZ]/g)||[]))if(S.vars[c]===0)S.vars[c]=1;addRow(o.fx,'Y')})},()=>{box.hidden=true;document.body.classList.remove('d3on');if(window.dlg)dlg('<h3>'+tt('Chưa tải được','Could not load','无法加载')+'</h3><p>math.js</p>',[[tt('Đóng','Close','关闭')]])})}
   function close(){if(!box)return;box.hidden=true;document.body.classList.remove('d3on');PLAY.clear();const b=document.getElementById('g3tog');if(b){b.classList.remove('on');b.focus()}try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}g().draw()}
   function init(){const b=document.getElementById('g3tog');if(b)b.onclick=()=>box&&!box.hidden?close():open();if(/[#&]dt=/.test(location.hash))setTimeout(()=>open({nofocus:true}),300)}
   /* đo thời gian từng khung để chỉnh lưới 3D */

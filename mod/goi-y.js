@@ -105,7 +105,7 @@ const GY=(()=>{
     s=s.replace(',','.');return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
   /* chấm trả lời ngắn như máy chủ: lệch không quá nửa đơn vị chữ số cuối của đáp số */
   const dungTL=(tl,da)=>{const a=docSo(tl),b=docSo(da);if(!Number.isFinite(a)||!Number.isFinite(b))return false;const m=/[.,](\d+)$/.exec(String(da).trim()),k=m&&!/\//.test(da)?m[1].length:0;return Math.abs(a-b)<=0.5*10**-k+1e-12};
-  function onTap(P,lop,ten,dau){const tron=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+  function onTap(P,lop,ten,dau,ve){/* ve: mã câu ở thư viện công khai đã mở ra bộ này; Quay lại về đúng trang câu đó (15/12/2026) */const tron=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
     /* dau: câu mở từ thư viện công khai (?cau=), xếp đầu, bốn câu còn lại cùng bài */
     const theo=l=>tron(P.filter(c=>c.loai===l&&c!==dau)),Q=dau?[dau,...tron(P.filter(c=>c!==dau)).slice(0,4)]:[...theo('tn').slice(0,2),...theo('ds').slice(0,1),...theo('tl').slice(0,2)];while(Q.length<5&&Q.length<P.length){const c=tron(P).find(x=>!Q.includes(x));if(!c)break;Q.push(c)}
     const MUCL={nb:tt('Nhận biết','Recall','识记'),th:tt('Thông hiểu','Understanding','理解'),vd:tt('Vận dụng','Application','应用'),vdc:tt('Vận dụng cao','Advanced','高阶应用')};
@@ -115,20 +115,21 @@ const GY=(()=>{
         ${c.loai==='ds'?`<div class="gyy">${c.y.map((x,j)=>`<div class="gyyd"><span>${'abcd'[j]}) ${tex(x.t)}</span><label><input type="radio" name="q${i}y${j}" value="1"> ${tt('Đúng','True','对')}</label><label><input type="radio" name="q${i}y${j}" value="0"> ${tt('Sai','False','错')}</label></div>`).join('')}</div>`:''}
         ${c.loai==='tl'?`<label class="gytl">${tt('Đáp số','Answer','答案')} <input name="q${i}" inputmode="decimal" maxlength="12"></label>`:''}
         <div class="gykq" hidden></div></li>`).join('')}</ol>
-      <div class="exbra"><span class="dung" id="gydiem"></span><button class="bbtn" data-l>${tt('Quay lại','Back','返回')}</button><button class="bbtn" data-moi>${tt('5 câu khác','5 more','再来5题')}</button><button class="bbtn go" data-cham>${tt('Chấm','Check','批改')}</button></div>`);
-    const v=w.querySelector('.gyw');v.querySelector('[data-l]').onclick=xem;v.querySelector('[data-moi]').onclick=()=>onTap(P,lop,ten);
-    v.querySelector('[data-cham]').onclick=()=>{let d=0;Q.forEach((c,i)=>{const li=v.querySelector(`li[data-i="${i}"]`),k=li.querySelector('.gykq');let p=0,dd='';
-        if(c.loai==='tn'){const r=li.querySelector(`[name=q${i}]:checked`);p=r&&+r.value===c.da?1:0;dd=`<b>${'ABCD'[c.da]}</b>`}
-        if(c.loai==='ds'){const n=c.y.filter((x,j)=>{const r=li.querySelector(`[name=q${i}y${j}]:checked`);return r&&(r.value==='1')===!!x.d}).length;p=[0,.1,.25,.5,1][n];dd=c.y.map((x,j)=>`${'abcd'[j]}) ${x.d?tt('Đúng','True','对'):tt('Sai','False','错')}`).join('; ')}
-        if(c.loai==='tl'){p=dungTL(li.querySelector(`[name=q${i}]`).value,c.ds)?1:0;dd=`<b>${E(c.ds)}</b>`}
-        d+=p;k.hidden=false;k.className='gykq '+(p===1?'dung':p>0?'vua':'sai');k.innerHTML=`${p===1?tt('Đúng','Correct','正确'):p>0?tt('Đúng một phần','Partly correct','部分正确'):tt('Chưa đúng','Not yet','不正确')}. ${tt('Đáp án:','Answer:','答案：')} ${dd}${c.lg?`<div class="gylg">${tex(c.lg)}</div>`:''}`});
+      <div class="exbra"><span class="dung" id="gydiem"></span><button class="bbtn" data-l>${ve?tt('Về câu hỏi','Back to question','返回题目'):tt('Quay lại','Back','返回')}</button><button class="bbtn" data-lai hidden>${tt('Luyện lại câu sai','Retry wrong ones','重做错题')}</button><button class="bbtn" data-moi>${tt('5 câu khác','5 more','再来5题')}</button><button class="bbtn go" data-cham>${tt('Chấm','Check','批改')}</button></div>`);
+    const v=w.querySelector('.gyw');v.querySelector('[data-l]').onclick=ve?()=>{location.href='/cau-hoi/'+encodeURIComponent(ve)}:xem;v.querySelector('[data-moi]').onclick=()=>onTap(P,lop,ten,null,ve);
+    v.querySelector('[data-cham]').onclick=()=>{let d=0;const lai=[];Q.forEach((c,i)=>{const li=v.querySelector(`li[data-i="${i}"]`),k=li.querySelector('.gykq');let p=0,dd='',trong=false;
+        if(c.loai==='tn'){const r=li.querySelector(`[name=q${i}]:checked`);trong=!r;p=r&&+r.value===c.da?1:0;dd=`<b>${'ABCD'[c.da]}</b>`}
+        if(c.loai==='ds'){trong=!li.querySelector(`input[name^="q${i}y"]:checked`);const n=c.y.filter((x,j)=>{const r=li.querySelector(`[name=q${i}y${j}]:checked`);return r&&(r.value==='1')===!!x.d}).length;p=[0,.1,.25,.5,1][n];dd=c.y.map((x,j)=>`${'abcd'[j]}) ${x.d?tt('Đúng','True','对'):tt('Sai','False','错')}`).join('; ')}
+        if(c.loai==='tl'){const g=li.querySelector(`[name=q${i}]`).value;trong=!String(g).trim();p=dungTL(g,c.ds)?1:0;dd=`<b>${E(c.ds)}</b>`}
+        d+=p;if(p<1)lai.push(c);k.hidden=false;k.className='gykq '+(trong?'trong':p===1?'dung':p>0?'vua':'sai');k.innerHTML=`${trong?tt('Chưa làm','Not answered','未作答'):p===1?tt('Đúng','Correct','正确'):p>0?tt('Đúng một phần','Partly correct','部分正确'):tt('Sai','Wrong','错误')}. ${tt('Đáp án:','Answer:','答案：')} ${dd}${c.lg?`<div class="gylg">${tex(c.lg)}</div>`:''}`});
+      const bl=v.querySelector('[data-lai]');bl.hidden=!lai.length;bl.onclick=()=>onTap(lai,lop,ten,null,ve);
       const diem=Math.round(d/Q.length*100)/10;v.querySelector('#gydiem').textContent=tt(`Điểm: ${String(diem).replace('.',',')}/10`,`Score: ${diem}/10`,`得分：${diem}/10`);
       const h=doc(KQ)||[];h.push({t:Date.now(),lop,ten,d:diem,n:Q.length});ghi(KQ,h.slice(-200))}}
 
   /* Mở một câu theo mã (đến từ trang thư viện câu hỏi công khai /cau-hoi/<mã>, 14/12/2026): câu đó và 4 câu cùng bài */
   async function moCau(id){const m=/^isa(hoa|ly|sinh)?(1[0-2])-\d{4}$/.exec(String(id||''));if(!m)return false;const mon=m[1]||'toan',lop=m[2];
     let A;try{A=await napBo(`${mon}-${lop}.json`)}catch(e){return false}const c=A.find(x=>x.id===id);if(!c)return false;
-    onTap(A.filter(x=>x.bai===c.bai),lop,c.bai,c);return true}
+    onTap(A.filter(x=>x.bai===c.bai),lop,c.bai,c,id);return true}
   function init(){const b=$('#ltgy');if(b)b.onclick=xem}
   return{init,xem,moCau,tuanHoc,lich,dangCho,machCho,dungTL,get SGK(){return SGK}}})();
 GY.init();
