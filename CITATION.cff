@@ -13,6 +13,9 @@ identifiers:
     value: 10.5281/zenodo.25082346
     description: "Concept DOI, all versions"
   - type: doi
+    value: 10.5281/zenodo.25184008
+    description: "Version v1.5.0"
+  - type: doi
     value: 10.5281/zenodo.25082347
     description: "Version v1.0.0"
 repository-code: "https://github.com/lvhoang90/isacal"
