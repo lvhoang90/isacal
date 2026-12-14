@@ -1602,7 +1602,7 @@ body.dg:not(.one):not(.thi) #titlebar .srch{flex:0 1 300px}
 body.dg:not(.one):not(.thi) #titlebar .tbr{margin-left:auto}
 /* ISACAL 990 (máy của ISA): thân rộng, màn hình lớn, phím to dễ bấm (ý thầy 15/12/2026). Các máy Casio giữ tỉ lệ như máy thật. */
 /* thân rộng, màn hình lớn chỉ cho máy tính, máy tính bảng; điện thoại bề ngang có hạn nên giữ cỡ gọn để phím và vùng chạm đủ lớn */
-body:not(.one) #calc.mdl-isa990{width:520px}
+body:not(.one) #calc.mdl-isa990{width:620px}
 body:not(.one) .mdl-isa990 .lcd{height:290px}
 body:not(.one) .mdl-isa990 .scr{height:268px}
 body:not(.one) .mdl-isa990 .row6 .k button{height:38px;font-size:16px}
@@ -1698,6 +1698,88 @@ body:not(.one) #calc.mdl-isa990:not(.skin) #keys .row5 .sl i,body:not(.one) #cal
 body:not(.one) #calc.mdl-isa990:not(.skin) #keys .row5 .sl.dai i,body:not(.one) #calc.mdl-isa990:not(.skin) #keys .row6 .sl.dai i{font-size:12.5px}
 body.one #calc.mdl-isa990:not(.skin) #keys .row5 .sl i,body.one #calc.mdl-isa990:not(.skin) #keys .row6 .sl i{font-size:11px;line-height:13px}
 body:not(.one) #calc.mdl-isa990:not(.skin) .top .sl .a,body:not(.one) #calc.mdl-isa990:not(.skin) .top .sl i{font-size:11px}
+/* Màn hình ISACAL 990: nền xám, chữ đen như máy tính cầm tay (ý thầy 15/12/2026); áp cả khi đổi màu vỏ */
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcd{background:linear-gradient(180deg,#d3d8d2 0%,#c6ccc5 55%,#bcc3bb 100%)!important;color:#0d0f10!important;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 2px 6px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.35)!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcd .cur{background:#0d0f10!important;border-color:#0d0f10!important;box-shadow:none!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .casi{color:#1b2a3a!important;text-shadow:none!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .caso{color:#000!important;text-shadow:none!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .cast{color:#2b3138!important;border-color:rgba(0,0,0,.28)!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .cast b{color:#000!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .cash{border-color:rgba(0,0,0,.14)!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .cash.sel{background:rgba(0,0,0,.09)!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .casr{color:#a1001b!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .l1.case,html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .l1{border-color:rgba(0,0,0,.35)!important;color:#000!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) #ind,html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcd .ind{color:#111!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcd small,html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .cash small{color:#4a5058!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .icons .ic.sel,html body #calc.mdl-isa990:is(.skin,:not(.skin)) .menu .it.sel{background:#1b1f24!important;color:#e9ece8!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcdwrap::after{background:linear-gradient(162deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 26%,transparent 27%)!important}
+/* Màn hình ISACAL 990 gần tràn viền: viền mỏng, sát mép thân máy (ý thầy 15/12/2026) */
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcdwrap{padding:3px!important;margin-left:-11px;margin-right:-11px;border-radius:14px!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcd{border-radius:11px!important}
+html body #calc.mdl-isa990:is(.skin,:not(.skin)) .lcdwrap::after{inset:3px!important;border-radius:11px!important}
+body:not(.one) #calc.mdl-isa990 .scr{height:276px}body:not(.one) #calc.mdl-isa990 .lcd{height:298px}
+/* Công cụ gắn cạnh máy tính trong chế độ Đơn giản (biến --dk*, --mx* do chedo tính theo vị trí máy và cột Công cụ) */
+body.dg .gph.dgdk,body.dg .d3w.dgdk{left:var(--dkL)!important;top:var(--dkT)!important;right:auto!important;bottom:auto!important;width:var(--dkW)!important;height:var(--dkH)!important}
+body.dg .gph.dgmax,body.dg .d3w.dgmax,body.dg .cnp.dgmax{left:var(--mxL)!important;top:var(--dkT)!important;right:auto!important;bottom:auto!important;width:var(--mxW)!important;height:var(--dkH)!important;z-index:300}
+body.dg .cnp.dgdk{left:var(--dkL)!important;top:var(--dkT)!important;right:auto!important;bottom:auto!important;width:var(--dkW)!important;height:var(--dkH)!important}
+body.dg .cnp.dgdk,body.dg .cnp.dgmax{padding:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;inset:auto}
+body.dg .cnp.dgdk .cnbox,body.dg .cnp.dgmax .cnbox{width:100%;height:100%;box-shadow:0 10px 30px rgba(20,35,60,.25);border:1px solid #c9d0da}
+body.dg .mkb.dgdk{left:var(--dkL)!important;top:auto!important;bottom:12px!important;width:min(var(--dkW),800px)!important;z-index:520}
+body.dg .exbr.dgdk{inset:auto!important;left:var(--dkL)!important;top:var(--dkT)!important;width:var(--dkW)!important;height:var(--dkH)!important;padding:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;align-items:flex-start;z-index:60}
+body.dg .exbr.dgdk .exbrb{pointer-events:auto;width:100%;max-height:100%;box-shadow:0 10px 30px rgba(20,35,60,.25);border:1px solid #c9d0da}
+.dkmax{border:0;background:none;font-size:17px;line-height:1;cursor:pointer;color:#55606f;padding:2px 6px;border-radius:6px;flex:none}.dkmax:hover{background:#e3e8f0}
+body:not(.dg) .dkmax,body.one .dkmax,body.thi .dkmax{display:none}
+/* Màu vỏ (skin) trên ISACAL 990: chỉ đổi màu; hình dáng phím, vòng điều hướng, phím GRAPH, AI, cỡ chữ giữ như bản gốc (ý thầy 15/12/2026) */
+#calc.mdl-isa990.skin .top .k button{border-radius:11px!important;aspect-ratio:auto!important;width:100%!important;height:40px!important;font-size:16px!important;font-weight:700}
+#calc.mdl-isa990.skin .top .kon .k button{width:38px!important;height:18px!important;border-radius:9px!important;margin:0 auto}
+#calc.mdl-isa990.skin .top .sl .a,#calc.mdl-isa990.skin .top .sl i{font-size:9.5px;font-weight:700;letter-spacing:.5px}
+#calc.mdl-isa990.skin .cwtop{grid-template-rows:80px 80px auto;row-gap:12px;margin-top:30px}
+body.one #calc.mdl-isa990.skin .cwtop{grid-template-rows:50px 50px auto;row-gap:6px;margin-top:26px}
+body.one #calc.mdl-isa990.skin .cwpad{width:104px;height:104px}
+body.one #calc.mdl-isa990.skin .top .kon .k button{width:34px!important;height:16px!important}
+body.one #calc.mdl-isa990.skin .cwpad .ok{width:44px!important;height:44px!important;margin:-22px 0 0 -22px!important;font-size:13px!important}
+body.one #calc.mdl-isa990.skin .cwpad button{font-size:20px!important}
+body.one #calc.mdl-isa990.skin .top .k button{height:28px!important;font-size:13px!important}
+body.one #calc.mdl-isa990.skin .pgpill{height:64px!important;width:30px!important}
+#calc.mdl-isa990.skin .cwpad{grid-row:1/3;width:158px;height:158px;min-height:0;aspect-ratio:1;justify-self:center;align-self:center;border-radius:50%}
+#calc.mdl-isa990.skin .cwpad::before{position:absolute;inset:22%;border-radius:50%}
+#calc.mdl-isa990.skin .cwpad button{width:46px!important;height:46px!important;margin:-23px 0 0 -23px!important;font-size:24px!important;font-weight:800}
+#calc.mdl-isa990.skin .cwpad .u{left:50%;top:15%!important}
+#calc.mdl-isa990.skin .cwpad .d{left:50%;top:85%!important}
+#calc.mdl-isa990.skin .cwpad .l{left:15%!important;top:50%}
+#calc.mdl-isa990.skin .cwpad .r{left:85%!important;top:50%}
+#calc.mdl-isa990.skin .cwpad .ok{width:64px!important;height:64px!important;margin:-32px 0 0 -32px!important;border-radius:50%!important;font-size:17px!important;letter-spacing:.5px}
+#calc.mdl-isa990.skin .pgpill{width:40px!important;height:96px!important;border-radius:20px!important}
+#calc.mdl-isa990.skin .pgpill button{font-size:16px!important}
+#calc.mdl-isa990.skin .pgpill{grid-row:1!important;align-self:center;height:72px!important}
+body.one #calc.mdl-isa990.skin .pgpill{height:48px!important}
+#calc.mdl-isa990.skin .kx .k button{border-radius:11px!important;width:100%!important;height:40px!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:center!important;transition:transform .06s,filter .1s!important}
+#calc.mdl-isa990.skin .kx .k button:active{transform:translateY(2px)!important}
+#calc.mdl-isa990.skin .kx button[data-x="ai"] b{letter-spacing:.5px!important}
+body.one #calc.mdl-isa990.skin .kx .k button{height:28px!important}
+#calc.mdl-isa990.skin .top .kon .k button{width:100%!important;height:40px!important;border-radius:11px!important}
+body.one #calc.mdl-isa990.skin .top .kon .k button{width:100%!important;height:28px!important}
+#calc.mdl-isa990.skin .lcdwrap{padding:9px!important}
+#calc.mdl-isa990.skin .lcdwrap::after{position:absolute;inset:9px;border-radius:10px;z-index:2}
+#calc.mdl-isa990.skin #keys .k button{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#calc.mdl-isa990.skin #keys .row5 .k button{font-weight:600;letter-spacing:.2px}
+#calc.mdl-isa990.skin .row6 .k button{font-weight:600}
+#calc.mdl-isa990.skin #keys .k button:active,#calc.mdl-isa990.skin #keys .k button.hit{transform:translateY(2px)}
+#calc.mdl-isa990.skin .sl .s,#calc.mdl-isa990.skin .sl .a,#calc.mdl-isa990.skin .sl i{font-weight:700;letter-spacing:.15px}
+body:not(.one) #calc.mdl-isa990.skin #keys .row5 .k,body:not(.one) #calc.mdl-isa990.skin #keys .row6 .k{padding-top:19px}
+body:not(.one) #calc.mdl-isa990.skin #keys .row5 .sl i,body:not(.one) #calc.mdl-isa990.skin #keys .row6 .sl i{font-size:14px;line-height:17px;letter-spacing:0;padding:0 2px}
+body:not(.one) #calc.mdl-isa990.skin #keys .row5 .sl.dai i,body:not(.one) #calc.mdl-isa990.skin #keys .row6 .sl.dai i{font-size:12.5px}
+body.one #calc.mdl-isa990.skin #keys .row5 .sl i,body.one #calc.mdl-isa990.skin #keys .row6 .sl i{font-size:11px;line-height:13px}
+body:not(.one) #calc.mdl-isa990.skin .top .sl .a,body:not(.one) #calc.mdl-isa990.skin .top .sl i{font-size:11px}
+#calc.mdl-isa990.skin .cwpad{background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.16),rgba(0,0,0,.18) 70%),var(--kb)!important;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 0 5px rgba(255,255,255,.25),0 8px 16px rgba(0,0,0,.35),inset 0 2px 1px rgba(255,255,255,.25)!important}
+#calc.mdl-isa990.skin .cwpad button{background:transparent!important;box-shadow:none!important;border:0!important;color:var(--kf)!important;font-weight:800}
+#calc.mdl-isa990.skin .cwpad .ok{background:var(--fb)!important;color:var(--ff)!important;border-radius:50%!important;box-shadow:inset 0 2px 2px rgba(255,255,255,.4),0 3px 0 rgba(0,0,0,.35)!important}
+#calc.mdl-isa990.skin .pgpill{border-radius:20px!important;box-shadow:0 0 0 2px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)!important}
+#calc.mdl-isa990.skin #keys .k button{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.18),0 3px 0 rgba(0,0,0,.35),0 5px 10px rgba(0,0,0,.2)!important;border:1px solid rgba(0,0,0,.12)}
+#calc.mdl-isa990.skin .top .kon .k button{color:transparent!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e0283c' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 3v8'/%3E%3Cpath d='M6.3 6.8a8 8 0 1 0 11.4 0'/%3E%3C/svg%3E") center/20px no-repeat,var(--kb)!important}
+#calc.mdl-isa990.skin .kx .k button{background:var(--kb)!important;color:var(--kf)!important}
+#calc.mdl-isa990.skin .kx button[data-x="ai"]{background:var(--fb)!important;color:var(--ff)!important}#calc.mdl-isa990.skin .kx button[data-x="ai"] b{color:var(--ff)}
 body.dg:not(.one):not(.thi) #tbmay{display:flex;flex:none;align-items:center;margin:0 6px}
 body.dg:not(.one):not(.thi) #tbmay select{height:28px;width:clamp(170px,17vw,260px);padding:0 6px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:600 12.5px var(--font);cursor:pointer}
 /* máy tính bảng dọc: gọn thanh tiêu đề để không tràn ngang */
@@ -5445,6 +5527,8 @@ const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1
   'Chế độ Đơn giản (mặc định): máy tính ở giữa, to hết cỡ; ô chọn máy trên thanh tiêu đề; cột Học bên trái (lịch sử, luyện tập, thi thử, thư viện câu hỏi), cột Công cụ bên phải (giấy nháp, đồ thị, cẩm nang, PTHH, AI, bảng phím); bài tập mở bên trái máy, giấy nháp kéo ra bên phải. Nút Chuyên nghiệp mở lại ribbon đầy đủ.',
   'Đồ thị màn hình lớn 2D, 3D có nút Lên giấy nháp: đưa hình kèm công thức xuống tờ nháp, dời, xóa, in như nét bút.',
   'ISACAL 990: thân máy rộng hơn, màn hình lớn và tương phản cao, phím to mặt cong, chữ chức năng trên phím to rõ; cụm phím trên làm mới với vòng điều hướng tròn lớn, nút OK nổi, phím nguồn ON; thêm phím GRAPH (vẽ biểu thức vừa tính) và AI SOLVE.',
+  'ISACAL 990: màn hình xám chữ đen như máy cầm tay thật, gần tràn viền; thân máy rộng hơn trên máy tính; đổi màu vỏ chỉ đổi màu, giữ nguyên dáng phím.',
+  'Chế độ Đơn giản: các công cụ (đồ thị, cẩm nang, cân bằng phương trình, bàn phím toán) tự nằm cạnh máy tính, không che máy; kéo thanh tiêu đề hoặc bấm ⤢ để tự đặt hoặc phóng to.',
   'Dùng trên điện thoại dễ hơn: xoay ngang vẫn bấm được phím cỡ vừa tay, các nút dưới kết quả và nút nhỏ trên máy dễ chạm hơn, thẻ Luyện tập, Lớp học tự hiện khi chọn, đồ thị khi xoay ngang thấy đủ nút, máy tính bảng không còn bị cắt góc phải.',
   'Chế độ Đơn giản: thanh tiêu đề dồn nút về hai bên cho máy rộng tối đa; mở giấy nháp thì tờ nháp chiếm hết phần còn lại.',
   'fx-580VN X, fx-880BTG, fx-880BTG PLUS có thêm mục Dấu phân cách chữ số (Digit Separator) trong SETUP như máy thật, mặc định Tắt; ISACAL 990 có thêm mục Tách nhóm chữ số, tách được cả phần thập phân; sửa lỗi không mở được Math Box (HOME, mục D) trên fx-880BTG và fx-880BTG PLUS.',
@@ -8664,6 +8748,31 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('isa-lang',()=>setTimeout(veLai,0));
   let m='dg';try{const q=new URLSearchParams(location.search).get('chedo');if(q==='dg'||q==='cn'){m=q;localStorage.setItem(K,q)}else if(localStorage.getItem(K)==='cn')m='cn'}catch(e){}
   veLai();B.classList.toggle('dg',m==='dg');datLtc();nhanNut();dongBo();ve2();addEventListener('resize',()=>setTimeout(datLtc,80));
+  /* Công cụ mở ra (đồ thị, đồ thị 3D, cẩm nang, cân bằng PTHH, bảng phím toán) nằm gọn khoảng trống bên phải máy tính, không đè lên máy (ý thầy 15/12/2026).
+     Người dùng kéo khung đi (thanh tiêu đề) hoặc bấm ⤢ phóng to thì giữ theo ý người dùng; đóng rồi mở lại thì về chỗ cạnh máy. */
+  const DK=[['.gph','.ghd','#gx'],['.d3w','.d3h',null],['.cnp','.cnhd','.lx'],['.mkb','.mkh',null],['.exbr[aria-labelledby="cbht"]',null,null]];
+  const dkOn=()=>B.classList.contains('dg')&&!B.classList.contains('one')&&!B.classList.contains('thi');
+  function dkVung(){if(!dkOn())return false;const c=$('#calc'),l=(c&&c.getBoundingClientRect().width?c:lp).getBoundingClientRect(),r=rr.getBoundingClientRect(),a=rl.getBoundingClientRect(),ap=app.getBoundingClientRect();
+    const L=Math.round(l.right+12),R=Math.round((r.width?r.left:innerWidth)-12),T=Math.round(ap.top+8),H=Math.round(ap.bottom-ap.top-16),ML=Math.round((a.width?a.right:0)+12);
+    const st=B.style;st.setProperty('--dkL',L+'px');st.setProperty('--dkT',T+'px');st.setProperty('--dkW',(R-L)+'px');st.setProperty('--dkH',H+'px');
+    st.setProperty('--mxL',ML+'px');st.setProperty('--mxW',(R-ML)+'px');return R-L>=380}
+  function nutTo(e,h,truoc){if(!h||e.querySelector('.dkmax'))return;const hd=e.querySelector(h);if(!hd)return;const b=document.createElement('button');b.type='button';b.className='dkmax';
+    b.title=T('Phóng to / thu về cạnh máy tính','Enlarge / dock beside the calculator','放大 / 停靠在计算器旁');b.setAttribute('aria-label',b.title);b.textContent='⤢';
+    b.addEventListener('click',ev=>{ev.stopPropagation();const mx=!e.classList.contains('dgmax');e.classList.toggle('dgmax',mx);e.classList.toggle('dgdk',!mx);e.dataset.tudo='';setTimeout(()=>dispatchEvent(new Event('resize')),30)});
+    const t=truoc&&hd.querySelector(truoc);if(t)hd.insertBefore(b,t);else hd.appendChild(b)}
+  let dkHen=0;function dkQuet(){dkHen=0;const ok=dkVung();
+    DK.forEach(([q,h,truoc])=>document.querySelectorAll(q).forEach(e=>{const thay=!e.hidden&&e.isConnected&&getComputedStyle(e).display!=='none';
+      if(!thay){if(e.dataset.dkmo){delete e.dataset.dkmo;e.dataset.tudo='';e.classList.remove('dgdk','dgmax')}return}
+      if(!ok){e.classList.remove('dgdk','dgmax');return}
+      if(!e.dataset.dkmo){e.dataset.dkmo='1';e.dataset.tudo='';e.classList.add('dgdk');e.classList.remove('dgmax');nutTo(e,h,truoc);setTimeout(()=>dispatchEvent(new Event('resize')),30)}}))}
+  const dkGoi=()=>{if(!dkHen)dkHen=requestAnimationFrame(dkQuet)};
+  new MutationObserver(dkGoi).observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+  addEventListener('resize',()=>{dkVung()});
+  /* kéo thanh tiêu đề: người dùng tự đặt chỗ, thôi gắn cạnh máy */
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest||e.target.closest('button,input,select,textarea'))return;
+    for(const [q,h] of DK){if(!h)continue;const hd=e.target.closest(h),w=hd&&hd.closest(q);if(w&&(w.classList.contains('dgdk')||w.classList.contains('dgmax'))){
+      const r=w.getBoundingClientRect();w.classList.remove('dgdk','dgmax');w.dataset.tudo='1';
+      if(q!=='.cnp'){w.style.left=r.left+'px';w.style.top=r.top+'px';w.style.right='auto';w.style.width=r.width+'px';if(q!=='.mkb')w.style.height=r.height+'px'}}}},true);
   window.ISA_CHEDO={chon:m=>chon(m,true),giay,get:()=>B.classList.contains('dg')?'dg':'cn'};
 })();</script>
 </body>
