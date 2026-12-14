@@ -5561,6 +5561,7 @@ const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1
   'ISACAL 990: màn hình xám chữ đen như máy cầm tay thật, gần tràn viền; thân máy rộng hơn trên máy tính; đổi màu vỏ chỉ đổi màu, giữ nguyên dáng phím.',
   'ISACAL 990: phím COPY chép kết quả vừa tính (thay phím lật trang). Điện thoại: máy lấp đủ bề ngang, ô Loại máy lên thanh tiêu đề, phím AI mở đúng khung AI, Cẩm nang và AI không tự bật bàn phím ảo, nút Ghim ribbon không che nút.',
   'ISACAL 990: phông chữ trên màn hình mới, chữ số đậm rõ, đều nét, dễ đọc cả số dài; tiêu đề khung AI không còn xuống dòng từng chữ khi khung hẹp.',
+  'ISACAL 990: thiếu dấu ngoặc đóng ở cuối thì máy tự đóng rồi tính, như máy cầm tay thật.',
   'Chế độ Đơn giản: các công cụ (đồ thị, cẩm nang, cân bằng phương trình, bàn phím toán) tự nằm cạnh máy tính, không che máy; kéo thanh tiêu đề hoặc bấm ⤢ để tự đặt hoặc phóng to.',
   'Dùng trên điện thoại dễ hơn: xoay ngang vẫn bấm được phím cỡ vừa tay, các nút dưới kết quả và nút nhỏ trên máy dễ chạm hơn, thẻ Luyện tập, Lớp học tự hiện khi chọn, đồ thị khi xoay ngang thấy đủ nút, máy tính bảng không còn bị cắt góc phải.',
   'Chế độ Đơn giản: thanh tiêu đề dồn nút về hai bên cho máy rộng tối đa; mở giấy nháp thì tờ nháp chiếm hết phần còn lại.',
@@ -7716,7 +7717,12 @@ if(!o.err&&dec&&!o.d&&!/\\bi\\b/.test(o.s||'')){try{o.d=run('N('+src+',30)').s}c
         else{docxBuoc(src,o.steps);msg.textContent=tt('✓ Đã tải tệp .docx','✓ .docx downloaded','✓ 已下载')}}catch(e){msg.textContent='⚠ '+(e.message||e)}})};
     W.postMessage({id,src,steps:true})}
   function ins(t,after=''){K.ed=K.ed.slice(0,K.cur)+t+after+K.ed.slice(K.cur);K.cur+=t.length;K.sel=-1}
-  function run(dec){const src=K.ed.trim();if(!src){if(dec&&K.h.length)K.dec=!K.dec;return}if(K.busy)return;if(!K.ok){boot();return}
+  /* tự đóng ngoặc (góp ý 15/12/2026 "nên tự động đóng ngoặc nếu thiếu"): như máy cầm tay thật, ngoặc mở chưa đóng ở cuối thì máy tự thêm dấu đóng
+     theo đúng thứ tự (, [, {. Ngoặc đóng thừa hoặc lệch loại thì giữ nguyên để máy báo lỗi, không đoán */
+  function dongNgoac(t){const st=[],P={'(':')','[':']','{':'}'},Q={')':'(',']':'[','}':'{'};let q='';
+    for(const c of t){if(q){if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}if(P[c])st.push(c);else if(Q[c]){if(st[st.length-1]!==Q[c])return t;st.pop()}}
+    return q||!st.length?t:t+st.reverse().map(c=>P[c]).join('')}
+  function run(dec){const src=dongNgoac(K.ed.trim());if(!src){if(dec&&K.h.length)K.dec=!K.dec;return}if(K.busy)return;if(!K.ok){boot();return}
     {const mm=/^M\(\s*([A-Za-z0-9().·\[\]\s]+)\)$/.exec(src);if(mm&&/[A-Z]/.test(mm[1])&&!/^[A-Z]$/.test(mm[1].trim())){let o;try{const r=ISAV.molar(mm[1]);o={i:src,s:fmtM(r.sum)+' g/mol',d:String(r.sum)};K.ans=String(r.sum)}catch(x){o={i:src,err:x.message}}K.h.push(o);S.hist.push({txt:src,out:o.err||o.s});K.ed='';K.cur=0;rr();return}}
     {const bm=/^(buoc|steps)\(([\s\S]*)\)$/.exec(src);if(bm){K.ed='';K.cur=0;buoc(bm[2]);return}}
     {const vm=/^(vemien|vmn)\(([\s\S]*)\)$/.exec(src);if(vm){let a=vm[2].trim();const gm=/^(gtln|gtnn)\(([\s\S]*)\)$/.exec(a);if(gm){const q=gm[2].split(';');a=q.slice(1).join(';')}ISAV.mien([a]);K.h.push({i:src,s:tt('Đã vẽ miền nghiệm trên màn hình lớn (phần gạch chéo là phần bị loại)','Region drawn on the large screen','已在大屏绘制解集')});K.ed='';K.cur=0;rr();return}}
