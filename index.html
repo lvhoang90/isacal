@@ -1204,6 +1204,13 @@ body.one #tpane:not([hidden]){position:fixed;left:50%;top:50%;right:auto;bottom:
 .rbody{position:relative}
 #rbpin{position:absolute;right:8px;bottom:6px;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid #c9d6e6;background:#fff;color:#1f3a5c;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08);z-index:2}
 #rbpin{display:none}
+/* điện thoại (góp ý 15/12/2026): Loại máy nằm trên thanh tiêu đề ở thẻ Máy tính, nhường chỗ cho máy tính */
+body.one .mbar{display:none!important}
+body.one.v-calc #tbmay{display:flex;order:9;flex:1 1 auto;min-width:0;max-width:210px;margin-left:auto;align-items:center}
+body.one.v-calc #tbmay select{width:100%;min-width:0;height:32px;padding:0 6px;border-radius:7px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;font:600 13px var(--font)}
+body.one #tbmay option,body.one #tbmay optgroup{color:#1b1b1b;background:#fff}
+/* điện thoại: nút Ghim ribbon có dải riêng dưới các nút, không che nút */
+body.one.rbmin.rbfly .rbody{padding-bottom:34px}body.one #rbpin{bottom:5px;right:8px}
 .rbmin.rbfly #rbpin{display:block}
 @media (max-width:700px){#rbcol::after{content:none}#rbcol{padding:0 4px}}
 
@@ -2661,7 +2668,11 @@ function layout(fam,lite){
 let KEYS=[];
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#keys [data-x]');if(!b)return;e.preventDefault();
   if(b.dataset.x==='graph'){const d=document.querySelector('#kqbar:not([hidden]) [data-kq="dt"]:not(.tat)');if(d)return d.click();if(typeof GR!=='undefined')GR.open()}
-  else if(b.dataset.x==='ai'&&typeof AI!=='undefined')AI.open()});
+  else if(b.dataset.x==='ai'&&typeof AI!=='undefined')AI.open()
+  else if(b.dataset.x==='copy'){const k=window.ISA_KQ&&ISA_KQ.kq&&ISA_KQ.kq(),t=k&&k.r!=null?String(k.r):'',L=uiLang(),bao=m=>{const g=b.closest('.k').querySelector('.sl .a');if(!g)return;const c=g.textContent;g.textContent=m;setTimeout(()=>{g.textContent=c},1300)};
+    if(!t)return bao(L==='en'?'NO RESULT':L==='zh'?'无结果':'CHƯA CÓ');
+    const xong=()=>bao(L==='en'?'COPIED':L==='zh'?'已复制':'ĐÃ CHÉP'),du=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();xong()};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(xong,du);else du()}});
 function buildKeys(){if(S.model.g9&&typeof G9!=='undefined')return G9.keys();const L=KBX[S.model.id]?KBX[S.model.id](layout(S.fam,S.model.lite)):layout(S.fam,S.model.lite);KEYS=[];
   const kh=(k,cls='')=>{const id=KEYS.push(k)-1;const s=k.s?`<i class="s">${LAB[k.s]||k.s}</i>`:'<i></i>';const a=k.a?`<i class="a">${LAB[k.a]||k.a}</i>`:'<i></i>';const dai=(s+a).replace(/<[^>]*>/g,'').replace(/&[a-z]+;/g,'x').length>=10?' dai':'';
     let lab=LAB[k.l||k.m]||k.m;const small=(['del','ac','ans','exp','exe'].includes(k.m)||lab.length>3?' small':'')+(lab.length>6?' tiny':'');const fn=['del','ac'].includes(k.m)?' fn':'';
@@ -2671,11 +2682,12 @@ function buildKeys(){if(S.model.g9&&typeof G9!=='undefined')return G9.keys();con
   if(L.cw){const at=(c,r,k,cl='')=>`<div class="${cl}" style="grid-column:${c};grid-row:${r}">${kh(k)}</div>`;
     h='<div class="top cwtop">'+at(1,1,t[0][0],'kon')+at(2,1,t[0][1])+at(1,2,t[1][0])+at(2,2,t[1][1])+at(1,3,t[2][0],'kshift')+at(2,3,t[2][1])+at(3,3,t[2][2])+at(5,3,t[3][0])+at(6,3,t[3][1]);
     h+=`<div class="pad cwpad"><button class="u" data-a="up" aria-label="lên">⌃</button><button class="d" data-a="down" aria-label="xuống">⌄</button><button class="l" data-a="left" aria-label="trái">‹</button><button class="r" data-a="right" aria-label="phải">›</button><button class="ok" data-a="ok">OK</button></div>`;
-    h+=`<div class="pgpill"><button data-a="pgup" aria-label="trang trước">︽</button><button data-a="pgdn" aria-label="trang sau">︾</button></div>`;
+    /* ISACAL 990 (góp ý 15/12/2026): bỏ phím lật trang ︽︾ vì trùng việc với phím lên, xuống; thay bằng phím COPY chép kết quả vừa tính. Máy Casio giữ phím của hãng. */
+    if(S.model.id!=='isa990')h+=`<div class="pgpill"><button data-a="pgup" aria-label="trang trước">︽</button><button data-a="pgdn" aria-label="trang sau">︾</button></div>`;
     /* ISACAL 990: thêm 2 phím riêng vào ô trống của cụm trên (ý thầy 15/12/2026): GRAPH (vẽ biểu thức vừa tính, không có thì mở đồ thị nhanh), AI (mở AI giải toán). Các máy Casio giữ nguyên bố cục hãng. */
     if(S.model.id==='isa990'){const tt=(v,e,z)=>{const L=uiLang();return L==='en'?e:L==='zh'?z:v},kx=(c,r,x,lab,ic,ti)=>`<div class="kx" style="grid-column:${c};grid-row:${r}"><div class="k"><div class="sl"><i></i><i class="a">${lab}</i></div><button type="button" data-x="${x}" title="${ti}" aria-label="${ti}">${ic}</button></div></div>`;
       h+=kx(4,3,'graph','GRAPH','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18M4 4v16" opacity=".55"/><path d="M5 17c3-1 4-9 7-9s4 6 8-4"/></svg>',tt('Đồ thị: vẽ biểu thức vừa tính','Graph: plot the last expression','图像：绘制刚才的表达式'));
-      h+=kx(6,2,'ai','AI SOLVE','<b>AI</b>',tt('AI giải toán','AI math solver','AI 解题'))}
+      h+=kx(6,2,'ai','AI SOLVE','<b>AI</b>',tt('AI giải toán','AI math solver','AI 解题'));h+=kx(6,1,'copy','COPY','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',tt('Chép kết quả vừa tính','Copy the last result','复制上一个结果'))}
     h+='</div>';
     for(const r of L.rows)h+='<div class="row6">'+r.map(k=>kh(k)).join('')+'</div>';
     for(const r of L.num)h+='<div class="row5">'+r.map(k=>kh(k)).join('')+'</div>';
@@ -3660,7 +3672,7 @@ window.__calc={S,act:(a)=>{act(remap(a));render()},press:(seq)=>{for(const a of 
 function layoutMode(){const b=document.body,one=!(innerWidth>=700&&innerHeight>=480);b.classList.toggle('one',one);
   if(one&&!b.classList.contains('v-calc')&&!b.classList.contains('v-paper')&&!b.classList.contains('v-cn'))b.classList.add('v-calc');
   document.querySelectorAll('#mtab .btn').forEach(x=>x.classList.toggle('on',b.classList.contains('v-'+x.dataset.v)));
-  const dg=!one&&b.classList.contains('dg')&&!b.classList.contains('thi'),m=$('#model'),to=one?$('#mbar'):dg?$('#tbmay'):$('#mslot');if(m&&to&&m.parentNode!==to){if(one&&!to.firstChild)to.insertAdjacentHTML('beforeend','<span>Loại máy</span>');to.appendChild(m)}}
+  const dg=!one&&b.classList.contains('dg')&&!b.classList.contains('thi'),m=$('#model'),to=(one||dg)?$('#tbmay'):$('#mslot');if(m&&to&&m.parentNode!==to)to.appendChild(m)}
 function fitCalc(){const fit=$('#calcfit'),c=$('#calc'),lp=$('.lpane');if(!fit)return;layoutMode();const b=document.body,one=b.classList.contains('one');
   if(one&&b.classList.contains('v-paper'))return;
   c.style.transform='none';c.style.width='';
@@ -5202,7 +5214,9 @@ function hsHtml(){const a=hsDoc();if(!a.length)return `<p class="ainote">Chưa c
   addEventListener('resize',()=>{const c=el();if(c&&!c.hidden){win();if(TI>=0)tourGo(TI)}});
   addEventListener('keydown',e=>{if(TI>=0&&e.key==='Escape')tourEnd()});
   function open(){if(window.ISA_KHOA&&ISA_KHOA.cam('ai'))return; /* chế độ thi (khóa): AI chỉ mở khi giáo viên cho phép */
-    const c=el();draw();c.hidden=false;$('#aide').focus();let seen=0;try{seen=localStorage.getItem('mtct-ai-tour')}catch(e){}if(!seen)setTimeout(()=>tourGo(0),250)}
+    /* điện thoại (góp ý 15/12/2026 "ấn AI không được"): khung AI nằm ở ngăn Giấy nháp, đang ở thẻ Máy tính thì chuyển sang thẻ đó trước; màn cảm ứng không tự bật bàn phím ảo */
+    {const B=document.body;if(B.classList.contains('one')&&!B.classList.contains('v-paper')){const t=document.querySelector('#mtab [data-v="paper"]');if(t)t.click()}}
+    const c=el();draw();c.hidden=false;if(!matchMedia('(pointer:coarse)').matches)$('#aide').focus();let seen=0;try{seen=localStorage.getItem('mtct-ai-tour')}catch(e){}if(!seen)setTimeout(()=>tourGo(0),250)}
   document.addEventListener('isa-lang',()=>{const c=el();if(!c||c.hidden)return;const v=$('#aide')?$('#aide').value:'';if(last&&last.kq&&last.kq.mau){const i=MAUS.findIndex((m,j)=>[m,MAUS_I18N.en[j],MAUS_I18N.zh[j]].some(x=>x&&nde(x.de)===nde(last.de)));if(i>=0)last=mauTheo(i,last.kq.che_do||'giai')}draw();const a=$('#aide');if(a)a.value=last&&last.kq&&last.kq.mau?last.de:v});
 
   function init(){const c=el();if(!c)return;$('#aigo').onclick=()=>{if(!c.hidden){c.hidden=true;tourEnd();return}open()};
@@ -5537,6 +5551,7 @@ const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1
   'Đồ thị màn hình lớn 2D, 3D có nút Lên giấy nháp: đưa hình kèm công thức xuống tờ nháp, dời, xóa, in như nét bút.',
   'ISACAL 990: thân máy rộng hơn, màn hình lớn và tương phản cao, phím to mặt cong, chữ chức năng trên phím to rõ; cụm phím trên làm mới với vòng điều hướng tròn lớn, nút OK nổi, phím nguồn ON; thêm phím GRAPH (vẽ biểu thức vừa tính) và AI SOLVE.',
   'ISACAL 990: màn hình xám chữ đen như máy cầm tay thật, gần tràn viền; thân máy rộng hơn trên máy tính; đổi màu vỏ chỉ đổi màu, giữ nguyên dáng phím.',
+  'ISACAL 990: phím COPY chép kết quả vừa tính (thay phím lật trang). Điện thoại: máy lấp đủ bề ngang, ô Loại máy lên thanh tiêu đề, phím AI mở đúng khung AI, Cẩm nang và AI không tự bật bàn phím ảo, nút Ghim ribbon không che nút.',
   'Chế độ Đơn giản: các công cụ (đồ thị, cẩm nang, cân bằng phương trình, bàn phím toán) tự nằm cạnh máy tính, không che máy; kéo thanh tiêu đề hoặc bấm ⤢ để tự đặt hoặc phóng to.',
   'Dùng trên điện thoại dễ hơn: xoay ngang vẫn bấm được phím cỡ vừa tay, các nút dưới kết quả và nút nhỏ trên máy dễ chạm hơn, thẻ Luyện tập, Lớp học tự hiện khi chọn, đồ thị khi xoay ngang thấy đủ nút, máy tính bảng không còn bị cắt góc phải.',
   'Chế độ Đơn giản: thanh tiêu đề dồn nút về hai bên cho máy rộng tối đa; mở giấy nháp thì tờ nháp chiếm hết phần còn lại.',

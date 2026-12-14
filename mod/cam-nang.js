@@ -2890,7 +2890,7 @@ const CN=(()=>{
       if(d.paper){const it=byId(d.paper);if(!it)return;NB.addText(plainOf(it));flash(b,'✓');return}})}
   function flash(b,t){const o=b.textContent;b.textContent=t;setTimeout(()=>{b.textContent=o},900)}
   function open(){if(window.ISA_KHOA&&ISA_KHOA.cam('cn'))return; /* chế độ thi (khóa): cẩm nang chỉ mở khi giáo viên cho phép */
-    if(!box)make();box.hidden=false;document.querySelectorAll('.cntog').forEach(b=>b.classList.add('on'));tabs();body();setTimeout(()=>$('#cnq').focus({preventScroll:true}),30)}
+    if(!box)make();box.hidden=false;document.querySelectorAll('.cntog').forEach(b=>b.classList.add('on'));tabs();body();/* màn cảm ứng: không tự đặt con trỏ vào ô tìm, tránh bàn phím ảo bật lên che nội dung (góp ý 15/12/2026) */if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#cnq').focus({preventScroll:true}),30)}
   function close(){box.hidden=true;document.querySelectorAll('.cntog').forEach(b=>b.classList.remove('on'))}
   function init(){document.querySelectorAll('.cntog').forEach(b=>b.onclick=()=>box&&!box.hidden?close():open());
     document.addEventListener('isa-lang',()=>{if(box&&!box.hidden){const sc=$('#cnbody').scrollTop;tabs();body();$('#cnbody').scrollTop=sc}})}
