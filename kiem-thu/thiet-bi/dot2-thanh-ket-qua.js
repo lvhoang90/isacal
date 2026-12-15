@@ -70,5 +70,21 @@ let dat=0,truot=0;const ok=(ten,dk,ct)=>{dk?dat++:truot++;console.log((dk?'ĐẠ
  ok('Mở liên kết: tự chọn dòng máy fx-580VN X',await q.evaluate(()=>S.model.id==='c580vnx'));
  const q2=await c.newPage();await q2.goto('https://xem.test/#kq=hong');await q2.waitForTimeout(3000);
  ok('Liên kết hỏng: báo rõ, không lỗi trang',/bị hỏng/.test(await q2.evaluate(()=>[...document.querySelectorAll('.casdlg')].map(x=>x.innerText).join(' '))));
+ /* 5. góp ý 15/12/2026: tập xác định rỗng và chia sẻ kèm điều kiện xác định (ISACAL 990) */
+ const tinh=async ex=>{await p.bringToFront();await p.keyboard.press('Escape');await p.evaluate(()=>document.querySelectorAll('.casdlg,.csbox,.chiase,.exbr').forEach(x=>x.remove()));await p.click('.lcd');await p.keyboard.type(ex,{delay:2});await p.keyboard.press('Enter');
+  await p.waitForFunction(()=>!CAS.st.busy,null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(300);
+  const it=await p.evaluate(()=>{const h=CAS.st.h[CAS.st.h.length-1];return{s:h.s,ghi:h.ghi||''}});
+  await p.click('#kqbar [data-kq="cs"]');await p.waitForTimeout(800);
+  const u=await p.evaluate(()=>{const i=[...document.querySelectorAll('input,textarea')].find(x=>/#kq=/.test(x.value));return i?i.value:''});
+  const t=await c.newPage();t.on('pageerror',e=>err.push(e.message));await t.goto(u.replace(/^https?:\/\/[^/]+/,'https://xem.test'));await t.waitForTimeout(3500);
+  const h=await t.evaluate(()=>{const d=[...document.querySelectorAll('.casdlg')].find(x=>/được chia sẻ/.test(x.innerText));return d?d.innerText:''});await t.close();return{it,h}};
+ let k=await tinh('simplify(sqrt(-x^2)/sqrt(-x^2))');
+ ok('√(−x²)/√(−x²): máy kết luận Không xác định, ĐK có x ≠ 0 và tập xác định rỗng',k.it.s==='Không xác định'&&/x ≠ 0/.test(k.it.ghi)&&/tập xác định rỗng/.test(k.it.ghi),JSON.stringify(k.it));
+ ok('√(−x²)/√(−x²): hộp chia sẻ hiện Không xác định kèm điều kiện',/= Không xác định/.test(k.h)&&/tập xác định rỗng/.test(k.h),k.h.replace(/\s+/g,' ').slice(0,160));
+ await p.keyboard.press('Escape');await p.evaluate(()=>document.querySelectorAll('.casdlg,.exbr').forEach(x=>x.remove()));await p.evaluate(()=>CAS.buoc('simplify(sqrt(-x^2)/sqrt(-x^2))'));await p.waitForTimeout(2500);
+ const lg=await p.evaluate(()=>{const d=document.querySelector('.casdlg');return d?d.innerText:''});
+ ok('√(−x²)/√(−x²): lời giải từng bước dừng ở điều kiện, kết luận tập xác định rỗng, không chia rút gọn',/tập xác định rỗng/.test(lg)&&/không rút gọn được/.test(lg)&&!/Chia cả tử và mẫu/.test(lg),lg.replace(/\s+/g,' ').slice(0,160));
+ k=await tinh('simplify(sqrt(x)/sqrt(x))');
+ ok('√x/√x: hộp chia sẻ hiện = 1 kèm ĐK x ≠ 0; x ≥ 0',/= 1/.test(k.h)&&/ĐK: x ≠ 0; x ≥ 0/.test(k.h),k.h.replace(/\s+/g,' ').slice(0,160));
  ok('Không có lỗi trang',err.length===0,err.join(' | ').slice(0,200));
  console.log(`\n== ${dat} đạt, ${truot} trượt`);await b.close();process.exit(truot?1:0)})();

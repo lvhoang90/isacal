@@ -5638,9 +5638,12 @@ const TBI=(()=>{const s=(p,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill
   set(document.getElementById('vobtn'),'vo');set(document.getElementById('h-ltgy'),'ltgy');set(document.getElementById('cntog2'),'cntog');
 })();
 const UI=(()=>{
-  const APP={name:'ISA Calculator',ver:'1.5.1',date:'15/12/2026',domain:'cal.isavietnam.app',author:'NCS. ThS. Lương Việt Hoàng',org:'Viện ISA'};
+  const APP={name:'ISA Calculator',ver:'1.5.2',date:'15/12/2026',domain:'cal.isavietnam.app',author:'NCS. ThS. Lương Việt Hoàng',org:'Viện ISA'};
 /* Lịch sử phiên bản: [số, ngày, các thay đổi chính, các thay đổi khác]. Chỉ hiện thay đổi chính; phần khác thu gọn trong "Xem thêm" (14/12/2026, theo ý thầy). */
 const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1.2 vào 1.3); bỏ các dòng nâng cấp nội bộ */
+ ['1.5.2','15/12/2026',[
+  'ISACAL 990: simplify xét cả mẫu là căn: √(−x²)/√(−x²) ghi đủ điều kiện x ≠ 0; khi không có số thực nào thỏa mọi điều kiện (√(−x²)/√(−x²), √(−x²−1)/√(−x²−1), ln(−x²)…) máy kết luận Không xác định, tập xác định rỗng, lời giải từng bước cũng dừng ở bước đặt điều kiện.',
+  'Liên kết chia sẻ phép tính của ISACAL 990 gửi kèm điều kiện xác định; người nhận thấy cả kết quả và điều kiện (liên kết tạo trước bản này không có điều kiện).']],
  ['1.5.1','15/12/2026',[
   'ISACAL 990: simplify ghi kèm điều kiện xác định: x/x = 1 với x ≠ 0; ln(x²) = 2·ln|x| với x ≠ 0; √(x²) = |x| không còn ghi điều kiện thừa x² ≥ 0. Trang tài liệu lệnh simplify hiện điều kiện bên dưới kết quả.',
   'Bấm vào chữ D / R / G trên màn hình máy để đổi nhanh đơn vị góc (độ, radian, grad); kết quả đang hiện được tính lại theo đơn vị mới. Mặc định vẫn là độ như máy thật.',
@@ -6312,14 +6315,23 @@ const CAS=(()=>{
       {let U=null,base=null;if(op==='tan'){U=u;base='pi/2'}else if(op==='cot'){U=u;base='0'}else if(op==='!='){const m=/^(sin|cos|tan)\(([\s\S]*)\)$/.exec(u.trim());if(m&&split(m[2]).length===1&&(()=>{let d=0;for(let i=m[1].length;i<u.trim().length;i++){const ch=u.trim()[i];if(ch==='(')d++;else if(ch===')'){d--;if(!d)return i===u.trim().length-1}}return false})()){U=m[2];base=m[1]==='cos'?'pi/2':'0'}}
         if(U!=null){try{const a=numv(N(`diff(${U},${v})`).toString());if(isFinite(a)&&a&&!vars(N(`diff(${U},${v})`).toString()).length){const b0=numv(nerdamer(U,{[v]:'0'}).toString());const r0=((base==='pi/2'?PI/2:0)-b0)/a,dd=PI/Math.abs(a);if(isFinite(r0)){const rs=piStr(r0,1e-9);return`${v} ≠ ${rs==='0'?'':(rs?piTxt(rs):r0.toPrecision(10))+' + '}${kTxt(dd)} (k ∈ ℤ)`}}}catch(e){}
           return op==='tan'?`cos(${pr(U)}) ≠ 0`:op==='cot'?`sin(${pr(U)}) ≠ 0`:`${pr(u)} ≠ 0`}}
-      try{if(op==='!='){const r=rootsR(u,v);if(r&&!r.length)return null;if(r)return r.map(z=>`${v} ≠ ${pr(z)}`).join(', ')}
+      try{if(op==='!='){/* góp ý 15/12/2026: thư viện không giải được sqrt(-x^2) = 0 nên trước đây mất ĐK x ≠ 0; √A = 0, |A| = 0 ⇔ A = 0 */const r=rootsR(boc(u),v);if(r&&!r.length)return null;if(r)return r.map(z=>`${v} ≠ ${pr(z)}`).join(', ')}
         else{const a=N(`diff(${u},${v})`).toString();if(!vars(a).length&&a!=='0'){const z=rootsR(u,v);if(z&&z.length===1){const ng=numv(a)<0;return`${v} ${op==='>='?(ng?'≤':'≥'):(ng?'<':'>')} ${pr(z[0])}`}}}}catch(e){}
       return`${pr(u)} ${op==='!='?'≠':op==='>='?'≥':'>'} 0`}
-    function dk(s,v){let t=dkList(s,v).map(c=>dkText(c,v)).filter(Boolean);
+    /* biến của biểu thức; thư viện rút x/x, √x/√x thành 1 trước nên mất biến: lấy từ chuỗi gốc (góp ý 15/12/2026) */
+    function varsG(a){const vs=vars(a);return vs.length?vs:[...new Set((a.match(/(?<![A-Za-z_0-9])[a-z](?![A-Za-z_0-9(])/g)||[]).filter(t=>t!=='e'&&t!=='i'))]}
+    function boc(u){u=u.trim();for(;;){const m=/^(sqrt|abs)\(([\s\S]*)\)$/.exec(u);if(!m)return u;let d=0,ok=true;for(let i=m[1].length;i<u.length;i++){if(u[i]==='(')d++;else if(u[i]===')'){d--;if(!d&&i<u.length-1){ok=false;break}}}if(!ok)return u;u=m[2].trim()}}
+    /* góp ý 15/12/2026: tập xác định rỗng (√(−x²)/√(−x²), √(−x²−1)…). Chỉ kết luận khi mọi điều kiện là biểu thức hữu tỉ một biến và tìm đủ nghiệm:
+       xét tại mọi nghiệm, trung điểm giữa hai nghiệm liền kề, hai đầu và một lưới dày; không điểm nào thỏa tất cả mới kết luận rỗng */
+    function dkRong(L,v){try{if(!L.length||L.some(c=>c.op==='tan'||c.op==='cot'))return false;const ok=new RegExp('^[0-9.'+v+'+\\-*/^() ]+$'),P=[],F=[];
+        for(const c of L){const u=c.op==='!='?boc(c.u):c.u;if(!ok.test(u))return false;const r=rootsR(u,v);if(!r)return false;for(const z of r){const n=numv(z);if(!isFinite(n))return false;P.push(n)}F.push([fn(u,v),c.op])}
+        const R=[...new Set(P)].sort((a,b)=>a-b),C=[...R];for(let i=0;i+1<R.length;i++)C.push((R[i]+R[i+1])/2);if(R.length)C.push(R[0]-1,R[R.length-1]+1);for(let z=-50;z<=50;z+=0.25)C.push(z);
+        return !C.some(z=>F.every(([f,op])=>{const y=f(z);return typeof y==='number'&&isFinite(y)&&(op==='>='?y>=-1e-9:op==='>'?y>1e-9:Math.abs(y)>1e-9)}))}catch(e){return false}}
+    function dk(s,v){const L0=dkList(s,v);let t=L0.map(c=>dkText(c,v)).filter(Boolean);const rong=dkRong(L0,v);
       const lo=[],hi=[],re=new RegExp('^'+v+' ([>≥<≤]) (.+)$');t=t.filter(q=>{const m=re.exec(q);if(!m)return true;const z=numv(m[2].replace(/·/g,'*'));if(!isFinite(z))return true;(/[>≥]/.test(m[1])?lo:hi).push({q,z,st:/[><]/.test(m[1])});return false});
       const best=(a,up)=>a.reduce((b,c)=>!b||(up?c.z>b.z||(c.z===b.z&&c.st):c.z<b.z||(c.z===b.z&&c.st))?c:b,null);
       const bl=best(lo,true),bh=best(hi,false);if(bl)t.push(bl.q);if(bh)t.push(bh.q);
-      t=t.filter(q=>{const m=new RegExp('^'+v+' ≠ (.+)$').exec(q);if(!m||!bl&&!bh)return true;return q.split(', ').some(p=>{const z=numv(p.split(' ≠ ')[1].replace(/·/g,'*'));return !isFinite(z)||!((!bl||(bl.st?z>bl.z:z>=bl.z))&&(!bh||(bh.st?z<bh.z:z<=bh.z)))===false})});return t.length?'ĐK: '+[...new Set(t)].join('; '):''}
+      t=t.filter(q=>{const m=new RegExp('^'+v+' ≠ (.+)$').exec(q);if(!m||!bl&&!bh)return true;return q.split(', ').some(p=>{const z=numv(p.split(' ≠ ')[1].replace(/·/g,'*'));return !isFinite(z)||!((!bl||(bl.st?z>bl.z:z>=bl.z))&&(!bh||(bh.st?z<bh.z:z<=bh.z)))===false})});return t.length?'ĐK: '+[...new Set(t)].join('; ')+(rong?`. Không có ${v} thực nào thỏa mọi điều kiện: tập xác định rỗng`:''):''}
     const at=(e,v,z)=>{try{return fn(e,v)(numv(z))}catch(x){return NaN}};
     /* thay chính xác ẩn = z vào biểu thức (góp ý 15/12/2026: x/π − ˣ√(x³) + arcsin(x²) = 0 ra x = 0 vì máy tính số coi 0^(3/0) = 0^∞ = 0).
        Phép thay gặp chia cho 0 hoặc ra vô cực thì z không thuộc tập xác định: loại. Lỗi khác của thư viện thì không kết luận, giữ như cũ. */
@@ -7656,8 +7668,10 @@ if(vars(ex).length===1){const kn=khoangNghiem(l,r,v,ex);if(kn)return kn}if(hasTr
             P.push('Kiểm bằng số hai phía: '+(kq.ghi||'giới hạn trái và phải bằng nhau.'))}}
         return fin()}
       /* rút gọn */
+      /* góp ý 15/12/2026: tập xác định rỗng thì dừng ở bước đặt điều kiện, không rút gọn */
+      if(cm&&(cm[1]==='simplify'||cm[1]==='rg')&&A.length===1){const vv=varsG(A[0]),v=vv.includes('x')?'x':vv[0];const g=v?dk(A[0],v):'';if(/tập xác định rỗng$/.test(g)){YT='đặt điều kiện xác định trước khi rút gọn.';P.push('Điều kiện xác định: '+g.replace(/^ĐK: /,'').replace(/\. Không có[\s\S]*$/,'')+'.',`Không có số thực ${v} nào thỏa đồng thời các điều kiện trên, nên tập xác định rỗng: biểu thức không xác định với mọi ${v}, không rút gọn được.`);return fin()}}
       if(cm&&(cm[1]==='simplify'||cm[1]==='rg')&&A.length===1){let r=null;try{r=buocRG(A[0])}catch(e){r=null}if(r){YT='phân tích tử và mẫu thành nhân tử, rồi chia cả tử và mẫu cho nhân tử chung (với điều kiện mẫu khác 0).';P.push(...r.S);return fin()}}
-      if(cm&&(cm[1]==='simplify'||cm[1]==='rg')){YT='đặt điều kiện xác định, phân tích tử và mẫu thành nhân tử (hoặc quy đồng mẫu), rồi thu gọn.';const f=A[0];const vv=vars(f);const v=vv.includes('x')?'x':vv[0];if(v){const g=dk(f,v);if(g)P.push('Điều kiện xác định: '+g.replace(/^ĐK: /,'')+'.')}
+      if(cm&&(cm[1]==='simplify'||cm[1]==='rg')){YT='đặt điều kiện xác định, phân tích tử và mẫu thành nhân tử (hoặc quy đồng mẫu), rồi thu gọn.';const f=A[0];const vv=varsG(f);const v=vv.includes('x')?'x':vv[0];if(v){const g=dk(f,v);if(g)P.push('Điều kiện xác định: '+g.replace(/^ĐK: /,'')+'.')}
         const ff=strip(f),sl=topAt(ff,'/');if(sl.length===1){const u=ff.slice(0,sl[0]),w=ff.slice(sl[0]+1);try{P.push(`Phân tích tử: $${TX(N(`factor(${u})`).toString())}$; mẫu: $${TX(N(`factor(${w})`).toString())}$. Chia cả tử và mẫu cho nhân tử chung.`)}catch(e){}}
         else if(terms(ff).length>1)P.push('Quy đồng mẫu số rồi thu gọn tử.');return fin()}
       if(cm&&(cm[1]==='factor'||cm[1]==='pt')&&A.length===1){let r=null;try{r=buocPT(A[0])}catch(e){r=null}if(r&&r.S.length){YT=yPT(r);P.push(...r.S,`Vậy $${r.T0} = ${r.tex}$.`);return fin()}}
@@ -8040,7 +8054,7 @@ if(vars(ex).length===1){const kn=khoangNghiem(l,r,v,ex);if(kn)return kn}if(hasTr
         if(!/integrate/.test(r)){const o=fmt(N(lnAbs(antiR(ai[0],xv),xv)));o.s+=' + C';if(o.tex)o.tex+=' + C';o.d=null;return o}}}
       const R0=N(s),V0=R0.variables();FC.s=null;const o=realOnly(s,fmt(R0),V0);if(isInf(o.s)){o.s=o.s.replace(/\bInf(inity)?\b/g,'∞')}
       {const mk=/^(simplify|expand|factor|partfrac)\(([\s\S]*)\)$/.exec(s),arg=mk?split(mk[2])[0]:/^[A-Za-z_]\w*\(/.test(s)&&!/^(sqrt|log|abs|sin|cos|tan|exp)\(/.test(s)?null:s;
-        if(arg){let vs=arg===s?V0:vars(arg);/* góp ý 15/12/2026: x/x bị thư viện rút thành 1 trước nên mất biến, mất ĐK x ≠ 0: lấy biến từ chuỗi gốc */if(!vs.length)vs=[...new Set((arg.match(/(?<![A-Za-z_0-9])[a-z](?![A-Za-z_0-9(])/g)||[]).filter(t=>t!=='e'&&t!=='i'))];const v=vs.includes('x')?'x':vs[0];if(v){const g=dk(arg,v);if(g)o.ghi=g}}}
+        if(arg){let vs=arg===s?V0:vars(arg);/* góp ý 15/12/2026: x/x bị thư viện rút thành 1 trước nên mất biến, mất ĐK x ≠ 0: lấy biến từ chuỗi gốc */if(!vs.length)vs=[...new Set((arg.match(/(?<![A-Za-z_0-9])[a-z](?![A-Za-z_0-9(])/g)||[]).filter(t=>t!=='e'&&t!=='i'))];const v=vs.includes('x')?'x':vs[0];if(v){const g=dk(arg,v);if(g)o.ghi=g;if(/tập xác định rỗng$/.test(g))return{s:'Không xác định',ghi:g}}}}
       if(H.__sau){const o2=H.__sau(s,o);if(o2)return o2}
       return o}
     /* vị trí ký tự ch nằm ngoài mọi ngoặc */
@@ -8836,7 +8850,7 @@ init();shell();layoutMode();NB.resize();fitCalc();CAS.init();AI.init();GR.init()
   /* kết quả đang hiện trên máy, hoặc null */
   function kq(){if(typeof S==='undefined'||S.off||S.err||document.body.classList.contains('thi'))return null;
     if(S.model&&S.model.cas&&S.screen==='cas'){const K=CAS.st;if(!K||K.busy||K.ed.trim())return null;const it=K.sel>=0?K.h[K.sel]:K.h[K.h.length-1];if(!it||it.err||it.i==null)return null;
-      const r=String(((K.dec||it.dec)&&it.d?it.d:it.s)||'').trim();if(!r)return null;return{cas:true,e:String(it.i),r,g:hamX(it.i,true)}}
+      const r=String(((K.dec||it.dec)&&it.d?it.d:it.s)||'').trim();if(!r)return null;return{cas:true,e:String(it.i),r,g:hamX(it.i,true),dk:(/ĐK: [^]*$/.exec(String(it.ghi||''))||[''])[0]}}
     if(S.screen!=='calc'||!S.shown)return null;const scr=document.getElementById('scr'),a=scr&&scr.querySelector('.l1'),b=scr&&scr.querySelector('.l2');
     if(!a||!b||!window.ISA_RANHAP||!ISA_RANHAP.tex)return null;const e=ISA_RANHAP.tex(a),r=ISA_RANHAP.tex(b);if(!e||!r)return null;return{cas:false,e,r,g:hamX(gt(a),false)}}
   let cur=null;
@@ -8852,7 +8866,7 @@ init();shell();layoutMode();NB.resize();fitCalc();CAS.init();AI.init();GR.init()
         t.value=tt(`Giải thích từng bước phép tính sau và cách bấm trên máy ${may()}: $${k.e} = ${k.r}$`,`Explain step by step how to compute this and how to key it in on the ${may()}: $${k.e} = ${k.r}$`,`请逐步解释以下计算以及在 ${may()} 上的按键方法：$${k.e} = ${k.r}$`);t.focus()},80);return}
     if(a==='dt'){if(!k.g.fx)return bao(b,tt('Không vẽ được','Cannot graph','无法绘制'));return GR.dung(k.g.fx)}
     if(a==='nh'){if(window.ISA_RANHAP)ISA_RANHAP.ra();return bao(b,tt('✓ Đã ghi','✓ Written','✓ 已写入'))}
-    if(a==='cs'){const goi={v:1,m:S.model.id,n:may(),cas:k.cas?1:0,e:String(k.e).slice(0,3000),r:String(k.r).slice(0,3000)};
+    if(a==='cs'){const goi={v:1,m:S.model.id,n:may(),cas:k.cas?1:0,e:String(k.e).slice(0,3000),r:String(k.r).slice(0,3000)};/* góp ý 15/12/2026: gửi kèm điều kiện xác định */if(k.dk)goi.dk=String(k.dk).slice(0,600);
       try{await MOD.load('cs');const z=await CHIASE.nen(JSON.stringify(goi));
         CHIASE.mo({url:location.origin+location.pathname+'#kq='+z,tieu_de:tt('Chia sẻ phép tính','Share calculation','分享计算'),
           mo_ta:tt(`Người nhận mở liên kết là thấy phép tính và kết quả này trên máy ${may()}.`,`The recipient sees this calculation and result on the ${may()}.`,`对方打开即可看到此计算和结果（${may()}）。`)})}
@@ -8860,9 +8874,9 @@ init();shell();layoutMode();NB.resize();fitCalc();CAS.init();AI.init();GR.init()
   document.addEventListener('isa-lang',cap);new MutationObserver(cap).observe(document.body,{attributes:true,attributeFilter:['class']});
   /* mở liên kết chia sẻ: hiện phép tính, chọn đúng dòng máy, ghi xuống giấy nháp được */
   async function moKQ(){const m=/[#&]kq=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return;let g=null;try{await MOD.load('cs');g=JSON.parse(await CHIASE.giaiNen(m[1]))}catch(e){}
-    const H=g&&g.v===1?(g.cas?`<pre class="kqtx">${E(g.e)}\n= ${E(g.r)}</pre>`:`<div class="kqtx">${TEX.doc('$'+String(g.e)+' = '+String(g.r)+'$')}</div>`):'';
+    const H=g&&g.v===1?(g.cas?`<pre class="kqtx">${E(g.e)}\n= ${E(g.r)}${g.dk?'\n'+E(String(g.dk)):''}</pre>`:`<div class="kqtx">${TEX.doc('$'+String(g.e)+' = '+String(g.r)+'$')}</div>`):'';
     if(!H)return CAS.dlg(`<h3>${tt('Liên kết bị hỏng','Broken link','链接已损坏')}</h3><p>${tt('Liên kết chia sẻ phép tính bị hỏng hoặc thiếu (có thể bị cắt khi gửi). Nhờ người gửi chép lại liên kết.','The shared link is broken or truncated. Ask the sender to copy it again.','分享链接已损坏或不完整，请让对方重新复制。')}</p>`,[[tt('Đóng','Close','关闭')]]);
-    const coMay=MODELS.some(x=>x.id===g.m),nhap=()=>{try{NB.addText(g.cas?`${g.e} = ${g.r}`:`$${g.e} = ${g.r}$`)}catch(e){}};
+    const coMay=MODELS.some(x=>x.id===g.m),nhap=()=>{try{NB.addText(g.cas?`${g.e} = ${g.r}${g.dk?' ('+g.dk+')':''}`:`$${g.e} = ${g.r}$`)}catch(e){}};
     if(coMay&&(!S.model||S.model.id!==g.m)&&!(window.ISA_KHOA&&ISA_KHOA.camMay&&ISA_KHOA.camMay(g.m))){const s0=document.getElementById('model');if(s0){s0.value=g.m;s0.dispatchEvent(new Event('change'))}}
     CAS.dlg(`<h3>${tt('Phép tính được chia sẻ','Shared calculation','分享的计算')}</h3><p class="kqmay">${tt('Máy','Calculator','计算器')}: <b>${E(g.n||g.m)}</b></p>${H}`,
       [[tt('Ghi xuống giấy nháp','Write on scratch paper','写到草稿纸'),nhap],...(g.cas&&coMay?[[tt('Đưa lên máy','Put on calculator','放到计算器'),()=>CAS.put(g.e)]]:[]),[tt('Đóng','Close','关闭')]])}
