@@ -3,7 +3,7 @@
    Kiểm cả liên kết lời giải bị sửa có mã độc (không được chèn HTML), liên kết hỏng, liên kết quá dài cho QR, điện thoại.
    Chạy: node kiem-thu/thiet-bi/chia-se.js   (từ thư mục ứng dụng) */
 const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');const {execFileSync}=require('child_process');
-const G=path.resolve(__dirname,'../..');const TRANG=['2026-12_may-tinh-cam-tay-gia-lap_v1.html','index.html'].map(f=>path.join(G,f)).find(f=>fs.existsSync(f));const TAM='/tmp/claude-0/s/281165282356/scratchpad';
+const G=path.resolve(__dirname,'../..');const TRANG=['2026-12_may-tinh-cam-tay-gia-lap_v1.html','index.html'].map(f=>path.join(G,f)).find(f=>fs.existsSync(f));const TAM=require('os').tmpdir();
 const tim=u=>{if(u==='/'||u==='/index.html')return TRANG;for(const g of [G,path.join(G,'tai-nguyen-web')]){const f=path.join(g,u);if(f.startsWith(g)&&fs.existsSync(f)&&fs.statSync(f).isFile())return f}return null};
 const LOAI={'.js':'text/javascript','.html':'text/html','.json':'application/json','.css':'text/css','.mjs':'text/javascript'};
 let dat=0,truot=0;const ok=(ten,dk,ct)=>{dk?dat++:truot++;console.log((dk?'ĐẠT ':'TRƯỢT ')+ten+(ct!=null?'  ('+String(ct).slice(0,260)+')':''))};
