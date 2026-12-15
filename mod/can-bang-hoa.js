@@ -2,7 +2,7 @@
    Nạp lười qua MOD 'cb'. Cách làm: đặt hệ số chưa biết cho mỗi chất, lập phương trình bảo toàn từng nguyên tố
    (và bảo toàn điện tích nếu có ion), giải hệ thuần nhất bằng phân số chính xác (BigInt), lấy nghiệm nguyên dương nhỏ nhất.
    Không đoán: hệ vô nghiệm, nhiều nghiệm độc lập hoặc nghiệm có hệ số âm, bằng 0 đều báo rõ, không đưa hệ số.
-   Điện tích viết sau dấu ^: Fe^3+, SO4^2-, H^+ (viết NH4+ không có ^ được hiểu là điện tích 1+). */
+   Điện tích viết sau dấu ^: Fe^3+, SO4^2-, H^+. Gõ không có ^ cũng được: Cu2+, Fe3+, SO42-, NH4+ (điện tích 1+), MnO4- (điện tích 1−). */
 const CBH=(()=>{
   const $=q=>document.querySelector(q);
   const LG=()=>(window.ISA_LANG&&ISA_LANG.get())||'vi';
@@ -15,7 +15,7 @@ const CBH=(()=>{
   /* ---- đọc phương trình ---- */
   function chuan(s){s=String(s||'');
     s=s.replace(/[₀-₉]/g,c=>SUBD.indexOf(c)).replace(/([⁰-⁹¹²³]*)([⁺⁻])/g,(m,d,g)=>'^'+[...d].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')+(g==='⁺'?'+':'-'));
-    s=s.replace(/[−–]/g,'-').replace(/\s*(<=>|<->|⇌|⇄|⟷|->|=>|→|⟶|⇒|=)\s*/g,' = ').replace(/[↑↓]/g,'').replace(/\((?:s|l|g|aq|r|k|dd|đ)\)/gi,'');
+    s=s.replace(/[−–]/g,'-').replace(/\s*(<=>|<->|⇌|⇄|⟷|->|=>|→|⟶|⇒|=)\s*/g,' = ').replace(/[↑↓]/g,'').replace(/\((?:s|l|g|aq|r|k|dd|đ)\)/g,'') /* không dùng cờ i: (S), (K) là lưu huỳnh, kali (15/12/2026) */;
     return s.trim()}
   function tachVe(s){const v=s.split(' = ');if(v.length!==2)throw new Loi(tt('Cần đúng một dấu "=" (hoặc →) ngăn hai vế.','Use exactly one "=" (or →) between the two sides.','两边之间需要且仅需要一个 "="（或 →）。'));
     return v.map(x=>tachChat(x))}
@@ -31,18 +31,24 @@ const CBH=(()=>{
     out.push(cur.trim());if(out.some(x=>!x))throw new Loi(tt('Có chỗ thừa dấu +.','There is an extra "+".','有多余的 "+"。'));return out}
   /* một chất -> {ten, nt:{X:n}, q, hs (hệ số người dùng gõ sẵn)} */
   function docChat(raw){let s=raw.replace(/\s+/g,'');let hs=null;const m0=/^(\d+)(?=[A-Z(\[e])/.exec(s);if(m0){hs=+m0[1];s=s.slice(m0[1].length)}
-    let q=0;const mq=/\^\{?(\d*)([+-])\}?$/.exec(s)||/([+-])$/.exec(s)&&[null,'',s.slice(-1)];
-    if(mq){q=(mq[1]?+mq[1]:1)*(mq[2]==='+'?1:-1);s=s.slice(0,s.length-(mq[0]?mq[0].length:1))}
+    let q=0,than=null;const mq=/\^\{?(\d*)([+-])\}?$/.exec(s);
+    if(mq){q=(mq[1]?+mq[1]:1)*(mq[2]==='+'?1:-1);s=s.slice(0,s.length-mq[0].length)}
+    else if(/[+-]$/.test(s)&&s.length>1){/* ion gõ không có ^ (15/12/2026): Cu2+, Fe3+ (một nguyên tố + một chữ số: chữ số là điện tích); SO42-, Cr2O72-, Hg22+ (từ hai chữ số: chữ số cuối là điện tích);
+        [Cu(NH3)4]2+ (sau ngoặc vuông: điện tích); NH4+, MnO4-, NO3- (nhóm nhiều nguyên tố + một chữ số: chỉ số, điện tích 1) */
+      const dau=s.slice(-1)==='+'?1:-1;let b=s.slice(0,-1);const md=/(\d+)$/.exec(b);let k=1;
+      if(md&&!/^\d+$/.test(b)){const ds=md[1],pre=b.slice(0,-ds.length);
+        if(/^[A-Z][a-z]?$/.test(pre)&&ds.length===1){k=+ds;b=pre}else if(/\]$/.test(pre)){k=+ds;b=pre}else if(ds.length>=2){k=+ds.slice(-1);b=pre+ds.slice(0,-1)}}
+      if(k===0)k=1;q=k*dau;s=b;than=b}
     if(/^e$/.test(s))return{ten:raw,nt:{},q:q||-1,hs,e:1};
     if(/[\^{}]/.test(s))throw new Loi(tt(`Không đọc được điện tích của “${raw}”. Viết như Fe^3+, SO4^2-.`,`Cannot read the charge of “${raw}”. Write e.g. Fe^3+, SO4^2-.`,`无法读取“${raw}”的电荷，请写成 Fe^3+、SO4^2-。`));
     const phan=s.split(/[·•.*]/);const nt={};
     phan.forEach((p,k)=>{let he=1;if(k>0){const m=/^(\d+)/.exec(p);if(m){he=+m[1];p=p.slice(m[1].length)}}cong(nt,nhom(p,raw),he)});
     if(!Object.keys(nt).length)throw new Loi(tt(`“${raw}” không có nguyên tố nào.`,`“${raw}” has no element.`,`“${raw}”中没有元素。`));
-    return{ten:raw,nt,q,hs}}
+    return{ten:raw,nt,q,hs,than}}
   function cong(a,b,k){for(const x in b)a[x]=(a[x]||0)+b[x]*k}
   function nhom(s,raw){let i=0;
     const doc=()=>{const nt={};while(i<s.length){const ch=s[i];
-        if(ch==='('||ch==='['){i++;const t=doc();const d=s[i];if(d!==')'&&d!==']')throw new Loi(tt(`Thiếu dấu đóng ngoặc trong “${raw}”.`,`Missing closing bracket in “${raw}”.`,`“${raw}”缺少右括号。`));i++;cong(nt,t,so());continue}
+        if(ch==='('||ch==='['){i++;const t=doc();const d=s[i];if((d===')'||d===']')&&d!==(ch==='('?')':']'))throw new Loi(tt(`Ngoặc mở “${ch}” lại đóng bằng “${d}” trong “${raw}”: hai dấu ngoặc phải cùng loại.`,`Bracket “${ch}” is closed by “${d}” in “${raw}”: brackets must match.`,`“${raw}”中“${ch}”被“${d}”闭合：括号必须配对。`));if(d!==(ch==='('?')':']'))throw new Loi(tt(`Thiếu dấu đóng ngoặc trong “${raw}”.`,`Missing closing bracket in “${raw}”.`,`“${raw}”缺少右括号。`));i++;cong(nt,t,so());continue}
         if(ch===')'||ch===']')return nt;
         const m=/^[A-Z][a-z]?/.exec(s.slice(i));if(!m)throw new Loi(tt(`Không đọc được “${s.slice(i)}” trong “${raw}”. Kí hiệu nguyên tố viết hoa chữ đầu: Fe, Cl, O.`,`Cannot read “${s.slice(i)}” in “${raw}”. Element symbols start with a capital: Fe, Cl, O.`,`无法读取“${raw}”中的“${s.slice(i)}”。元素符号首字母大写：Fe、Cl、O。`));
         let x=m[0];if(!NT.has(x)&&x.length===2&&NT.has(x[0]))x=x[0];if(!NT.has(x))throw new Loi(tt(`Không có nguyên tố “${x}” (trong “${raw}”).`,`No element “${x}” (in “${raw}”).`,`不存在元素“${x}”（在“${raw}”中）。`));
@@ -81,10 +87,10 @@ const CBH=(()=>{
     return{chat:C,hs,kiem,nt,coQ}}
 
   /* ---- hiển thị ---- */
-  function congThuc(c){if(c.e)return'e<sup>−</sup>';let s=E(c.ten.replace(/^\d+(?=[A-Z(\[e])/,'').replace(/\^\{?\d*[+-]\}?$/,'').replace(/(?<=[A-Za-z)\]\d])[+-]$/,''));
+  function congThuc(c){if(c.e)return'e<sup>−</sup>';let s=E(c.than!=null?c.than:c.ten.replace(/^\d+(?=[A-Z(\[e])/,'').replace(/\^\{?\d*[+-]\}?$/,'').replace(/(?<=[A-Za-z)\]\d])[+-]$/,''));
     s=s.replace(/([·•.*])(\d+)/g,'·$2').replace(/(?<=[A-Za-z)\]])(\d+)/g,'<sub>$1</sub>');
     if(c.q)s+=`<sup>${Math.abs(c.q)>1?Math.abs(c.q):''}${c.q>0?'+':'−'}</sup>`;return s}
-  function chu(c){if(c.e)return'e⁻';let s=c.ten.replace(/^\d+(?=[A-Z(\[e])/,'').replace(/\^\{?\d*[+-]\}?$/,'').replace(/(?<=[A-Za-z)\]\d])[+-]$/,'').replace(/\s+/g,'');
+  function chu(c){if(c.e)return'e⁻';let s=(c.than!=null?c.than:c.ten.replace(/^\d+(?=[A-Z(\[e])/,'').replace(/\^\{?\d*[+-]\}?$/,'').replace(/(?<=[A-Za-z)\]\d])[+-]$/,'')).replace(/\s+/g,'');
     s=s.replace(/([·•.*])(\d+)/g,'·$2').replace(/(?<=[A-Za-z)\]])(\d+)/g,m=>[...m].map(d=>SUBD[d]).join(''));
     if(c.q)s+=(Math.abs(c.q)>1?[...String(Math.abs(c.q))].map(d=>SUPD[d]).join(''):'')+(c.q>0?'⁺':'⁻');return s}
   const pt=(r,f,sep)=>[0,1].map(ve=>r.chat.map((c,i)=>c.ve===ve?(r.hs[i]>1?r.hs[i]+(sep||''):'')+f(c):null).filter(x=>x!=null).join(' + ')).join(' → ');

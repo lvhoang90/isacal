@@ -219,7 +219,8 @@ const G9=(()=>{
   function extrema(fn,sg){const V=st.vw,N=504,dx=(V.xmax-V.xmin)/N,v=[];for(let i=0;i<=N;i++)v.push(sg*fn(V.xmin+i*dx));const out=[];
     for(let i=1;i<N;i++)if(isFinite(v[i-1])&&isFinite(v[i])&&isFinite(v[i+1])&&v[i]>=v[i-1]&&v[i]>v[i+1]){const x=gold(fn,V.xmin+(i-1)*dx,V.xmin+(i+1)*dx,sg);out.push({x,y:fn(x)})}return out}
   function simpson(f,a,b){const S0=(a,b,fa,fm,fb)=>(b-a)/6*(fa+4*fm+fb);const rec=(a,b,fa,fm,fb,whole,d)=>{const m=(a+b)/2,lm=(a+m)/2,rm=(m+b)/2,flm=f(lm),frm=f(rm),l=S0(a,m,fa,flm,fm),r=S0(m,b,fm,frm,fb);
-      if(d>40||Math.abs(l+r-whole)<=1e-12*Math.max(1,Math.abs(l+r)))return l+r+(l+r-whole)/15;return rec(a,m,fa,flm,fm,l,d+1)+rec(m,b,fm,frm,fb,r,d+1)};
+      /* 15/12/2026: giá trị không hữu hạn thì dừng ngay (trước đây đệ quy tới 2^40 nhánh, treo trang); chia tối thiểu 3 tầng (sin²(2x) trên [0; 2π) có 5 điểm mẫu đều bằng 0); trần 22 tầng */
+      if(!isFinite(l)||!isFinite(r))return NaN;if(d>22||(d>=3&&Math.abs(l+r-whole)<=1e-12*Math.max(1,Math.abs(l+r))))return l+r+(l+r-whole)/15;return rec(a,m,fa,flm,fm,l,d+1)+rec(m,b,fm,frm,fb,r,d+1)};
     const fa=f(a),fb=f(b),fm=f((a+b)/2);return rec(a,b,fa,fm,fb,S0(a,b,fa,fm,fb),0)}
   function gsStart(kind){const L=drawnFns();st.gv.gm=0;st.gv.trace=null;if(!L.length)return;if(kind==='isct'&&L.length<2){pop(['Not Found','','Press:[EXIT]'],'err');return}
     st.gv.gs={kind,f1:0,f2:1,st:L.length>1?'sel':'go',res:[],k:0};if(st.gv.gs.st==='go')gsNext()}
@@ -600,8 +601,10 @@ const G9=(()=>{
       if(a==='exit'||a==='ac'){V.ed=null;return true}if(a==='up'||a==='down'){V.ed=null;return false}edKey(V.ed,a);return true}
     const t=tok(a);if(t&&a!=='sto'&&a!=='='){V.ed=ED();edKey(V.ed,a);return true}return false}
   const cl=x=>{if(!isFinite(x))return x;const r=+x.toPrecision(12);return Math.abs(r)<1e-13?0:r};
-  function solveLin(A){const n=A.length,M=A.map(r=>r.slice());let mx=0;M.forEach(r=>r.slice(0,n).forEach(v=>mx=Math.max(mx,Math.abs(v))));if(!mx)return null;
-    for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;if(Math.abs(M[p][i])<1e-12*mx)return null;[M[p],M[i]]=[M[i],M[p]];
+  /* 15/12/2026: mỗi hàng chia cho lũy thừa của 2 gần phần tử lớn nhất của nó (không sinh sai số làm tròn; hệ có hàng lệch thang 1e6 và 1e-8), ngưỡng pivot theo độ lớn từng cột */
+  function solveLin(A){const n=A.length,M=A.map(r=>{const m=Math.max(...r.slice(0,n).map(Math.abs)),q=m?2**Math.round(Math.log2(m)):1;return r.map(v=>v/q)});let mx=0;M.forEach(r=>r.slice(0,n).forEach(v=>mx=Math.max(mx,Math.abs(v))));if(!mx)return null;
+    const cm=[];for(let j=0;j<n;j++)cm[j]=Math.max(...M.map(r=>Math.abs(r[j])));
+    for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;if(!(Math.abs(M[p][i])>1e-12*cm[i]))return null;[M[p],M[i]]=[M[i],M[p]];
       for(let k=0;k<n;k++)if(k!==i){const f=M[k][i]/M[i][i];if(f)for(let j=i;j<=n;j++)M[k][j]-=f*M[i][j]}}return M.map((r,i)=>r[n]/r[i])}
   function lbl(x,y,s){if(s[0]==='ˆ'){const e=txt(x,y,s.slice(1));px(x+1,y+1);px(x+2,y);px(x+3,y+1);return e}if(s[0]==='‾'){txt(x,y,s.slice(1));for(let i=0;i<5;i++)px(x+i,y+1);return x+6*(s.length-1)}return txt(x,y,s)}
   function drawRes(V,title,rows,bar){let y=0;if(title){txt(0,0,title);y=8}const vis=(bar?7:8)-(title?1:0);V.rt=Math.max(0,Math.min(V.rt||0,rows.length-vis));
@@ -613,7 +616,8 @@ const G9=(()=>{
     sv:{t:[],ed:null,row:0,top:0,lo:-9e99,hi:9e99,res:null}};st.eq=EQ;const SV=EQ.sv;
   const COLS='abcdefg';
   function eqInit(kind,n){const R=kind==='siml'?n:1;EQ.kind=kind;EQ.n=n;EQ.A=Array.from({length:R},()=>Array(n+1).fill(0));Object.assign(EQ,{r:0,c:0,top:0,left:0,ed:null,scr:'mat'})}
-  function polyR(c){while(c.length>1&&c[0]===0)c=c.slice(1);const n=c.length-1;if(n<1)return null;
+  /* 15/12/2026: chia mọi hệ số cho lũy thừa của 2 gần hệ số lớn nhất (chính xác, không làm tròn) để b² − 4ac không tràn (1e200) hay tụt (1e-200) */
+  function polyR(c){while(c.length>1&&c[0]===0)c=c.slice(1);{const m=Math.max(...c.map(Math.abs));if(m>0&&isFinite(m)){const q=2**Math.round(Math.log2(m));c=c.map(v=>v/q)}}const n=c.length-1;if(n<1)return null;
     if(n===1)return[{re:-c[1]/c[0],im:0}];
     if(n===2){const[a,b,d]=c,D=b*b-4*a*d;if(D>=0){const s=Math.sqrt(D),q=-(b+(b>=0?s:-s))/2;let x1=q/a,x2=q!==0?d/q:0;if(D===0)x1=x2=-b/(2*a);return[x1,x2].sort((u,v)=>v-u).map(re=>({re,im:0}))}
       const re=-b/(2*a),im=Math.sqrt(-D)/(2*Math.abs(a));return[{re,im},{re,im:-im}]}
@@ -788,8 +792,11 @@ const G9=(()=>{
       if(o[i+1].k==='matv'){o.splice(i,2,{d:'',m:TK[t.k][1]+o[i+1].m+')',k:'matv'});continue}
       if(t.k==='fiden'){let j=i+1;while(j<o.length&&/^d\d$/.test(o[j].k))j++;if(j>i+1)o.splice(i,j-i,{d:'',m:TK[t.k][1]+o.slice(i+1,j).map(x=>x.m).join('')+')',k:'rp'})}}
     return o}
-  function rrefA(a,red){a=a.map(r=>r.slice());const m=a.length,n=a[0].length;let r=0;
-    for(let c=0;c<n&&r<m;c++){let p=r;for(let i=r+1;i<m;i++)if(Math.abs(a[i][c])>Math.abs(a[p][c]))p=i;if(Math.abs(a[p][c])<1e-12)continue;[a[p],a[r]]=[a[r],a[p]];
+  /* 15/12/2026: ngưỡng tương đối (trước đây so cứng với 1e-12 nên ma trận khả nghịch phần tử nhỏ như [[1e-14,0],[0,1e-14]] bị xóa thành 0):
+     mỗi hàng chia cho lũy thừa của 2 gần phần tử lớn nhất của nó, pivot so với 1e-12 lần độ lớn của cột */
+  function rrefA(a,red){a=a.map(r=>{const q0=Math.max(...r.map(Math.abs)),q=q0?2**Math.round(Math.log2(q0)):1;return r.map(v=>v/q)});const m=a.length,n=a[0].length;let r=0;
+    const cm=[];for(let j=0;j<n;j++)cm[j]=Math.max(...a.map(q=>Math.abs(q[j])));
+    for(let c=0;c<n&&r<m;c++){let p=r;for(let i=r+1;i<m;i++)if(Math.abs(a[i][c])>Math.abs(a[p][c]))p=i;if(!(Math.abs(a[p][c])>1e-12*cm[c]))continue;[a[p],a[r]]=[a[r],a[p]];
       const pv=a[r][c];a[r]=a[r].map(v=>v/pv);for(let i=red?0:r+1;i<m;i++)if(i!==r){const f=a[i][c];if(f)a[i]=a[i].map((v,j)=>v-f*a[r][j])}r++}
     return a.map(row=>row.map(v=>Math.abs(v)<1e-12?0:v))}
   const toA=M=>M&&M.toArray?M.toArray():M;
@@ -958,7 +965,7 @@ const G9=(()=>{
     for(let i=0;i<300;i++){const m=(lo+hi)/2;if(up(m)>p)lo=m;else hi=m;if(hi-lo<=1e-15*Math.max(1,Math.abs(m)))break}return(lo+hi)/2}
   const lC=(n,k)=>lgam(n+1)-lgam(k+1)-lgam(n-k+1);
   const bPd=(x,n,p)=>x<0||x>n||!Number.isInteger(x)?0:p===0?+(x===0):p===1?+(x===n):Math.exp(lC(n,x)+x*Math.log(p)+(n-x)*Math.log(1-p));
-  const pPd=(x,m)=>x<0||!Number.isInteger(x)?0:Math.exp(-m+x*Math.log(m)-lgam(x+1));
+  const pPd=(x,m)=>x<0||!Number.isInteger(x)?0:m===0?+(x===0)/* μ = 0: P(X = 0) = 1 (trước đây 0·ln 0 ra NaN, 15/12/2026) */:Math.exp(-m+x*Math.log(m)-lgam(x+1));
   const gPd=(x,p)=>x<1||!Number.isInteger(x)?0:p*Math.pow(1-p,x-1);
   const hPd=(x,n,M,N)=>x<Math.max(0,n-(N-M))||x>Math.min(n,M)||!Number.isInteger(x)?0:Math.exp(lC(M,x)+lC(N-M,n-x)-lC(N,n));
   const sumTo=(f,a,X)=>{let s=0;for(let k=a;k<=X&&k<=1e6;k++)s+=f(k);return Math.min(1,s)};
