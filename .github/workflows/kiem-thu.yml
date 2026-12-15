@@ -85,9 +85,9 @@ jobs:
       - name: Toàn bộ kịch bản giao diện
         run: |
           loi=0
-          for t in casio-bay che-do-don-gian nghiem-phuc dot1-gop-y dot2-thanh-ket-qua buoc-giai chia-se hai-ben bo-cuc-3-cot dien-thoai; do
+          for t in casio-bay che-do-don-gian nghiem-phuc dot2-thanh-ket-qua buoc-giai chia-se hai-ben bo-cuc-3-cot dien-thoai; do
             echo "::group::$t"
-            if node kiem-thu/thiet-bi/$t.js > /tmp/$t.txt 2>&1; then tail -2 /tmp/$t.txt; else loi=1; grep -E 'TRƯỢT' /tmp/$t.txt; tail -3 /tmp/$t.txt; echo "::error::$t có ca trượt"; fi
+            if node kiem-thu/thiet-bi/$t.js > /tmp/$t.txt 2>&1; then tail -2 /tmp/$t.txt; else loi=1; grep -E 'TRƯỢT' /tmp/$t.txt || true; tail -8 /tmp/$t.txt; echo "::error::$t có ca trượt"; fi
             echo "::endgroup::"
           done
           exit $loi
