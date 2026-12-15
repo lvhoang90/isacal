@@ -82,6 +82,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
+      - name: OpenCV (kịch bản chia-se đọc lại mã QR)
+        run: python3 -m pip install --quiet --break-system-packages opencv-python-headless
       - name: Toàn bộ kịch bản giao diện
         run: |
           loi=0
