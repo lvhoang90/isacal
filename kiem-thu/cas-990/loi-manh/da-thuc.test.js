@@ -4,7 +4,7 @@
  * Đáp số trong KV và NANG được lập bằng SymPy 1.14 / mpmath 1.3 (factor_list, Poly, apart, integrate, polyroots, quad)
  * rồi ghi lại thành hằng; tệp này không gọi Python.
  */
-const math=require('/home/user/insa_internal/07_chuyen_doi_so/may-tinh-cam-tay-gia-lap/vendor/mathjs-15.3.0.min.js');
+const math=require(require('path').join(__dirname, '../../../vendor/mathjs-15.3.0.min.js'));
 const loiDaThuc=require('./da-thuc.js');
 const L=loiDaThuc(math);
 

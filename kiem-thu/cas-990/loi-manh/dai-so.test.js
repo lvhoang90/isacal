@@ -2,7 +2,7 @@
 // dai-so.test.js — kiểm thử mô-đun dai-so.js (chạy: node dai-so.test.js)
 // Mọi đáp số trong RUT_GON đã được đối chiếu bằng SymPy 1.14: minimal_polynomial(đề − đáp, x) == x
 // (tức hiệu đúng bằng 0 về mặt ký hiệu), kèm kiểm số 120 chữ số. Quy ước căn: số thực âm với bậc lẻ → căn thực.
-const math = require('/home/user/insa_internal/07_chuyen_doi_so/may-tinh-cam-tay-gia-lap/vendor/mathjs-15.3.0.min.js');
+const math = require(require('path').join(__dirname, '../../../vendor/mathjs-15.3.0.min.js'));
 const D = require('./dai-so.js')(math);
 
 // [đề, đáp số chuẩn hóa mong đợi]
