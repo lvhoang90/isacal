@@ -81,7 +81,9 @@ const B=[
  ['simplify(sqrt(x^2))',/^abs\(x\)$/,/^$/],['simplify(sqrt(x^4))',/^x\^2$/,/^$/],['simplify(sin(x)/sin(x))',/^1$/,/ĐK: x ≠ kπ/],['solve(sqrt(x)=x-2)',/^x ∈ \{4\}$/],['integrate(1/x)',/^ln\(abs\(x\)\) \+ C$/],
  /* góp ý 15/12/2026: mẫu là căn cũng phải ≠ 0; tập xác định rỗng thì kết luận không xác định */
  ['simplify(sqrt(-x^2)/sqrt(-x^2))',/^Không xác định$/,/x ≠ 0.*tập xác định rỗng/],['simplify(sqrt(-(x-2)^2)/sqrt(-(x-2)^2))',/^Không xác định$/,/tập xác định rỗng/],['simplify(sqrt(-x^2-1)/sqrt(-x^2-1))',/^Không xác định$/,/tập xác định rỗng/],['simplify(sqrt(-1*x^2)/sqrt(-1*x^2))',/^Không xác định$/,/tập xác định rỗng/],
- ['simplify(sqrt(0.0001-x^2)/sqrt(0.0001-x^2))',/^1$/,/^(?!.*rỗng)/],['simplify(sqrt(x-100)/sqrt(x-100))',/^1$/,/^(?!.*rỗng).*x ≠ 100/],['simplify(sqrt(-x^2))',/^\(-x\^2\)\^\(1\/2\)$/,/^(?!.*rỗng)/]];
+ ['simplify(sqrt(0.0001-x^2)/sqrt(0.0001-x^2))',/^1$/,/^(?!.*rỗng)/],['simplify(sqrt(x-100)/sqrt(x-100))',/^1$/,/^ĐK: x > 100$/],['simplify(sqrt(-x^2))',/^\(-x\^2\)\^\(1\/2\)$/,/^ĐK: x = 0$/],
+ /* đợt 22: gộp điều kiện thành khoảng, bỏ điều kiện luôn đúng */
+ ['simplify(sqrt(x)/sqrt(x))',/^1$/,/^ĐK: x > 0$/],['simplify(sqrt(1-x^2)/sqrt(1-x^2))',/^1$/,/^ĐK: -1 < x < 1$/],['simplify(sqrt(x^2+1)/sqrt(x^2+1))',/^1$/,/^$/],['simplify(sqrt(x^2-4)/(x-3))',/./,/^ĐK: x ≤ -2 hoặc x ≥ 2; x ≠ 3$/],['simplify(sqrt(x)/(x-1))',/./,/^ĐK: x ≥ 0; x ≠ 1$/],['simplify(sqrt(x*(x-1)*(x-2)))',/./,/^ĐK: 0 ≤ x ≤ 1 hoặc x ≥ 2$/],['simplify(sqrt(-x^4)/sqrt(-x^4))',/^Không xác định$/,/tập xác định rỗng/]];
 const tam=path.join(os.tmpdir(),'bai-bay-'+process.pid+'.json');let dat=0,truot=0;
 for(const[c,re,rg]of B){fs.writeFileSync(tam,JSON.stringify([c]));let kq;
   let gh='';try{const o=JSON.parse(execFileSync('node',[path.join(__dirname,'chay.js'),tam],{timeout:30000,encoding:'utf8'}))[c];kq=o.s||o.err||'';gh=o.ghi||''}catch(e){kq='QUÁ 30 GIÂY hoặc lỗi'}

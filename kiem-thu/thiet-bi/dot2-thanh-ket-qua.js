@@ -85,6 +85,11 @@ let dat=0,truot=0;const ok=(ten,dk,ct)=>{dk?dat++:truot++;console.log((dk?'ĐẠ
  const lg=await p.evaluate(()=>{const d=document.querySelector('.casdlg');return d?d.innerText:''});
  ok('√(−x²)/√(−x²): lời giải từng bước dừng ở điều kiện, kết luận tập xác định rỗng, không chia rút gọn',/tập xác định rỗng/.test(lg)&&/không rút gọn được/.test(lg)&&!/Chia cả tử và mẫu/.test(lg),lg.replace(/\s+/g,' ').slice(0,160));
  k=await tinh('simplify(sqrt(x)/sqrt(x))');
- ok('√x/√x: hộp chia sẻ hiện = 1 kèm ĐK x ≠ 0; x ≥ 0',/= 1/.test(k.h)&&/ĐK: x ≠ 0; x ≥ 0/.test(k.h),k.h.replace(/\s+/g,' ').slice(0,160));
+ ok('√x/√x: hộp chia sẻ hiện = 1 kèm ĐK x > 0, không nhắc phiên bản (cùng bản)',/= 1/.test(k.h)&&/ĐK: x > 0/.test(k.h)&&!/phiên bản/.test(k.h),k.h.replace(/\s+/g,' ').slice(0,160));
+ /* liên kết tạo từ bản cũ (không ghi phiên bản): nhắc tính lại */
+ const cu=await p.evaluate(async()=>{await MOD.load('cs');return CHIASE.nen(JSON.stringify({v:1,m:'isa990',n:'ISACAL 990VN PLUS',cas:1,e:'simplify(sqrt(-x^2)/sqrt(-x^2))',r:'1'}))});
+ const tc=await c.newPage();tc.on('pageerror',e=>err.push(e.message));await tc.goto('https://xem.test/#kq='+cu);await tc.waitForTimeout(3500);
+ const hc=await tc.evaluate(()=>{const d=[...document.querySelectorAll('.casdlg')].find(x=>/được chia sẻ/.test(x.innerText));return d?d.innerText:''});await tc.close();
+ ok('Liên kết từ bản cũ: nhắc tạo từ phiên bản trước, bấm Đưa lên máy rồi EXE để tính lại',/phiên bản trước/.test(hc)&&/Đưa lên máy rồi EXE/.test(hc),hc.replace(/\s+/g,' ').slice(0,200));
  ok('Không có lỗi trang',err.length===0,err.join(' | ').slice(0,200));
  console.log(`\n== ${dat} đạt, ${truot} trượt`);await b.close();process.exit(truot?1:0)})();

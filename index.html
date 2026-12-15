@@ -1073,7 +1073,7 @@ body.one #tpane:not([hidden]){position:fixed;left:50%;top:50%;right:auto;bottom:
 @media print{#tpbg{display:none!important}}
 .langsel{height:28px;margin:0 4px;padding:0 4px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;font:600 12.5px var(--font);cursor:pointer;align-self:center}.langsel:hover{background:rgba(255,255,255,.22)}.langsel option{color:#13294b;background:#fff}
 .lcdwrap{position:relative}
-.kqbar{position:absolute;left:50%;top:calc(100% - 9px);transform:translateX(-50%);z-index:3;display:flex;gap:4px;white-space:nowrap}.kqbar[hidden]{display:none}.kqbar button{font:600 11px/1 'Segoe UI',Arial,sans-serif;padding:3px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:#2b3a55;color:#eef4ff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35)}.kqbar button:hover{background:#3a5280}.kqbar button.tat{opacity:.5;cursor:default}.kqtx{font-size:17px;margin:8px 0;padding:10px 12px;background:#f5f7fb;border-radius:8px;overflow-x:auto;white-space:pre-wrap}.kqmay{margin:0;color:#475569}.ranhap{height:20px;padding:0 7px;margin:0 auto 0 10px;border:0;border-radius:6px;background:transparent;color:inherit;opacity:.55;font:600 11px "Segoe UI",Arial,sans-serif;letter-spacing:0;cursor:pointer;transition:opacity .15s,background .15s}.ranhap:hover,.ranhap:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.kqbar{position:absolute;left:50%;top:calc(100% - 9px);transform:translateX(-50%);z-index:3;display:flex;gap:4px;white-space:nowrap}.kqbar[hidden]{display:none}.kqbar button{font:600 11px/1 'Segoe UI',Arial,sans-serif;padding:3px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:#2b3a55;color:#eef4ff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35)}.kqbar button:hover{background:#3a5280}.kqbar button.tat{opacity:.5;cursor:default}.kqtx{font-size:17px;margin:8px 0;padding:10px 12px;background:#f5f7fb;border-radius:8px;overflow-x:auto;white-space:pre-wrap}.kqmay{margin:0;color:#475569}.kqban{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:#fff7e6;color:#8a5a00;font-size:13px}.ranhap{height:20px;padding:0 7px;margin:0 auto 0 10px;border:0;border-radius:6px;background:transparent;color:inherit;opacity:.55;font:600 11px "Segoe UI",Arial,sans-serif;letter-spacing:0;cursor:pointer;transition:opacity .15s,background .15s}.ranhap:hover,.ranhap:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .tepm{min-width:280px}.tepmh{padding:6px 10px 4px;font-weight:700;font-size:12px;letter-spacing:.04em;color:var(--fg-3);text-transform:uppercase}.tepmf{padding:6px 10px 4px;font-size:11.5px;color:var(--fg-3);line-height:1.45;border-top:1px solid var(--stroke-2);margin-top:4px}#appicon.on{background:rgba(255,255,255,.26)}
 .langsel2{height:30px;margin:0 6px;padding:0 6px;border-radius:8px;border:1px solid var(--stroke-2,#cfd8e3);background:var(--bg-1,#fff);color:inherit;font:600 12.5px var(--font);cursor:pointer;flex:none}.langsel2:hover{border-color:#1f5fae}
 /* thẻ Trang: bỏ Mở, Lưu, Xuất PDF, Word (đã có ở menu Tệp trên logo), góp ý 08/12/2026 */#tepmo,#tepluu,#teppdf,#tepword{display:none!important}
@@ -5638,9 +5638,12 @@ const TBI=(()=>{const s=(p,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill
   set(document.getElementById('vobtn'),'vo');set(document.getElementById('h-ltgy'),'ltgy');set(document.getElementById('cntog2'),'cntog');
 })();
 const UI=(()=>{
-  const APP={name:'ISA Calculator',ver:'1.5.2',date:'15/12/2026',domain:'cal.isavietnam.app',author:'NCS. ThS. Lương Việt Hoàng',org:'Viện ISA'};
+  const APP={name:'ISA Calculator',ver:'1.5.3',date:'15/12/2026',domain:'cal.isavietnam.app',author:'NCS. ThS. Lương Việt Hoàng',org:'Viện ISA'};
 /* Lịch sử phiên bản: [số, ngày, các thay đổi chính, các thay đổi khác]. Chỉ hiện thay đổi chính; phần khác thu gọn trong "Xem thêm" (14/12/2026, theo ý thầy). */
 const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1.2 vào 1.3); bỏ các dòng nâng cấp nội bộ */
+ ['1.5.3','15/12/2026',[
+  'ISACAL 990: điều kiện xác định được gộp gọn thành khoảng như cách trình bày trên lớp: √x/√x ghi x > 0, √(1−x²)/√(1−x²) ghi −1 < x < 1, √(x²−4)/(x−3) ghi x ≤ −2 hoặc x ≥ 2; x ≠ 3; điều kiện luôn đúng như x² + 1 ≥ 0 không ghi nữa.',
+  'Liên kết chia sẻ phép tính ghi số phiên bản; nếu kết quả được tạo từ phiên bản khác, hộp chia sẻ nhắc người nhận bấm Đưa lên máy rồi EXE để tính lại.']],
  ['1.5.2','15/12/2026',[
   'ISACAL 990: simplify xét cả mẫu là căn: √(−x²)/√(−x²) ghi đủ điều kiện x ≠ 0; khi không có số thực nào thỏa mọi điều kiện (√(−x²)/√(−x²), √(−x²−1)/√(−x²−1), ln(−x²)…) máy kết luận Không xác định, tập xác định rỗng, lời giải từng bước cũng dừng ở bước đặt điều kiện.',
   'Liên kết chia sẻ phép tính của ISACAL 990 gửi kèm điều kiện xác định; người nhận thấy cả kết quả và điều kiện (liên kết tạo trước bản này không có điều kiện).']],
@@ -6327,7 +6330,24 @@ const CAS=(()=>{
         for(const c of L){const u=c.op==='!='?boc(c.u):c.u;if(!ok.test(u))return false;const r=rootsR(u,v);if(!r)return false;for(const z of r){const n=numv(z);if(!isFinite(n))return false;P.push(n)}F.push([fn(u,v),c.op])}
         const R=[...new Set(P)].sort((a,b)=>a-b),C=[...R];for(let i=0;i+1<R.length;i++)C.push((R[i]+R[i+1])/2);if(R.length)C.push(R[0]-1,R[R.length-1]+1);for(let z=-50;z<=50;z+=0.25)C.push(z);
         return !C.some(z=>F.every(([f,op])=>{const y=f(z);return typeof y==='number'&&isFinite(y)&&(op==='>='?y>=-1e-9:op==='>'?y>1e-9:Math.abs(y)>1e-9)}))}catch(e){return false}}
-    function dk(s,v){const L0=dkList(s,v);let t=L0.map(c=>dkText(c,v)).filter(Boolean);const rong=dkRong(L0,v);
+    /* góp ý 15/12/2026 (đợt 22): điều kiện là đa thức một biến thì gộp thành khoảng: x ≠ 0; x ≥ 0 → x > 0; 1 − x² ≥ 0; x ≠ ±1 → −1 < x < 1;
+       điều kiện luôn đúng (x² + 1 ≥ 0) thì bỏ. Xét dấu tại nghiệm và giữa các nghiệm, rồi đối chiếu lại trên lưới dày; lệch thì giữ cách ghi cũ */
+    function dkMien(L,v){try{if(!L.length||L.some(c=>c.op==='tan'||c.op==='cot'))return null;const ok=new RegExp('^[0-9.'+v+'+\\-*^() ]+$'),P=[],F=[];
+        for(const c of L){const u=c.op==='!='?boc(c.u):c.u;if(!ok.test(u))return null;const r=rootsR(u,v);if(!r)return null;for(const z of r){const n=numv(z);if(!isFinite(n))return null;P.push([n,z])}F.push([fn(u,v),c.op])}
+        const sat=z=>F.every(([f,op])=>{const y=f(z);return typeof y==='number'&&isFinite(y)&&(op==='>='?y>=-1e-9:op==='>'?y>1e-9:Math.abs(y)>1e-9)});
+        P.sort((a,b)=>a[0]-b[0]);const R=[];for(const p of P)if(!R.length||Math.abs(p[0]-R[R.length-1][0])>1e-9)R.push(p);const N0=R.length;
+        const mid=k=>k===0?(N0?R[0][0]-1:0):k===N0?R[N0-1][0]+1:(R[k-1][0]+R[k][0])/2,seg=[...Array(N0+1)].map((_,k)=>sat(mid(k))),pt=R.map(p=>sat(p[0]));
+        const trong=z=>{let k=0;while(k<N0&&z>R[k][0]+1e-9)k++;return k<N0&&Math.abs(z-R[k][0])<=1e-9?pt[k]:seg[k]};
+        for(let z=-50;z<=50;z+=0.137)if(sat(z)!==trong(z))return null;
+        if(!seg.some(Boolean)&&!pt.some(Boolean))return{rong:true};if(seg.every(Boolean)&&pt.every(Boolean))return{all:true};
+        const T=k=>pr(R[k][1]);if(seg.every(Boolean))return{txt:R.map((p,k)=>pt[k]?null:`${v} ≠ ${T(k)}`).filter(Boolean).join(', ')};
+        /* các đoạn liền: phần tử 2k là khoảng thứ k, 2k+1 là nghiệm thứ k; nghiệm bị loại nằm giữa hai khoảng được nhận thì ghi thành "≠" */
+        const E=[];for(let k=0;k<=N0;k++){E.push(seg[k]);if(k<N0)E.push(pt[k])}const D=[];let i=0;
+        while(i<E.length){if(!E[i]){i++;continue}const a=i,lo=[];let j=i;while(j+1<E.length&&(E[j+1]||(j%2===0&&j+2<E.length&&E[j+2]))){if(!E[j+1])lo.push((j+1-1)/2);j++}D.push([a,j,lo]);i=j+1}
+        const txt=D.map(([a,b,lo])=>{let q;if(a===b&&a%2)q=`${v} = ${T((a-1)/2)}`;else{const L=a===0?null:a%2?[T((a-1)/2),'≤']:[T(a/2-1),'<'],U=b===E.length-1?null:b%2?[T((b-1)/2),'≤']:[T(b/2),'<'];
+            q=L&&U?`${L[0]} ${L[1]} ${v} ${U[1]} ${U[0]}`:L?`${v} ${L[1]==='≤'?'≥':'>'} ${L[0]}`:U?`${v} ${U[1]} ${U[0]}`:''}
+          return q});const H=D.flatMap(d=>d[2]).map(k=>`${v} ≠ ${T(k)}`);return{txt:[txt.filter(Boolean).join(' hoặc '),...(H.length?[H.join(', ')]:[])].filter(Boolean).join('; ')}}catch(e){return null}}
+    function dk(s,v){const L0=dkList(s,v);const M=dkMien(L0,v);if(M&&M.all)return'';if(M&&M.txt)return'ĐK: '+M.txt;let t=L0.map(c=>dkText(c,v)).filter(Boolean);const rong=M?!!M.rong:dkRong(L0,v);
       const lo=[],hi=[],re=new RegExp('^'+v+' ([>≥<≤]) (.+)$');t=t.filter(q=>{const m=re.exec(q);if(!m)return true;const z=numv(m[2].replace(/·/g,'*'));if(!isFinite(z))return true;(/[>≥]/.test(m[1])?lo:hi).push({q,z,st:/[><]/.test(m[1])});return false});
       const best=(a,up)=>a.reduce((b,c)=>!b||(up?c.z>b.z||(c.z===b.z&&c.st):c.z<b.z||(c.z===b.z&&c.st))?c:b,null);
       const bl=best(lo,true),bh=best(hi,false);if(bl)t.push(bl.q);if(bh)t.push(bh.q);
@@ -8866,7 +8886,7 @@ init();shell();layoutMode();NB.resize();fitCalc();CAS.init();AI.init();GR.init()
         t.value=tt(`Giải thích từng bước phép tính sau và cách bấm trên máy ${may()}: $${k.e} = ${k.r}$`,`Explain step by step how to compute this and how to key it in on the ${may()}: $${k.e} = ${k.r}$`,`请逐步解释以下计算以及在 ${may()} 上的按键方法：$${k.e} = ${k.r}$`);t.focus()},80);return}
     if(a==='dt'){if(!k.g.fx)return bao(b,tt('Không vẽ được','Cannot graph','无法绘制'));return GR.dung(k.g.fx)}
     if(a==='nh'){if(window.ISA_RANHAP)ISA_RANHAP.ra();return bao(b,tt('✓ Đã ghi','✓ Written','✓ 已写入'))}
-    if(a==='cs'){const goi={v:1,m:S.model.id,n:may(),cas:k.cas?1:0,e:String(k.e).slice(0,3000),r:String(k.r).slice(0,3000)};/* góp ý 15/12/2026: gửi kèm điều kiện xác định */if(k.dk)goi.dk=String(k.dk).slice(0,600);
+    if(a==='cs'){const goi={v:1,m:S.model.id,n:may(),cas:k.cas?1:0,e:String(k.e).slice(0,3000),r:String(k.r).slice(0,3000)};/* góp ý 15/12/2026: gửi kèm điều kiện xác định */if(k.dk)goi.dk=String(k.dk).slice(0,600);/* đợt 22: ghi phiên bản để người nhận biết kết quả tạo từ bản nào */try{goi.ban=UI.APP.ver}catch(e){}
       try{await MOD.load('cs');const z=await CHIASE.nen(JSON.stringify(goi));
         CHIASE.mo({url:location.origin+location.pathname+'#kq='+z,tieu_de:tt('Chia sẻ phép tính','Share calculation','分享计算'),
           mo_ta:tt(`Người nhận mở liên kết là thấy phép tính và kết quả này trên máy ${may()}.`,`The recipient sees this calculation and result on the ${may()}.`,`对方打开即可看到此计算和结果（${may()}）。`)})}
@@ -8878,7 +8898,8 @@ init();shell();layoutMode();NB.resize();fitCalc();CAS.init();AI.init();GR.init()
     if(!H)return CAS.dlg(`<h3>${tt('Liên kết bị hỏng','Broken link','链接已损坏')}</h3><p>${tt('Liên kết chia sẻ phép tính bị hỏng hoặc thiếu (có thể bị cắt khi gửi). Nhờ người gửi chép lại liên kết.','The shared link is broken or truncated. Ask the sender to copy it again.','分享链接已损坏或不完整，请让对方重新复制。')}</p>`,[[tt('Đóng','Close','关闭')]]);
     const coMay=MODELS.some(x=>x.id===g.m),nhap=()=>{try{NB.addText(g.cas?`${g.e} = ${g.r}${g.dk?' ('+g.dk+')':''}`:`$${g.e} = ${g.r}$`)}catch(e){}};
     if(coMay&&(!S.model||S.model.id!==g.m)&&!(window.ISA_KHOA&&ISA_KHOA.camMay&&ISA_KHOA.camMay(g.m))){const s0=document.getElementById('model');if(s0){s0.value=g.m;s0.dispatchEvent(new Event('change'))}}
-    CAS.dlg(`<h3>${tt('Phép tính được chia sẻ','Shared calculation','分享的计算')}</h3><p class="kqmay">${tt('Máy','Calculator','计算器')}: <b>${E(g.n||g.m)}</b></p>${H}`,
+    let bh='';try{const hn=UI.APP.ver;if(String(g.ban||'')!==hn)bh=`<p class="kqban">${g.ban?tt(`Kết quả được tạo từ phiên bản ${E(g.ban)}, máy hiện là phiên bản ${E(hn)}.`,`Created with version ${E(g.ban)}; this calculator is version ${E(hn)}.`,`由版本 ${E(g.ban)} 生成，当前为 ${E(hn)}。`):tt('Kết quả được tạo từ phiên bản trước.','Created with an earlier version.','由旧版本生成。')}${g.cas&&coMay?' '+tt('Bấm Đưa lên máy rồi EXE để tính lại bằng phiên bản hiện tại.','Press Put on calculator, then EXE, to recompute with the current version.','按“放到计算器”再按 EXE 以当前版本重新计算。'):''}</p>`}catch(e){}
+    CAS.dlg(`<h3>${tt('Phép tính được chia sẻ','Shared calculation','分享的计算')}</h3><p class="kqmay">${tt('Máy','Calculator','计算器')}: <b>${E(g.n||g.m)}</b></p>${H}${bh}`,
       [[tt('Ghi xuống giấy nháp','Write on scratch paper','写到草稿纸'),nhap],...(g.cas&&coMay?[[tt('Đưa lên máy','Put on calculator','放到计算器'),()=>CAS.put(g.e)]]:[]),[tt('Đóng','Close','关闭')]])}
   /* /#cas=<lệnh> (tài liệu lệnh ISACAL 990, nút "Thử trên máy"): chọn ISACAL 990 và đặt sẵn lệnh lên dòng nhập, người dùng tự bấm = */
   function moCAS(){const m=/[#&]cas=([^&]*)/.exec(location.hash);if(!m)return;let ex='';try{ex=decodeURIComponent(m[1]).slice(0,2000).trim()}catch(e){return}
