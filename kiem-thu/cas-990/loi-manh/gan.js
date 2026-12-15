@@ -53,7 +53,7 @@ function loiManhGan(B){
     var R = nhieu(re, im) ? '' : catSo(re, n), I = nhieu(im, re) ? '' : catSo(im, n); if (!I) return R || '0';
     var dau = /^-/.test(I) ? '-' : (R ? '+' : ''), tri = I.replace(/^-/, ''); return R + dau + (tri === '1' ? '' : tri + '*') + 'i'; }
   function coLong(t){ return /sqrt\([^()]*(\([^()]*\)[^()]*)*(sqrt|\^\(1\/\d+\))/.test(t) || /\([^()]*(\([^()]*\)[^()]*)*(\^\(1\/\d+\)|sqrt)[^()]*\)\^\(1\/\d+\)/.test(t); }
-  function boc(ten, moi){ var cu = H[ten]; H[ten] = function(){ var a = arguments, r = null; try { r = moi.apply(null, a); } catch (e) { r = null; }
+  function boc(ten, moi){ var cu = H[ten]; H[ten] = function(){ var a = arguments, r = null; try { r = moi.apply(null, a); } catch (e) { if (e && e.nem) throw e; r = null; }
     if (r) return r; if (cu) return cu.apply(H, a); throw new Error('Chưa tính được.'); }; return cu; }
   function nguyen(t){ t = String(t).trim(); if (/^-?\d+$/.test(t)) return BigInt(t);
     var q = thu(function(){ return M('soHoc').tinhQ(vao(t), {}); }); return q && q.mau === 1n ? q.tu : null; }
@@ -194,7 +194,13 @@ function loiManhGan(B){
     for (k = a; k < a + 5000; k++) { var v = so(k); if (v == null) return null; var c = coDinh(v); if (c == null) return null; S += c; if ((c < 0n ? -c : c) < nguong) { if (++nho >= 5) break; } else nho = 0; }
     if (nho < 5) return null; var tin = 70, r = { s: lamTronCD(S, tin), chuSoTin: tin }, cach = 'Cách tính: tiêu chuẩn tỉ số cho thấy chuỗi hội tụ nhanh (|a(' + n + '+1)/a(' + n + ')| → 0); cộng trực tiếp ' + (k - a + 1) + ' số hạng với 85 chữ số, đến khi số hạng nhỏ hơn 10⁻⁸⁵.';
     var id = nhanDangSo(r, null, cach); if (id) return id; return kqSo(lamTronCD(S, 25), 'Tổng chuỗi tính bằng số (25 chữ số hiển thị). ' + cach); }
-  function tongVoHan(f, n, a){ f = vao(f).replace(/(\b\w+|\((?:[^()]|\([^()]*\))*\))!(?!=)/g, 'factorial($1)'); if (/\b(fact|factorial)\(/.test(f) && !/\bsum\(/.test(f)) return tongGiaiThua(f, n, a); if (/\(-1\)\s*\^/.test(f) && !/\b(sin|cos|tan)\(/.test(f)) return tongDanDau(f, n, a); if (/\bsum\(/.test(f) && !/\b(sin|cos|tan)\(/.test(f)) return tongLongDuong(f, n, a); if (/\b(sin|cos|tan)\(/.test(f) || /\(-1\)\s*\^/.test(f) || /\bsum\(/.test(f)) return null;
+  function tongVoHan(f, n, a){ f = vao(f).replace(/(\b\w+|\((?:[^()]|\([^()]*\))*\))!(?!=)/g, 'factorial($1)'); if (/\b(fact|factorial)\(/.test(f) && !/\bsum\(/.test(f)) return tongGiaiThua(f, n, a); if (/\(-1\)\s*\^/.test(f) && !/\b(sin|cos|tan)\(/.test(f)) return tongDanDau(f, n, a); if (/\bsum\(/.test(f) && !/\b(sin|cos|tan)\(/.test(f)) return tongLongDuong(f, n, a);
+    /* 15/12/2026: số hạng có sin, cos dao động (sin n) thì giới hạn không tồn tại, mô-đun giới hạn không trả lời: kiểm bằng số trên các đoạn n ≈ 10³, 10⁴, 10⁵, 10⁶ */
+    if (/\b(sin|cos)\(/.test(f) && !/\bsum\(/.test(f)) { var mx = [], ok = true;
+      [1000, 10000, 100000, 1000000].forEach(function(N0){ if (!ok) return; var m = 0; for (var j = 0; j < 40; j++) { var o = {}; o[n] = String(N0 + j); var v = thu(function(){ return M('soCao').tinh(vao(f), o, 20); });
+          if (v == null) v = '0'; if (!isFinite(+v)) { ok = false; return; } m = Math.max(m, Math.abs(+v)); } mx.push(m); });
+      if (ok && mx.length === 4 && mx[3] >= 0.1 && mx[3] >= 0.5 * mx[0]) return { s: 'Phân kỳ', ghi: 'Chuỗi phân kỳ: số hạng tổng quát không dần về 0 khi ' + n + ' → ∞ (trên mỗi đoạn 40 số hạng liên tiếp bắt đầu từ ' + n + ' = 10³, 10⁴, 10⁵, 10⁶, |số hạng| lớn nhất lần lượt ≈ ' + mx.map(function(v){ return v.toPrecision(3); }).join('; ') + '; kết luận từ tính số).' }; }
+    if (/\b(sin|cos|tan)\(/.test(f) || /\(-1\)\s*\^/.test(f) || /\bsum\(/.test(f)) return null;
     var L = thu(function(){ return M('chuoi').gioiHan(f, n, 'inf', undefined, 4000); });
     if (L && !(L.loai === 'huuHan' && L.s === '0')) return { s: 'Phân kỳ', ghi: 'Chuỗi phân kỳ: số hạng tổng quát không dần về 0 khi ' + n + ' → ∞ (giới hạn ' + (L.loai === 'huuHan' ? ra(L.s) : L.loai === '+inf' ? '+∞' : L.loai === '-inf' ? '−∞' : 'không tồn tại') + ').' };
     var L1 = thu(function(){ return M('chuoi').gioiHan(n + '*(' + f + ')', n, 'inf', undefined, 4000); });
@@ -250,7 +256,8 @@ function loiManhGan(B){
   function inPT(F){ return { s: F.map(function(p){ return p[1] > 1 ? p[0] + '^' + p[1] : '' + p[0]; }).join('·'),
     tex: F.map(function(p){ return p[1] > 1 ? p[0] + '^{' + p[1] + '}' : '' + p[0]; }).join('\\cdot ') }; }
   H.ptnt = function(n){ var v = nguyen(n); if (v == null) throw new Error('ptnt cần một số nguyên, ví dụ ptnt(2^64+1).');
-    if (v < 2n) return { s: String(v) };
+    if (v > -2n && v < 2n) return { s: String(v), ghi: String(v) + ' không có thừa số nguyên tố (phân tích chỉ áp dụng cho |n| ≥ 2).' };
+    if (v < 0n) { var am = H.ptnt(String(-v)); return { s: '-1·' + am.s, tex: am.tex ? '-1\\cdot ' + am.tex : undefined, ghi: 'Số âm: tách dấu, −' + String(-v) + ' = (−1)·' + am.s + '.' }; } // 15/12/2026: trước đây ptnt(−12) trả nguyên −12
     var F = M('soHoc').phanTich(v, 20000); if (F) return inPT(F);
     // quá hạn: phân tích một phần (thừa số nguyên tố đã tách + hợp số còn lại, kiểm hợp số bằng Miller–Rabin/BPSW)
     var P = M('soHoc').phanTichMotPhan(v, 4000); if (!P || !P.conLai.length) throw new Error('Chưa phân tích xong số này trong thời gian cho phép (thừa số nguyên tố nhỏ nhất quá lớn).');
@@ -259,7 +266,10 @@ function loiManhGan(B){
       P.conLai.map(function(c){ return 'C' + c.toString().length + ' = ' + c.toString(); }).join('; ') + ': đã kiểm là hợp số nhưng chưa tìm được thừa số (các thừa số có thể đều rất lớn).');
   };
   H.ifactor = H.ptnt;
-  H.nt = function(n){ var v = nguyen(n); if (v == null) throw new Error('nt cần một số nguyên.'); return { s: M('soHoc').laNguyenTo(v) ? 'Số nguyên tố' : 'Hợp số' }; };
+  H.nt = function(n){ var v = nguyen(n); if (v == null) throw new Error('nt cần một số nguyên.');
+    // 15/12/2026 (báo cáo kiểm thử): n ≤ 1 không là số nguyên tố, cũng không là hợp số (trước đây nt(1), nt(0), nt(−7) báo "Hợp số")
+    if (v < 2n) return { s: 'Không phải số nguyên tố, cũng không phải hợp số', ghi: 'Số nguyên tố và hợp số chỉ định nghĩa cho số nguyên n ≥ 2' + (v < 0n ? ' (với số âm, ' + String(-v) + ' ' + (M('soHoc').laNguyenTo(-v) ? 'là số nguyên tố nên ' + String(v) + ' là phần tử nguyên tố của vành ℤ' : -v >= 2n ? 'là hợp số' : 'là đơn vị') + ')' : v === 1n ? ' (1 là đơn vị)' : '') + '.' };
+    return { s: M('soHoc').laNguyenTo(v) ? 'Số nguyên tố' : 'Hợp số' }; };
   H.isprime = H.nt;
   function hamSoHoc(ten, goi){ H[ten] = function(n){ var v = nguyen(n); if (v == null || v < 1n) throw new Error(ten + ' cần một số nguyên dương.');
     var r = M('soHoc')[goi](v); if (r == null) throw new Error('Chưa phân tích xong số này trong thời gian cho phép.'); return { s: String(r), tex: String(r), d: null }; }; }
@@ -277,7 +287,7 @@ function loiManhGan(B){
     return s != null ? kq(s) : null; });
   var tpGiua = H.tp;
   /* Cận vô cực: hàm dưới dấu tích phân không dần về 0 thì tích phân phân kỳ (định lý: f → L ≠ 0 hoặc ±∞ thì ∫ phân kỳ) */
-  function phanKy(f, x, a, b){ var ds = [];
+  function phanKy(f, x, a, b){ var ds = [], kq = []; // 15/12/2026: xét cả hai cận rồi mới kết luận (∫ x từ −∞ đến +∞ là (−∞) + (+∞), không phải +∞)
     if (VC.test(String(b).trim()) && String(b).trim()[0] !== '-') ds.push(['inf', 1]);
     if (VC.test(String(a).trim()) && String(a).trim()[0] === '-') ds.push(['-inf', 1]);
     for (var i = 0; i < ds.length; i++) { var g = thu(function(){ return M('chuoi').gioiHan(vao(f), x, ds[i][0], undefined, 3000); });
@@ -290,7 +300,7 @@ function loiManhGan(B){
           var dh = h.loai === '+inf' ? 1 : h.loai === '-inf' ? -1 : 0;
           if (h.loai === 'huuHan') { var w = +thu(function(){ return M('soCao').tinh(h.s, {}, 20); }); if (isFinite(w) && w !== 0) dh = w > 0 ? 1 : -1; }
           if (!dh) continue; dau = ds[i][0] === 'inf' ? dh : -dh;
-          return { s: dau > 0 ? '∞' : '-∞', tex: dau > 0 ? '+\\infty' : '-\\infty', ghi: 'Tích phân phân kỳ: khi ' + x + ' → ' + huong + ', ' + x + '·f(' + x + ') dần tới ' + (h.loai === 'huuHan' ? ra(h.s) + ' ≠ 0' : (dh > 0 ? '+∞' : '−∞')) + ', nên hàm dưới dấu tích phân không nhỏ hơn bậc của 1/' + x + ' (so sánh với ∫ d' + x + '/' + x + ' phân kỳ).' }; }
+          kq.push({ dau: dau, huong: huong, s: dau > 0 ? '∞' : '-∞', tex: dau > 0 ? '+\\infty' : '-\\infty', ghi: 'Tích phân phân kỳ: khi ' + x + ' → ' + huong + ', ' + x + '·f(' + x + ') dần tới ' + (h.loai === 'huuHan' ? ra(h.s) + ' ≠ 0' : (dh > 0 ? '+∞' : '−∞')) + ', nên hàm dưới dấu tích phân không nhỏ hơn bậc của 1/' + x + ' (so sánh với ∫ d' + x + '/' + x + ' phân kỳ).' }); continue; }
         else continue; }
       else if (/\b(sin|cos)\(/.test(f)) { // không có giới hạn, có sin/cos: kiểm hàm tuần hoàn
         var pd = thu(function(){ return M('daoDong').phanKy(vao(f), x, '0', 3000); });
@@ -298,8 +308,10 @@ function loiManhGan(B){
         continue; }
       else continue;
       var ghi = 'Tích phân phân kỳ: khi ' + x + ' → ' + huong + ', hàm dưới dấu tích phân dần tới ' + (g.loai === 'huuHan' ? ra(L) + ' ≠ 0' : (dau > 0 ? '+∞' : '−∞')) + '.';
-      return { s: dau > 0 ? '∞' : '-∞', tex: dau > 0 ? '+\\infty' : '-\\infty', ghi: ghi }; }
-    return null; }
+      kq.push({ dau: dau, huong: huong, s: dau > 0 ? '∞' : '-∞', tex: dau > 0 ? '+\\infty' : '-\\infty', ghi: ghi }); }
+    if (!kq.length) return null;
+    if (kq.length === 2 && kq[0].dau !== kq[1].dau) return { s: 'Phân kỳ', ghi: 'Tích phân phân kỳ: phần gần +∞ góp ' + (kq[0].huong === '+∞' ? kq[0] : kq[1]).s.replace('-∞', '−∞').replace(/^∞$/, '+∞') + ', phần gần −∞ góp ' + (kq[0].huong === '−∞' ? kq[0] : kq[1]).s.replace('-∞', '−∞').replace(/^∞$/, '+∞') + '; tổng có dạng (+∞) + (−∞) vô định nên tích phân không hội tụ (giá trị chính Cauchy, nếu có, không phải là tích phân). ' + kq.map(function(q){ return q.ghi.replace(/^Tích phân phân kỳ: /, ''); }).join(' ') };
+    return { s: kq[0].s, tex: kq[0].tex, ghi: kq[0].ghi }; }
   /* Cận vô cực, có nguyên hàm sơ cấp: ∫_a^∞ f = lim_{t→∞} F(t) − F(a) (định nghĩa tích phân suy rộng, Newton–Leibniz).
      Hai giới hạn do mô-đun chuỗi tính đúng; nhận khi khớp tích phân số ≥ 15 chữ số (bắt trường hợp f có điểm gián đoạn trong khoảng). */
   function nguyenHam0(f, x){ var F = thu(function(){ return B.N('integrate(' + f + ',' + x + ')').toString(); }); if (!F) return null; return /integrate|erf|Si\(|Ci\(|Ei\(|Li\(|gamma|≈/i.test(F) ? null : F; }
@@ -609,15 +621,71 @@ function loiManhGan(B){
     var id = nhanDangSo(r, null, cach); if (id) return id; return kqSo(tin > 25 ? lamTronCD(L1, 25) : r.s, 'Giới hạn tính bằng số, tin được ' + Math.min(tin, 25) + ' chữ số. ' + cach); }
 
   /* ---- N(e, n): n chữ số, tự tăng độ chính xác đến khi hai lần tính khớp ---- */
-  boc('N', function(e, dg){ dg = Math.max(5, Math.min(+dg || 50, 3000)); var v = M('soCao').tinh(vao(e), {}, dg, 9000); if (v == null) return null;
-    if (typeof v === 'string') return { s: v, d: v }; var t = inPhuc(v.re, v.im, dg); return { s: t, d: t }; });
+  /* N(e, d) với độ chính xác làm việc thích ứng (15/12/2026): số mũ lớn trong biểu thức (1 + 10^(−80))^(10^80) cần nhiều chữ số hơn d;
+     tính ở p rồi ở 2p + 20, tăng gấp đôi đến khi d chữ số đầu ổn định (giới hạn 6000 chữ số, 9 giây) */
+  /* ζ(s), s nguyên ≥ 2, với P chữ số (báo cáo kiểm thử: N(zeta(3), 20) ra 1.2020569202…, sai từ chữ số thứ 8, vì bộ số chính xác cao không có zeta
+     nên rơi về đường tính cũ). Thuật toán Borwein (1991) cho η(s) = Σ (−1)^(k)/(k+1)^s trên số nguyên lớn: sai số < 3/(3 + √8)ⁿ, n ≈ 1,31·P;
+     rồi ζ(s) = η(s)·2^(s−1)/(2^(s−1) − 1). Đã đối chiếu ζ(3), ζ(5) với hằng số lưu sẵn 162 chữ số. */
+  function zetaChuoi(sm, P){ var n = Math.ceil(1.31 * (P + 12)) + 10, G = P + 25, SC = BigInt(10) ** BigInt(G), t = BigInt(1), tong = BigInt(1), d = [tong], i, k;
+    for (i = 0; i < n; i++) { t = t * BigInt(2) * BigInt(n + i) * BigInt(n - i) / (BigInt(i + 1) * BigInt(2 * i + 1)); tong += t; d.push(tong); }
+    var dn = d[n], S = BigInt(0); for (k = 0; k < n; k++) { var tg = (d[k] - dn) * SC / (BigInt(k + 1) ** BigInt(sm)); S += k % 2 ? -tg : tg; }
+    var p2 = BigInt(2) ** BigInt(sm - 1), z = (-S * SC / dn / SC) * p2 / (p2 - BigInt(1)), st = z.toString().padStart(G + 1, '0');
+    return st.slice(0, st.length - G) + '.' + st.slice(st.length - G, st.length - G + P); }
+  /* Số Bernoulli B_m đúng (phân số BigInt), thuật toán Akiyama–Tanigawa; dùng cho ζ(−n) = −B_(n+1)/(n+1) */
+  function bernoulliQ(m){ var gcd = function(a, b){ a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { var t = a % b; a = b; b = t; } return a; },
+      tu = [], mau = [], j, k; for (k = 0; k <= m; k++) { tu[k] = 1n; mau[k] = BigInt(k + 1);
+      for (j = k; j >= 1; j--) { var a = BigInt(j) * (tu[j - 1] * mau[j] - tu[j] * mau[j - 1]), b = mau[j - 1] * mau[j], g = gcd(a, b) || 1n; tu[j - 1] = a / g; mau[j - 1] = b / g; } }
+    return [tu[0], mau[0]]; }
+  /* 15/12/2026 (báo cáo kiểm thử): trước đây chỉ chặn đối số thập phân, nên zeta(−1), zeta(1), zeta(3/2) lọt xuống đường tính cũ (sai số, NaN).
+     Nay: n ≥ 2 nguyên tính chuỗi; ζ(0) = −1/2; ζ(−n) = −B_(n+1)/(n+1) đúng (n chẵn ra 0); s = 1 là cực điểm; s không nguyên báo chưa tính được. */
+  function thayZeta(e, P){ e = String(e);
+    return e.replace(/\bzeta\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, function(t, a){ var u = a.replace(/[\s()]/g, ''), loi = function(ms){ var z = new Error(ms); z.nem = true; throw z; };
+      if (/^[+-]?\d+$/.test(u)) { var n = +u;
+        if (n === 1) loi('zeta(1): s = 1 là cực điểm của hàm zeta (chuỗi điều hòa Σ 1/n phân kỳ), không có giá trị.');
+        if (n >= 2) return n <= 2000 && P <= 6000 ? '(' + zetaChuoi(n, P + 10) + ')' : t;
+        if (n === 0) return '(-1/2)'; if (n % 2 === 0) return '(0)'; if (-n > 1500) return t;
+        var B = bernoulliQ(1 - n), tu = -B[0], mau = B[1] * BigInt(1 - n); return '((' + tu + ')/(' + mau + '))'; }
+      if (/^[+-]?(\d+\.?\d*|\.\d+)(\/[+-]?\d+\.?\d*)?$/.test(u)) loi('N(zeta(s)) với s không nguyên chưa tính được với độ chính xác cao (đường tính cũ chỉ đúng khoảng 7 chữ số). Hiện tính được zeta(n) với n nguyên (n ≠ 1).');
+      return t; }); }
+  boc('N', function(e, dg){ dg = Math.max(5, Math.min(+dg || 50, 3000)); var t0 = Date.now(), them = 0, m, re = /(?:10\s*\^\s*\(?\s*[+-]?|\de[+-]?)(\d+)/g;
+    while ((m = re.exec(String(e)))) them = Math.max(them, Math.min(+m[1], 2000));
+    var lamTron = function(z, n){ var mm = /^(-?)(\d*)\.?(\d*)(e[+-]?\d+)?$/i.exec(String(z)); if (!mm || /^-?\d+$/.test(z)) return String(z);
+      var ds = (mm[2] + mm[3]).split('').map(Number), cham = mm[2].length, dau = 0; while (dau < ds.length - 1 && ds[dau] === 0) dau++;
+      if (ds.length - dau <= n) return String(z); var cut = dau + n, len = ds[cut] >= 5; ds = ds.slice(0, cut);
+      for (var i = ds.length - 1; len && i >= 0; i--) { if (ds[i] === 9) ds[i] = 0; else { ds[i]++; len = false; } } if (len) { ds.unshift(1); cham++; }
+      while (ds.length < cham) ds.push(0); var nguyenP = ds.slice(0, cham).join('') || '0', thapP = ds.slice(cham).join('');
+      return mm[1] + nguyenP.replace(/^0+(?=\d)/, '') + (thapP ? '.' + thapP : '') + (mm[4] || ''); };
+    var p = dg + them + 10, p0 = p, v = M('soCao').tinh(vao(thayZeta(e, p)), {}, p, 9000); if (v == null) return null;
+    if (typeof v === 'string') {
+      for (var k = 0; k < 6 && Date.now() - t0 < 9000; k++) { var p2 = Math.min(2 * p + 20, 6000); if (p2 <= p) break; var v2 = thu(function(){ return M('soCao').tinh(vao(thayZeta(e, p2)), {}, p2, Math.max(500, 9000 - (Date.now() - t0))); });
+        if (typeof v2 !== 'string') break; if (lamTron(v2, dg) === lamTron(v, dg)) break; v = v2; p = p2; }
+      var kq1 = lamTron(v, dg), r = { s: kq1, d: kq1 }; if (p > p0 || them) r.ghi = 'Tính với độ chính xác làm việc ' + p + ' chữ số, tăng dần đến khi ' + dg + ' chữ số đầu ổn định (biểu thức có số mũ lớn hoặc số rất nhỏ cần nhiều chữ số hơn).'; return r; }
+    var t = inPhuc(v.re, v.im, dg); return { s: t, d: t }; });
 
   /* ---- Taylor: hệ số đúng từ khai triển chuỗi ---- */
   boc('taylor', function(f, x, n, a){ x = (x || 'x').trim(); n = Math.min(+(n == null ? 5 : n), 150); /* đợt 1b (H12 M05): bậc tới 150 (cũ 30) */ if (!(n >= 0)) return null;
     var s = M('chuoi').taylor(vao(f), x, vao(a == null ? '0' : a), n, 6000); return s == null ? null : kq(s); });
+  /* kiểm mọi khai triển (lõi mới hoặc lõi cũ): hàm có abs, sign, floor, căn, lũy thừa phân số có thể không khả vi đủ cấp tại a (|x| tại 0).
+     f(a ± h) − P(a ± h) phải nhỏ cỡ h^(n+1) ở cả hai phía; nếu không, báo và chỉ ra bậc lớn nhất khai triển được (15/12/2026) */
+  (function(){ var tyCu = H.taylor; if (!tyCu) return;
+    var kiem = function(f, x, A0, P, m){ var xau = false;
+      [1, -1].forEach(function(sg){ if (xau) return; var r = [];
+        ['1e-2', '1e-3'].forEach(function(h){ var o = {}; o[x] = '(' + A0 + ')+(' + sg + ')*' + h; var q = thu(function(){ return M('soCao').tinh('(' + vao(f) + ')-(' + vao(P) + ')+2', o, 110); });
+          r.push(q == null ? null : thu(function(){ return B.math.bignumber(q).minus(2).abs().div(B.math.bignumber(h).pow(m + 1)); })); });
+        if (r[0] != null && r[1] != null && thu(function(){ return r[1].gt(r[0].times(30)) && r[1].gt(B.math.bignumber('1e-30')); }) === true) xau = true; });
+      return !xau; };
+    H.taylor = function(f, x, n, a){ var r = tyCu.apply(H, arguments); x = (x || 'x').trim(); var N0 = Math.min(+(n == null ? 5 : n), 150), A0 = a == null ? '0' : String(a).trim();
+      if (!(N0 >= 0 && N0 <= 20) || !/abs\(|sign\(|floor\(|ceil\(|round\(|sqrt\(|cbrt\(|nthroot\(|max\(|min\(|\^\s*\(?\s*-?\d+\s*\/|\^\s*\(?\s*-?\d*\.\d/.test(String(f))) return r;
+      var P = r && typeof r.s === 'string' ? r.s.replace(/·/g, '*').replace(/\s*\+\s*O\(.*$/, '') : null;
+      if (P && !/diff\(|taylor/.test(P) && kiem(f, x, vao(A0), P, N0)) return r;
+      var m = N0 - 1, Pm = null; for (; m >= 0; m--) { Pm = thu(function(){ return M('chuoi').taylor(vao(f), x, vao(A0), m, 3000); }); if (Pm != null && kiem(f, x, vao(A0), Pm, m)) break; }
+      var tai = x + ' = ' + A0, e = new Error('Không có khai triển Taylor bậc ' + N0 + ' tại ' + tai + ': hàm không khả vi đủ cấp tại đây (f − P không nhỏ cỡ ' + (A0 === '0' ? x : '(' + x + ' − ' + A0 + ')') + '^' + (N0 + 1) + ' khi ' + x + ' dần tới ' + A0 + ', kiểm hai phía).'
+        + (m >= 0 && Pm != null ? ' Chỉ khai triển được đến bậc ' + m + ': ' + Pm + ' + O(' + (A0 === '0' ? x : '(' + x + ' − ' + A0 + ')') + '^' + (m + 1) + ').' : ''));
+      throw e; }; })();
 
   /* ---- lệnh mới trên đa thức và phân thức ---- */
-  H.ptdt = function(p, x){ x = (x || 'x').trim(); var s = thu(function(){ return M('daThuc').phanTichChuoi(vao(p), x, 6000); });
+  H.ptdt = function(p, x){ x = (x || 'x').trim(); { /* đa thức hằng (ptdt(0, x) trước đây báo lỗi, vòng 16): giữ nguyên */ var hs = String(p).trim(); if (/^-?\d+(\/\d+)?$/.test(hs)) { var o0 = kq(hs); o0.ghi = 'Đa thức hằng: không phân tích thêm được.'; return o0; } }
+    var s = thu(function(){ return M('daThuc').phanTichChuoi(vao(p), x, 6000); });
     if (s == null) throw new Error('ptdt(p, x): p phải là đa thức một biến hệ số hữu tỉ.'); return kq(s); };
   H.ptdg = function(f, x){ x = (x || 'x').trim(); var DT = M('daThuc'), q = thu(function(){ return DT.docPhanThuc(vao(f), x); });
     var r = q && thu(function(){ return DT.phanThucDonGian(q.tu, q.mau, x, 6000); });
@@ -684,6 +752,19 @@ function loiManhGan(B){
     return { s: String(r), d: String(r), ghi: 'Lũy thừa tầng theo mô-đun: dùng hàm Carmichael λ và quy tắc a^e ≡ a^((e mod λ(m)) + λ(m)) (mod m) khi e lớn hơn mọi số mũ trong phân tích của m (đúng với mọi a); tầng trên tính đúng khi số mũ nhỏ. Tính bằng số nguyên lớn, không làm tròn.' }; }
   boc('mod', function(a, m){ return thapKQ(a, m); });
   boc('powmod', function(a, e, m){ if (m == null) return null; return thapKQ('(' + a + ')^(' + e + ')', m); });
+  /* powmod với a, e, m nguyên (15/12/2026): m = 1 ra 0; cơ số âm đưa về [0; m); 0^0 = 1 theo quy ước; số mũ âm dùng nghịch đảo mô-đun (Euclid mở rộng) */
+  boc('powmod', function(a, e, m){ if (m == null) return null; var A = nguyen(a), E = nguyen(e), Mm = nguyen(m); if (A == null || E == null || Mm == null || Mm <= 0n) return null;
+    if (/[\^!]/.test(String(e))) return null; // số mũ dạng tầng: để nhánh lũy thừa tầng xử lý
+    var ghi = [], b = ((A % Mm) + Mm) % Mm;
+    if (A < 0n) ghi.push(a + ' ≡ ' + b + ' (mod ' + Mm + ')');
+    if (E < 0n) { var r0 = Mm, r1 = b, s0 = 0n, s1 = 1n; while (r1) { var q = r0 / r1, t = r0 - q * r1; r0 = r1; r1 = t; t = s0 - q * s1; s0 = s1; s1 = t; }
+      if (r0 !== 1n) { if (Mm === 1n) return { s: '0', d: '0', ghi: 'Mọi số nguyên đều ≡ 0 (mod 1).' };
+        return { s: 'Không xác định', d: null, ghi: 'Số mũ âm cần nghịch đảo của ' + a + ' theo mô-đun ' + Mm + ', nhưng gcd(' + a + ', ' + Mm + ') = ' + r0 + ' ≠ 1 nên nghịch đảo không tồn tại.' }; }
+      var inv = ((s0 % Mm) + Mm) % Mm; ghi.push(a + '⁻¹ ≡ ' + inv + ' (mod ' + Mm + ') theo thuật toán Euclid mở rộng'); b = inv; E = -E; }
+    var r = 1n % Mm, x = b, k = E; while (k > 0n) { if (k & 1n) r = r * x % Mm; x = x * x % Mm; k >>= 1n; }
+    if (Mm === 1n) ghi.push('mọi số nguyên đều ≡ 0 (mod 1)'); else if (E === 0n) ghi.push('số mũ 0: a⁰ = 1 (quy ước 0⁰ = 1)');
+    ghi.push('lũy thừa nhanh theo mô-đun (bình phương và nhân)');
+    var g = ghi.join('; '); return { s: String(r), d: String(r), ghi: g.charAt(0).toUpperCase() + g.slice(1) + '.' }; });
   /* diemnguyen(y^2 = x^3 + a*x + b [, B]) hoặc diemnguyen(a, b [, B]); mordell(k [, B]) là y² = x³ + k.
      Quét mọi x nguyên với |x| ≤ B (mặc định 10⁶): lọc thặng dư bình phương theo 64, 63, 65, 11 rồi khai căn đúng bằng BigInt.
      Chỉ khẳng định các nghiệm TÌM ĐƯỢC trong phạm vi quét; không chứng minh hết nghiệm. */
@@ -747,6 +828,8 @@ function loiManhGan(B){
     if (C === 0n) return null;
     if (A !== 1n) { if (C === -1n) { var o = ptPell({ v: [Y, X], A: 1n, C: -A, F: N }); if (o) { var dao = function(t){ return t.replace(/\(([^;()]+); ([^;()]+)\)/g, '($2; $1)'); }; o.s = dao(o.s); o.ghi = dao(o.ghi); } if (o) o.ghi = 'Đổi vai trò ' + X + ' và ' + Y + ' (cặp in theo thứ tự (' + X + '; ' + Y + ')). ' + o.ghi; return o; } return null; }
     var D = -C, sd = isqrtB(D);
+    // 15/12/2026 (báo cáo kiểm thử): X² − D·Y² = 0 với D không chính phương: √D vô tỉ nên chỉ có (0; 0) (trước đây in công thức Pell thừa, ghi chú cụt)
+    if (N === 0n && sd * sd !== D) return { s: '(' + X + '; ' + Y + ') = (0; 0)', ghi: 'Phương trình ' + de + ': nếu ' + Y + ' ≠ 0 thì (' + X + '/' + Y + ')² = ' + D + ', vô lí vì √' + D + ' là số vô tỉ (' + D + ' không chính phương). Vậy ' + Y + ' = 0, kéo theo ' + X + ' = 0: nghiệm nguyên duy nhất (0; 0).' };
     if (sd * sd === D) { // D chính phương: (X − sY)(X + sY) = N, hữu hạn
       if (N === 0n) return { s: X + ' = ±' + sd + Y + ' (' + Y + ' ∈ ℤ)', ghi: 'Phương trình ' + de + ' tương đương (' + X + ' − ' + sd + Y + ')(' + X + ' + ' + sd + Y + ') = 0.' };
       if (abs(N) > 1000000000000n) return null; var L2 = [], n = abs(N);
@@ -810,6 +893,10 @@ function loiManhGan(B){
     return { s: ds.length ? ds.join(', ') : 'Không có điểm nguyên với |x| ≤ ' + Bn, ghi: 'Phương trình ' + pt + ': quét mọi x nguyên với |x| ≤ ' + Bn + ' (lọc thặng dư bình phương theo 64, 63, 65, 11, khai căn đúng bằng số nguyên lớn)' + (ds.length ? ', tìm được ' + nghiem.length + ' giá trị x' : '') + '. Chỉ khẳng định trong phạm vi đã quét; chưa chứng minh không còn nghiệm với |x| lớn hơn (có thể tăng phạm vi bằng tham số cuối, tối đa 5·10⁶).' }; };
   H.mordell = function(k, B){ return H.diemnguyen('0', k, B); };
   /* mod(sum(k!, k, a, b), m): k! chia hết cho m từ một chỉ số K trở đi (K ≤ m), nên chỉ cộng đến K − 1; tính đúng bằng BigInt. */
+  /* 15/12/2026 (báo cáo kiểm thử): sum(1/(i*j), i, 1, 3) ra −6/j vì lõi tính tổng coi i là đơn vị ảo. Biến chạy i (hoặc e) được đổi sang tên tạm rồi mới tính */
+  boc('sum', function(f, k, a, b){ k = String(k || 'k').trim(); if (k !== 'i' && k !== 'e') return null; f = String(f);
+    var ten = ['k', 'q', 'r', 'u', 'w'].filter(function(c){ return !new RegExp('\\b' + c + '\\b').test(f + ' ' + a + ' ' + b); })[0]; if (!ten) return null;
+    return H.sum(f.replace(new RegExp('\\b' + k + '\\b', 'g'), ten), ten, a, b); });
   boc('mod', function(a, m){ var t = String(a).replace(/\s+/g, ''), g = /^sum\((?:fact\((\w+)\)|(\w+)!)\,(\w+),([^,]+),([^,]+)\)$/.exec(t); if (!g) return null;
     var k = g[1] || g[2]; if (k !== g[3]) return null; var lo = nguyen(g[4]), hi = nguyen(g[5]), M0 = nguyen(m); if (lo == null || hi == null || M0 == null || M0 <= 0n || lo < 0n) return null;
     var tong = 0n, f = 1n, K = null; for (var i = 1n; i < lo; i++) { f = f * i % M0; if (f === 0n) break; }
@@ -824,6 +911,11 @@ function loiManhGan(B){
     var v0 = cu ? String(cu.d || cu.s).replace(/^.*≈\s*/, '').trim() : x0;
     var df = thu(function(){ return B.N('diff(' + f + ',' + x + ')').toString(); }); if (!df) { if (cu) return cu; throw loiCu; }
     var u = '(' + vao(f) + ')/(' + vao(df) + ')';
+    /* nghiệm thật thì bước Newton f/f′ dần về 0; với phương trình vô nghiệm (1/x = 0, e^(−x) = 0) |f| nhỏ dần nhưng bước Newton không nhỏ đi: loại (15/12/2026) */
+    var loiVN = new Error('Không tìm được nghiệm: |f| nhỏ dần nhưng bước Newton f/f′ không tiến về 0 (x chạy ra xa, không hội tụ). Phương trình có thể vô nghiệm; thử đổi điểm đầu.');
+    var tot = function(z){ if (z == null || !isFinite(+z)) return false; var o = {}; o[x] = String(z); var q = thu(function(){ return M('soCao').tinh(u, o, 40); });
+      return !(q != null && isFinite(+q) && Math.abs(+q) > 1e-12 * Math.max(1, Math.abs(+z))) && Math.abs(+z) < 1e30; };
+    var cuOK = cu && tot(v0); if (cu && !cuOK) { cu = null; loiCu = loiVN; }
     var d2 = thu(function(){ return B.N('diff(' + f + ',' + x + ',2)').toString(); }), t0 = Date.now();
     var r = d2 ? thu(function(){ var z = vao(v0), cs = 50;
       var tg = function(e, zz){ var oo = {}; oo[x] = zz; return M('soCao').tinh(e, oo, cs); };
@@ -834,7 +926,8 @@ function loiManhGan(B){
         if (Math.abs(+st) <= 1e-40 * Math.max(1e-30, Math.abs(+zn))) return zn; z = zn; }
       return z; }) : null;
     var giaF = function(z){ var o = {}; o[x] = z; return thu(function(){ return M('soCao').tinh(vao(f), o, 40); }); };
-    if (!r) { if (cu) return cu; throw loiCu; }
+    if (r && !tot(r)) r = null;
+    if (!r) { if (cu) return cu; throw loiCu || loiVN; }
     var fq = Math.abs(+r) < 1e-25 ? [0, 1] : phanSoGan(+r, 1000), dung = null;
     if (fq && Math.abs(+r - fq[0] / fq[1]) < 1e-25 * Math.max(1, Math.abs(+r))) { var zt = fq[1] === 1 ? String(fq[0]) : fq[0] + '/' + fq[1], fz = giaF(zt); if (fz != null && +fz === 0) dung = zt; }
     if (!dung) { var fr = giaF(r); if (fr == null || !(Math.abs(+fr) < 1e-20)) { if (cu) return cu; throw loiCu || new Error('Không hội tụ, đổi điểm đầu'); } }
@@ -846,9 +939,20 @@ function loiManhGan(B){
      f phải xác định tại a, rồi lấy giới hạn hai phía của (f(x) − f(a))/(x − a). */
   var dhdCu = H.dhd;
   H.dhd = function(f, x, a, k){ x = (x || 'x').trim(); a = a == null ? '0' : String(a).trim(); var loiCu = null;
-    var khongTron = /\babs\(|\bsqrt\(|\^\s*\(?\s*-?\d+\s*\/|\bcbrt\(/.test(f) && (k == null || +k === 1);
+    var khongTron = /\babs\(|\bsqrt\(|\^\s*\(?\s*-?\d+\s*\/|\bcbrt\(/.test(f) && (k == null || +k === 1 || (+k >= 2 && +k <= 8)); // cấp 2…8 cũng phải qua bước kiểm sai phân bên dưới (vòng 16)
     try { var r0 = dhdCu.apply(H, arguments); if (!khongTron && r0 && typeof r0.s === 'string' && !/NaN|Infinity|undefined|∞/.test(r0.s)) return r0; } catch (e) { loiCu = e; r0 = null; }
     var traCu = function(){ if (r0 && typeof r0.s === 'string' && !/NaN|Infinity|undefined|∞/.test(r0.s)) return r0; if (loiCu) throw loiCu; throw new Error('Chưa tính được đạo hàm tại điểm này.'); };
+    /* cấp k ≥ 2 của hàm có trị tuyệt đối, căn, lũy thừa phân số (báo cáo vòng 16: dhd(x³·|x|; x; 0; 4) ra 0, đúng là không tồn tại vì f⁽⁴⁾ = 24·sign x).
+       Nếu f⁽ᵏ⁾(a) tồn tại thì f(a + t) = Pₖ(t) + o(tᵏ) (Taylor dạng Peano), nên sai phân cấp k một phía Δₕᵏf(a)/hᵏ = Σ (−1)^(k−j)·C(k, j)·f(a + jh)/hᵏ
+       dần tới f⁽ᵏ⁾(a) khi h → 0⁺ và cả khi h → 0⁻. Tính hai phía bằng số 120 chữ số tại |h| = 10⁻⁶ và 10⁻¹²: hiệu hai phía không giảm về 0 thì f⁽ᵏ⁾(a) không tồn tại. */
+    if (k != null && +k >= 2 && +k <= 8 && /\babs\(|\bsqrt\(|\^\s*\(?\s*-?\d+\s*\/|\bcbrt\(/.test(f)) {
+      var kk = +k, fv = vao(f), re = new RegExp('\\b' + x + '\\b', 'g'), Ck = [1]; for (var jj = 1; jj <= kk; jj++) Ck.push(Ck[jj - 1] * (kk - jj + 1) / jj);
+      var saiPhan = function(h){ var tg = []; for (var j = 0; j <= kk; j++) tg.push('(' + ((kk - j) % 2 ? -Ck[j] : Ck[j]) + ')*(' + fv.replace(re, '((' + vao(a) + ')+' + j + '*(' + h + '))') + ')');
+        var q = thu(function(){ return M('soCao').tinh('(' + tg.join('+') + ')/(' + h + ')^' + kk, {}, 120); }); return q == null || !/\d/.test(q) ? null : thu(function(){ return B.math.bignumber(q); }); };
+      var hieu = ['1e-6', '1e-12'].map(function(h){ var p = saiPhan(h), m2 = saiPhan('-' + h); return p == null || m2 == null ? null : { d: thu(function(){ return p.minus(m2).abs(); }), p: p, m: m2 }; });
+      if (hieu[0] && hieu[1] && hieu[0].d && hieu[1].d && thu(function(){ return hieu[1].d.gt(B.math.bignumber('1e-6').times(B.math.max(1, hieu[1].p.abs()))) && hieu[1].d.gte(hieu[0].d.times(0.1)); }) === true) {
+        var tp = function(t){ return catSo(t.toString(), 8); };
+        return { s: 'Không tồn tại', ghi: 'Đạo hàm cấp ' + kk + ' của f tại ' + x + ' = ' + a + ' không tồn tại: nếu có thì sai phân cấp ' + kk + ' một phía Δₕ^' + kk + 'f(' + a + ')/h^' + kk + ' phải dần tới cùng một số khi h → 0⁺ và h → 0⁻ (khai triển Taylor dạng Peano), nhưng tại |h| = 10⁻¹² hai phía cho ≈ ' + tp(hieu[1].p) + ' và ≈ ' + tp(hieu[1].m) + ', không xích lại khi h giảm (kiểm bằng số 120 chữ số).' }; } }
     if (k != null && +k !== 1) { if (loiCu) throw loiCu; return r0; }
     // lũy thừa mẫu 3 hiểu theo số thực: b^(m/3) = cbrt(b)^m (căn bậc ba của số âm là số âm)
     f = String(f).replace(/(\b[a-z]\w*|\d+(?:\.\d+)?|\((?:[^()]|\([^()]*\))*\))\s*\^\s*\(\s*(-?\d+)\s*\/\s*3\s*\)/g, function(t, bb, m){ return +m === 1 ? 'cbrt(' + bb + ')' : 'cbrt(' + bb + ')^(' + m + ')'; });
@@ -916,41 +1020,153 @@ function loiManhGan(B){
         var L = t.loai === 'huuHan' ? (lon ? amGon(t.s) : ra(t.s)) : t.loai === '+inf' ? (lon ? '−∞' : '+∞') : t.loai === '-inf' ? (lon ? '+∞' : '−∞') : 'không tồn tại'; return 'f → ' + L + ' khi ' + d; }).join(', '); }
     var ungVien = function(lo, hi){ var N = Math.min(200001, Math.max(20001, Math.ceil((hi - lo) * 200))), h = (hi - lo) / (N - 1), ds = [], vPrev = m(lo), vCur = m(lo + h);
       if (coDoan) ds.push({ x: lo, v: vPrev, bien: true });
-      for (var i = 1; i < N - 1; i++) { var z = lo + (i + 1) * h, vNext = m(z); if (isFinite(vCur) && vCur <= vPrev && vCur <= vNext) ds.push({ x: lo + i * h, v: vCur }); vPrev = vCur; vCur = vNext; }
+      /* biên miền xác định (báo cáo vòng 15): gtnn(√x; −5; 5) đạt 0 tại x = 0, ở đó điểm mẫu bên trái không xác định nên phép so ba điểm bỏ sót.
+         Chia đôi giữa điểm xác định và điểm không xác định để tìm biên, làm tròn về phân số p/q (q ≤ 1000) khi khớp; f không xác định tại biên thì bỏ (giới hạn một phía đã xét ở bước điểm kỳ dị). */
+      var bienMien = function(zIn, zOut){ for (var it = 0; it < 90; it++) { var c = (zIn + zOut) / 2; if (isFinite(m(c))) zIn = c; else zOut = c; }
+        var fr = phanSoGan(zIn, 1000), khop = !!(fr && Math.abs(zIn - fr[0] / fr[1]) < 1e-9 * Math.max(1, Math.abs(zIn))), zt = khop ? fr[0] / fr[1] : zIn; var vt = m(zt); if (isFinite(vt)) ds.push({ x: zt, xs: khop ? (fr[1] === 1 ? String(fr[0]) : fr[0] + '/' + fr[1]) : null, v: vt, bien: true }); };
+      for (var i = 1; i < N - 1; i++) { var z = lo + (i + 1) * h, vNext = m(z); if (isFinite(vCur) && vCur <= vPrev && vCur <= vNext) ds.push({ x: lo + i * h, v: vCur });
+        if (isFinite(vCur) && !isFinite(vPrev) && !(vPrev === -Infinity)) bienMien(lo + i * h, lo + (i - 1) * h); if (isFinite(vCur) && !isFinite(vNext) && !(vNext === -Infinity)) bienMien(lo + i * h, z);
+        vPrev = vCur; vCur = vNext; }
       if (coDoan) ds.push({ x: hi, v: m(hi), bien: true });
       return { ds: ds.filter(function(t){ return isFinite(t.v); }).sort(function(p, r){ return p.v - r.v; }).slice(0, 8), h: h }; };
+    /* Điểm f không bị chặn (báo cáo vòng 14, 15/12/2026): gtnn(1/x; −1; 1) không có GTNN vì 1/x → −∞ khi x → 0⁻, gtln(1/x²; −1; 1) không có GTLN.
+       Dò điểm kỳ dị bằng lấy mẫu (như phần tích phân), xác định vị trí đúng (hữu tỉ, bội hữu tỉ của π) rồi lấy giới hạn một phía đúng của g;
+       vị trí không viết được dạng đúng thì tìm bằng Newton 40 chữ số trên 1/g và so g(c ± 1e−10), g(c ± 1e−20) (kết luận từ tính số).
+       Đầu mút mà f không xác định thì xét giới hạn từ phía trong đoạn. */
+    var vaoG = vao(g), noiXet = coDoan ? ' trên đoạn [' + String(a).trim() + '; ' + String(b).trim() + ']' : ' trên ℝ';
+    var khongChan = function(c, phia, soHoc){ c = String(c).replace(/\bpi\b/g, 'π'); var mui = phia === '+' ? '⁺' : '⁻';
+      return { s: 'Không có giá trị ' + ten, ghi: 'f dần tới ' + (lon ? '+∞' : '−∞') + ' khi ' + x + ' → ' + c + mui + ', nên f không có giá trị ' + ten + noiXet + '.' + (soHoc ? ' (Vị trí ' + x + ' ≈ ' + c + ' và chiều dần tới vô cực là kết luận từ tính số 50 chữ số.)' : '') }; };
+    var xetKyDi = function(A0, B0){
+      if (coDoan) { var dm = [[String(a).trim(), A0, '+'], [String(b).trim(), B0, '-']];
+        for (var q = 0; q < 2; q++) { var e0 = dm[q][1], vIn = m(e0 + (q ? -1 : 1) * 1e-9 * (B0 - A0));
+          if (isFinite(m(e0)) && !(Math.abs(vIn) > 1e6)) continue;
+          var Le = thu(function(){ return M('chuoi').gioiHan(vaoG, x, vao(dm[q][0]), dm[q][2], 3000); }); if (Le && Le.loai === '-inf') return khongChan(dm[q][0], dm[q][2]); } }
+      var mh = mauHam(vaoG.replace(/\bln\(/g, 'log('), x, A0, B0); if (!mh || !mh.ung.length) return null;
+      for (var u = 0; u < mh.ung.length; u++) { var c0 = mh.ung[u]; { var cq = boQuanh(mh.g, c0, 2 * mh.h), dinh = function(d){ var w = 0; [-1, 1].forEach(function(sg){ var v; try { v = Math.abs(mh.g(cq + sg * d)); } catch (e) { v = Infinity; } w = Math.max(w, isFinite(v) ? v : Infinity); }); return w; };
+          var s1 = dinh(1e-3 * mh.h), s2 = dinh(1e-9 * mh.h); if (isFinite(s2) && !(s2 - s1 > 1e-3 * Math.max(1, s1))) continue; } // đỉnh trơn: |f| không tăng khi tiến sát, không phải điểm f không bị chặn (tránh gọi giới hạn đúng vô ích)
+        var c = viTriDung(mh.g, c0, mh.h, A0, B0), i;
+        if (c != null) { for (i = 0; i < 2; i++) { var ph = i ? '-' : '+', Lf = thu(function(){ return M('chuoi').gioiHan(vaoG, x, c, ph, 3000); }); if (Lf && Lf.loai === '-inf') return khongChan(c, ph); } continue; }
+        var cs = thu(function(){ return M('soCao').nghiem('1/(' + vaoG + ')', x, String(boQuanh(mh.g, c0, 2 * mh.h)), null, null, 40, 3000); });
+        if (typeof cs !== 'string' || !/\d/.test(cs) || !(+cs > A0 && +cs < B0)) continue;
+        for (i = 0; i < 2; i++) { var sg = i ? '-' : '+', vv = [];
+          for (var e = 0; e < 2; e++) { var bien = {}; bien[x] = '(' + cs + ')' + sg + (e ? '1e-20' : '1e-10'); var t = thu(function(){ return M('soCao').tinh(vaoG, bien, 50, 2000); }); if (typeof t !== 'string' || !/\d/.test(t)) break; vv.push(t); }
+          if (vv.length < 2 || vv[0][0] !== '-' || vv[1][0] !== '-') continue;
+          var l1 = log10Chuoi(vv[0]), l2 = log10Chuoi(vv[1]); if (isFinite(l1) && isFinite(l2) && l1 > 6 && l2 > l1 + 3) return khongChan(catSo(cs, 20), sg, true); } }
+      return null; };
+    var kyDi = coDoan ? xetKyDi(A, Bb) : null; if (kyDi) return kyDi;
     var uv;
     if (coDoan) uv = ungVien(A, Bb);
     else for (;;) { uv = ungVien(-R, R); uv.ds = uv.ds.filter(function(t){ return Math.abs(t.x) < 0.999 * R; }); if ((uv.ds.length && Math.abs(uv.ds[0].x) < 0.5 * R) || R >= 1e5) break; R *= 10; }
+    if (!coDoan) { kyDi = xetKyDi(-R, R); if (kyDi) return kyDi; }
+    /* hàm dao động không bị chặn trên ℝ (báo cáo vòng 15): x·sin x không có GTNN, nhưng giới hạn ở ±∞ không tồn tại nên bước trên không kết luận được.
+       Lấy mẫu trên [−10^k; 10^k], k = 3…7: giá trị nhỏ nhất cứ giảm (mỗi lần gấp ít nhất 1,5 lần, âm) thì kết luận f không bị chặn (kết luận từ tính số). */
+    if (!coDoan && gh2.some(function(t){ return !t || t.loai === 'khongTonTai'; })) { var mins = [];
+      for (var Rk = 1e3; Rk <= 1e7; Rk *= 10) { var Nk = 200001, hk = 2 * Rk / (Nk - 1), mn = Infinity, xm = 0; for (var kk = 0; kk < Nk; kk++) { var zk = -Rk + kk * hk, vk = m(zk); if (vk < mn) { mn = vk; xm = zk; } } mins.push({ R: Rk, v: mn, x: xm }); }
+      if (mins.every(function(t, i){ return isFinite(t.v) && t.v < 0 && (i === 0 || t.v < 1.5 * mins[i - 1].v); })) { var hien = function(t){ return catSo(String(lon ? -t.v : t.v), 6); };
+        return { s: 'Không có giá trị ' + ten, ghi: 'f không bị chặn ' + (lon ? 'trên' : 'dưới') + ' trên ℝ: lấy mẫu trên [−10^k; 10^k] (k = 3, …, 7), giá trị ' + ten + ' tìm được lần lượt ≈ ' + mins.map(hien).join('; ') + ' (đạt gần x ≈ ' + catSo(String(mins[mins.length - 1].x), 8) + '), ' + (lon ? 'tăng' : 'giảm') + ' không dừng, nên f không có giá trị ' + ten + ' trên ℝ (kết luận từ tính số).' }; } }
     // không có điểm cực tiểu bên trong, hoặc giới hạn hữu hạn ở ±∞ nhỏ hơn: cận dưới không đạt
     var ghHH = coDoan ? [] : gh2.map(function(t, q){ return t && t.loai === 'huuHan' ? { L: t.s, v: +thu(function(){ return M('soCao').tinh(t.s, {}, 30); }), d: q ? '−∞' : '+∞' } : null; }).filter(function(t){ return t && isFinite(t.v); });
     var khongDat = function(t){ var Lv = lon ? amGon(t.L) : ra(t.L); return { s: 'Không có giá trị ' + ten, ghi: 'f ' + (lon ? 'tăng' : 'giảm') + ' dần tới ' + Lv + ' khi ' + x + ' → ' + t.d + ' nhưng không đạt giá trị này, nên không có giá trị ' + ten + '; cận ' + (lon ? 'trên' : 'dưới') + ' đúng là ' + Lv + '.' + (uv.ds.length ? '' : ' (Lấy mẫu trên [−' + R + '; ' + R + '] không thấy cực trị bên trong.)') }; };
     if (!uv.ds.length) { if (ghHH.length) return khongDat(ghHH.sort(function(p, r){ return p.v - r.v; })[0]); throw new Error('Không tìm được cực trị trong vùng đã xét [−' + R + '; ' + R + '].'); }
     var dg = thu(function(){ return B.N('diff(' + g + ',' + x + ')').toString(); });
     var tinhG = function(z){ var o = {}; o[x] = z; return thu(function(){ return M('soCao').tinh(vao(g), o, 40); }); };
-    var kq = uv.ds.map(function(t){ if (t.bien || !dg) { var vb = tinhG(String(t.x)); return vb == null ? null : { x: String(t.x), v: vb, bien: t.bien }; }
+    var nghiNgo = [];
+    var kq = uv.ds.map(function(t){ if (t.bien || !dg) { var xb = t.xs || String(t.x), vb = tinhG(xb); return vb == null || !/\d/.test(vb) ? null : { x: xb, v: vb, bien: t.bien }; }
       var z = thu(function(){ return M('soCao').nghiem(vao(dg), x, null, String(t.x - 1.5 * uv.h), String(t.x + 1.5 * uv.h), 40, 3000); });
       if (z == null) { var o0 = {}; o0[x] = '0'; if (Math.abs(t.x) <= 1.5 * uv.h && thu(function(){ return M('soCao').tinh(vao(dg), o0, 30); }) === '0') z = '0'; }
       if (z == null) { var lo3 = t.x - 1.5 * uv.h, hi3 = t.x + 1.5 * uv.h; for (var it = 0; it < 200; it++) { var u1 = lo3 + (hi3 - lo3) / 3, u2 = hi3 - (hi3 - lo3) / 3; if (m(u1) <= m(u2)) hi3 = u2; else lo3 = u1; } // điểm góc (f′ không xác định): tìm tam phân
         var zc = (lo3 + hi3) / 2, frc = phanSoGan(zc, 1000); z = frc && Math.abs(zc - frc[0] / frc[1]) < 1e-9 * Math.max(1, Math.abs(zc)) ? (frc[1] === 1 ? String(frc[0]) : frc[0] + '/' + frc[1]) : String(zc); }
-      var vz = tinhG(z); return vz == null ? null : { x: z, v: vz }; }).filter(Boolean);
+      var vz = tinhG(z); if (vz == null) nghiNgo.push(z); return vz == null ? null : { x: z, v: vz }; }).filter(Boolean);
+    /* cực tiểu mẫu hội tụ về điểm f không xác định (ln|x| trên [−1; 2], điểm 0 không rơi vào lưới mẫu): xét giới hạn một phía đúng tại đó */
+    for (var nn = 0; nn < nghiNgo.length; nn++) for (var sp = 0; sp < 2; sp++) { var phN = sp ? '-' : '+', zN = nghiNgo[nn], LN = thu(function(){ return M('chuoi').gioiHan(vaoG, x, zN, phN, 3000); }); if (LN && LN.loai === '-inf') return khongChan(zN, phN); }
     if (!kq.length && ghHH && ghHH.length) return khongDat(ghHH.sort(function(p, r){ return p.v - r.v; })[0]);
     if (!kq.length) throw new Error('Chưa tìm được cực trị một cách tin cậy.');
     kq.sort(function(p, r){ return +p.v - +r.v; }); var tot = kq[0], cung = [];
-    var nhoHon = ghHH && ghHH.filter(function(t){ return t.v <= +tot.v; }); if (nhoHon && nhoHon.length) return khongDat(nhoHon[0]);
+    /* Hàm đạt cực trị trên cả một đoạn (ví dụ |x − 2| + |x − 5| nhỏ nhất trên [2; 5]): gom các điểm mẫu liên tiếp cùng đạt giá trị tốt nhất thành đoạn,
+       tìm hai đầu mút bằng chia đôi, làm tròn về phân số p/q (q ≤ 1000) khi khớp, rồi kiểm lại bằng số chính xác cao 40 chữ số tại hai đầu mút và 5 điểm bên trong. */
+    var doan = (function(){ var tv = +tot.v; if (!isFinite(tv)) return [];
+      var lo = coDoan ? A : -R, hi = coDoan ? Bb : R, N = Math.min(200001, Math.max(20001, Math.ceil((hi - lo) * 200))), h = (hi - lo) / (N - 1), tol = 1e-12 * Math.max(1, Math.abs(tv));
+      var trong = function(z){ var v = m(z); return isFinite(v) && Math.abs(v - tv) <= tol; };
+      var bang = function(z){ var o = {}; o[x] = String(z); var d = thu(function(){ return M('soCao').tinh(vao('(' + g + ')-(' + tot.v + ')'), o, 40); }); return d != null && Math.abs(+d) <= 1e-30 * Math.max(1, Math.abs(tv)); };
+      var chot = function(z){ for (var q = 1; q <= 1000; q++) { var p = Math.round(z * q); if (Math.abs(z - p / q) < 1e-9 * Math.max(1, Math.abs(z))) { var t = q === 1 ? String(p) : p + '/' + q; return bang(t) ? t : null; } } return null; };
+      var ria = function(vIn, vOut){ for (var it = 0; it < 80; it++) { var c = (vIn + vOut) / 2; if (trong(c)) vIn = c; else vOut = c; } return vIn; };
+      var co = new Array(N), ra2 = [];
+      for (var k = 0; k < N; k++) co[k] = trong(lo + k * h);
+      for (k = 0; k < N && ra2.length < 3;) { if (!co[k]) { k++; continue; } var j = k; while (j + 1 < N && co[j + 1]) j++;
+        if (j - k >= 4) { var zL = k === 0 ? lo : ria(lo + k * h, lo + (k - 1) * h), zR = j === N - 1 ? hi : ria(lo + j * h, lo + (j + 1) * h), ok = true;
+          for (var t = 1; t <= 5 && ok; t++) ok = bang(zL + (zR - zL) * (2 * t - 1) / 10);
+          if (ok) { var mo = function(bien, z, d){ if (coDoan) return { s: String(bien === 'L' ? a : b).trim(), dong: true };
+                var gh = ghHH.filter(function(u){ return u.d === d && Math.abs(u.v - tv) <= tol; }); return gh.length ? { s: d === '−∞' ? '−∞' : '+∞', dong: false, vc: d } : { s: String(z), dong: true, moRong: true }; };
+            var L = k === 0 ? mo('L', zL, '−∞') : null, Rr = j === N - 1 ? mo('R', zR, '+∞') : null;
+            if (!L) { var cL = chot(zL); L = { s: cL || '≈ ' + catSo(String(zL), 10), dong: true }; }
+            if (!Rr) { var cR = chot(zR); Rr = { s: cR || '≈ ' + catSo(String(zR), 10), dong: true }; }
+            ra2.push({ zL: zL, zR: zR, L: L, R: Rr, h: h }); } }
+        k = j + 1; }
+      return ra2; })();
+    var nhoHon = ghHH && ghHH.filter(function(t){ return t.v <= +tot.v && !doan.some(function(d){ return d.L.vc === t.d || d.R.vc === t.d; }); }); if (nhoHon && nhoHon.length) return khongDat(nhoHon[0]);
     kq.forEach(function(t){ if (Math.abs(+t.v - +tot.v) <= 1e-30 * Math.max(1, Math.abs(+tot.v)) && cung.every(function(c){ return Math.abs(+c.x - +t.x) > 1e-20 * Math.max(1, Math.abs(+t.x)); })) cung.push(t); });
     var dep = function(t){ if (/^-?\d+\/\d+$/.test(t)) return t; if (Math.abs(+t) < 1e-30) return '0'; var fr = phanSoGan(+t, 1000); if (fr && Math.abs(+t - fr[0] / fr[1]) < 1e-30 * Math.max(1, Math.abs(+t))) return fr[1] === 1 ? String(fr[0]) : fr[0] + '/' + fr[1]; return '≈ ' + catSo(t, 20); };
+    if (doan.length) cung = cung.filter(function(t){ return !doan.some(function(d){ return +t.x >= d.zL - 2 * d.h && +t.x <= d.zR + 2 * d.h; }); });
+    var inDoan = doan.map(function(d){ var bo = function(t){ return t.replace(/^≈ /, '≈'); };
+      return x + ' ∈ ' + (d.L.dong ? '[' : '(') + bo(d.L.s) + '; ' + bo(d.R.s) + (d.R.dong ? ']' : ')'); });
+    var gan = doan.some(function(d){ return /^≈/.test(d.L.s) || /^≈/.test(d.R.s); }), rong = doan.some(function(d){ return d.L.moRong || d.R.moRong; });
     cung.sort(function(p, r){ return Math.abs(+p.x) - Math.abs(+r.x); }); var conNua = cung.length > 3 ? cung.length - 3 : 0; cung = cung.slice(0, 3);
     var xs = cung.map(function(t){ return dep(t.x); }), giaTri = lon && +tot.v !== 0 ? (String(tot.v)[0] === '-' ? String(tot.v).slice(1) : '-' + tot.v) : String(tot.v);
-    var dung = xs.every(function(t){ return t[0] !== '≈'; }), vDung = null;
-    if (dung) { vDung = thu(function(){ var e = f.replace(new RegExp('\\b' + x + '\\b', 'g'), '(' + xs[0] + ')'); return B.N('simplify(' + e + ')').toString(); }); if (vDung && /[a-z]|\d\.\d/i.test(vDung.replace(/\b(pi|e|sqrt|sin|cos|ln|log)\b/g, ''))) vDung = null; }
+    var diemDep = doan.length ? [doan[0].L, doan[0].R].filter(function(t){ return t.dong && !t.moRong && t.s[0] !== '≈'; }).map(function(t){ return t.s; })[0] : xs[0];
+    var dung = doan.length ? !!diemDep : xs.every(function(t){ return t[0] !== '≈'; }), vDung = null;
+    if (dung && doan.length) { var vk = thu(function(){ var o = {}; o[x] = diemDep; return M('soCao').tinh(vao(f), o, 40); }); if (vk == null) dung = false; }
+    if (dung) { vDung = thu(function(){ var e = f.replace(new RegExp('\\b' + x + '\\b', 'g'), '(' + diemDep + ')'); return B.N('simplify(' + e + ')').toString(); }); if (vDung && /[a-z]|\d\.\d/i.test(vDung.replace(/\b(pi|e|sqrt|sin|cos|ln|log)\b/g, ''))) vDung = null; }
+    if (vDung && doan.length) { var vk2 = thu(function(){ return M('soCao').tinh(vao('(' + vDung + ')-(' + vk + ')'), {}, 40); }); if (vk2 == null || Math.abs(+vk2) > 1e-30 * Math.max(1, Math.abs(+vk))) vDung = null; } // nerdamer có lúc rút gọn |3 − √2| sai dấu: kiểm lại bằng số
     var vIn = vDung || catSo(giaTri, 25), noi = xs.map(function(t){ return x + (t[0] === '≈' ? ' ' : ' = ') + t; }).join(' và ') + (conNua ? ' (và ít nhất ' + conNua + ' điểm khác trong vùng đã xét)' : '');
-    var ghi = 'Giá trị ' + ten + ' ' + (vDung ? '= ' : '≈ ') + vIn + ', đạt tại ' + noi + '. Cách tính: lấy mẫu ' + (coDoan ? 'trên đoạn [' + a + '; ' + b + '] (gồm hai đầu mút)' : 'trên [−' + R + '; ' + R + '], ' + ghiBien) + ', rồi giải f′(' + x + ') = 0 bằng số chính xác cao 40 chữ số quanh ' + kq.length + ' ứng viên tốt nhất.' + (coDoan ? '' : ' Đây là kết luận từ tính số: lấy mẫu không chứng minh được là ngoài vùng đã xét không còn điểm tốt hơn.');
+    if (doan.length) noi = 'mọi ' + inDoan.join(' và mọi ') + (noi ? ' và tại ' + noi : '');
+    var ghi = 'Giá trị ' + ten + ' ' + (vDung ? '= ' : '≈ ') + vIn + ', đạt tại ' + noi + '.' + (doan.length ? ' Hàm không đổi trên ' + (doan.length > 1 ? 'các đoạn' : 'đoạn') + ' này (đã kiểm bằng số chính xác cao 40 chữ số tại ' + (gan ? 'các điểm bên trong; đầu mút ghi ≈ là giá trị gần đúng' : 'hai đầu mút và các điểm bên trong') + ')' + (rong ? '; đoạn chạm biên vùng lấy mẫu nên có thể còn kéo dài ra ngoài' : '') + '.' : '') + ' Cách tính: lấy mẫu ' + (coDoan ? 'trên đoạn [' + a + '; ' + b + '] (gồm hai đầu mút)' : 'trên [−' + R + '; ' + R + '], ' + ghiBien) + ', rồi giải f′(' + x + ') = 0 bằng số chính xác cao 40 chữ số quanh ' + kq.length + ' ứng viên tốt nhất.' + (coDoan ? '' : ' Đây là kết luận từ tính số: lấy mẫu không chứng minh được là ngoài vùng đã xét không còn điểm tốt hơn.');
     return { s: (lon ? 'GTLN' : 'GTNN') + ' ' + (vDung ? '= ' : '≈ ') + vIn + ' tại ' + noi, d: catSo(giaTri, 25), ghi: ghi }; };
   H.rutgon = function(e){ var r = thu(function(){ return M('daiSo').rutGon(vao(e), { hanMs: 6000 }); });
     if (!r) throw new Error('rutgon(e): chưa rút gọn được biểu thức số này.'); return kq(r.s); };
+  /* bangnhau: khi lõi đại số chưa kết luận (báo cáo kiểm thử 15/12/2026):
+     (1) tìm phản ví dụ: thử các điểm thực, hai vế cùng xác định mà lệch nhau (kiểm lại bằng số 40 chữ số) thì kết luận khác nhau, kèm điểm đó (√(x²) và x lệch tại x = −2);
+     (2) hai vế là đa thức lượng giác một biến (sin, cos của k·x, k nguyên; cộng, nhân, lũy thừa nguyên dương) có bậc ≤ D: hiệu là đa thức lượng giác bậc ≤ D,
+         khác 0 thì có không quá 2D nghiệm trong một chu kì, nên trùng nhau tại 2D + 1 điểm của [0; 2π) là bằng nhau (sin 3x = 3sin x − 4sin³x). */
+  var bacLG = function(nd, x, dt){ if (!nd) return null; var t = nd.type, k, i, d; // dt: bậc đa thức theo x (không có hàm), mặc định: bậc đa thức lượng giác
+    if (t === 'ParenthesisNode') return bacLG(nd.content, x, dt);
+    if (t === 'ConstantNode') return isFinite(+nd.value) ? 0 : null;
+    if (t === 'SymbolNode') return nd.name === 'pi' ? 0 : dt && nd.name === x ? 1 : null;
+    if (t === 'FunctionNode') { if (dt === true) return null; var fn = nd.fn && nd.fn.name; if ((dt === 'h' ? (fn === 'sinh' || fn === 'cosh') : (fn === 'sin' || fn === 'cos')) && nd.args.length === 1) { var u = nd.args[0]; while (u.type === 'ParenthesisNode') u = u.content;
+        if (u.type === 'SymbolNode' && u.name === x) return 1;
+        if (u.type === 'OperatorNode' && u.op === '*' && u.args.length === 2 && u.args[0].type === 'ConstantNode' && u.args[1].type === 'SymbolNode' && u.args[1].name === x) { k = +u.args[0].value; return Number.isInteger(k) ? Math.abs(k) : null; }
+        if (u.type === 'OperatorNode' && u.op === '-' && u.args.length === 1 && u.args[0].type === 'SymbolNode' && u.args[0].name === x) return 1; }
+      return null; }
+    if (t === 'OperatorNode') { var as = nd.args.map(function(q){ return bacLG(q, x, dt); });
+      if (nd.op === '^') { if (as[0] == null) return null; var e = nd.args[1]; while (e.type === 'ParenthesisNode') e = e.content; k = e.type === 'ConstantNode' ? +e.value : NaN; return Number.isInteger(k) && k >= 0 && k <= 4000 ? as[0] * k : null; }
+      if (as.some(function(q){ return q == null; })) return null;
+      if (nd.op === '+' || nd.op === '-') return Math.max.apply(null, as);
+      if (nd.op === '*') { d = 0; for (i = 0; i < as.length; i++) d += as[i]; return d; }
+      if (nd.op === '/' && as[1] === 0) return as[0];
+      return null; }
+    return null; };
   H.bangnhau = function(a, b){ var r = thu(function(){ return M('daiSo').bangNhau(vao(a), vao(b), { hanMs: 6000 }); });
-    return { s: r === true ? 'Bằng nhau (đã chứng minh)' : r === false ? 'Khác nhau (đã chứng minh)' : 'Chưa kết luận được' }; };
+    if (r === true) return { s: 'Bằng nhau (đã chứng minh)' }; if (r === false) return { s: 'Khác nhau (đã chứng minh)' };
+    var vs = B.vars('(' + a + ')-(' + b + ')'), hieu = '(' + a + ')-(' + b + ')';
+    var tinh = function(e, o){ return thu(function(){ return M('soCao').tinh(vao(e), o, 40); }); };
+    if (vs.length >= 1 && vs.length <= 3) {
+      var T = [-2, 2, -0.5, 0.5, 3, -3, 1.7, -1.3, 0.3, 5, -7, 10];
+      for (var i = 0; i < T.length; i++) { var o = {}; vs.forEach(function(v, j){ o[v] = String(T[(i + 3 * j) % T.length]); });
+        var va = tinh(a, o), vb = tinh(b, o); if (va == null || vb == null || !isFinite(+va) || !isFinite(+vb)) continue;
+        var dh = tinh(hieu, o); if (dh == null) continue;
+        if (Math.abs(+dh) > 1e-20 * Math.max(1, Math.abs(+va), Math.abs(+vb))) { var tai = vs.map(function(v){ return v + ' = ' + o[v]; }).join(', ');
+          return { s: 'Khác nhau (phản ví dụ tại ' + tai + ')', ghi: 'Tại ' + tai + ': vế trái ≈ ' + catSo(va, 15) + ', vế phải ≈ ' + catSo(vb, 15) + ' (tính bằng số 40 chữ số). Hai vế không bằng nhau tại mọi điểm.' }; } } }
+    if (vs.length === 1) { var x = vs[0], D = null;
+      var pa = thu(function(){ return B.math.parse(vao(a).replace(/\bln\(/g, 'log(')); }), pb = thu(function(){ return B.math.parse(vao(b).replace(/\bln\(/g, 'log(')); }), dt = false;
+      if (pa && pb) { var da = bacLG(pa, x), db = bacLG(pb, x); if (da != null && db != null) D = Math.max(da, db);
+        else { da = bacLG(pa, x, true); db = bacLG(pb, x, true); if (da != null && db != null) { D = Math.max(da, db); dt = true; }
+          else { da = bacLG(pa, x, 'h'); db = bacLG(pb, x, 'h'); if (da != null && db != null && Math.max(da, db) <= 60) { D = Math.max(da, db); dt = 'h'; } } } } // 'h': sinh, cosh: đặt t = e^x thì hai vế là đa thức Laurent bậc ≤ D theo t
+      if (D != null && D >= 1 && D <= 300) { var n = dt === true ? D + 1 : 2 * D + 1, ok = true;
+        for (var j = 0; j < n && ok; j++) { var o2 = {}; o2[x] = dt === true ? String(j - Math.floor(D / 2) + 0.5) : dt === 'h' ? String(-1.0123457 + 2 * j / n) : String(0.1234567 + 2 * Math.PI * j / n); var p2 = tinh(a, o2), q2 = tinh(b, o2); if (p2 == null || q2 == null) { p2 = tinh('(' + a + ')+1', o2); q2 = tinh('(' + b + ')+1', o2); } if (p2 == null || q2 == null) { p2 = tinh('(' + a + ')+2', o2); q2 = tinh('(' + b + ')+2', o2); } // một vế bằng 0: dời cả hai vế; hiệu bằng 0 thì bộ số chính xác cao không trả (không có chữ số tin được), nên so hai vế
+          ok = p2 != null && q2 != null && thu(function(){ return B.math.bignumber(p2).minus(B.math.bignumber(q2)).abs().lte(B.math.bignumber('1e-30')); }) === true; }
+        if (ok && dt === 'h') return { s: 'Bằng nhau (đã chứng minh)', ghi: 'Đặt t = e^' + x + ' thì sinh, cosh thành (t ∓ 1/t)/2; nhân với t^' + D + ', hiệu hai vế là đa thức bậc ≤ ' + (2 * D) + ' theo t, nếu khác 0 có không quá ' + (2 * D) + ' nghiệm. Hiệu bằng 0 tại ' + n + ' giá trị phân biệt của t (kiểm bằng số 40 chữ số) nên hai vế bằng nhau với mọi ' + x + '.' };
+        if (ok && dt) return { s: 'Bằng nhau (đã chứng minh)', ghi: 'Hai vế là đa thức bậc ≤ ' + D + ' theo ' + x + '. Hiệu của chúng, nếu khác 0, có không quá ' + D + ' nghiệm; hiệu bằng 0 tại ' + n + ' điểm phân biệt nên hai vế bằng nhau với mọi ' + x + '.' };
+        if (ok) return { s: 'Bằng nhau (đã chứng minh)', ghi: 'Hai vế là đa thức lượng giác bậc ≤ ' + D + ' theo ' + x + '. Hiệu của chúng, nếu khác 0, có không quá ' + (2 * D) + ' nghiệm trong một chu kì; hiệu bằng 0 tại ' + n + ' điểm cách đều của [0; 2π) (kiểm bằng số 40 chữ số) nên hai vế bằng nhau với mọi ' + x + '.' }; } }
+    return { s: 'Chưa kết luận được' }; };
 
   /* ---- sau khi lõi cũ tính xong một biểu thức: thử dạng gọn hơn đã chứng minh (căn lồng, lượng giác tại bội của π), nguyên hàm hữu tỉ ---- */
   H.__sau = function(s, o){
@@ -1014,6 +1230,7 @@ function loiManhGan(B){
     ilaplace: function(a){ var s = M('viPhan').laplaceNguoc(chuan(a[0] || ''), (a[1] || 's').trim(), (a[2] || 't').trim(), 8000);
       if (s == null) throw new Error('Chưa tính được biến đổi Laplace ngược của hàm này.'); return { s: s, tex: /dirac|heaviside/.test(s) ? null : thu(function(){ return B.tx(ra(s)); }), d: null }; }
   };
+  var NC = loiNangCao(B, { M: M, thu: thu }); for (var kNC in NC.lenh) THO[kNC] = NC.lenh[kNC]; THO.giaivp = NC.bocGiaivp(THO.giaivp);
   THO.ode = THO.giaivp; THO.ptvp = THO.giaivp; THO.laplacenguoc = THO.ilaplace; THO.dv = THO.donvi; THO.convert = THO.doi;
   H.__truoc = function(src){ var c = tach(src); if (!c || !THO[c.ten]) return null; return THO[c.ten](c.ds); };
   return { M: M, lenh: Object.keys(THO) };

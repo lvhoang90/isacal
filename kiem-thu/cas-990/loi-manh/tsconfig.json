@@ -1,0 +1,15 @@
+{
+  "//": "Kiểm kiểu dần dần bằng JSDoc: chỉ các tệp có trong files (đầu tệp ghi // @ts-check). Chạy: npx -p typescript@5 tsc -p kiem-thu/cas-990/loi-manh",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2020",
+    "lib": ["es2020"],
+    "types": [],
+    "strict": false,
+    "noImplicitThis": true,
+    "skipLibCheck": true
+  },
+  "files": ["moi-truong.d.ts", "nang-cao.js"]
+}

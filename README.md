@@ -39,11 +39,17 @@ The ISACAL question banks (`ngan-hang/`) and the public question library pages a
 | `index.html` | Main application (interface, calculator models, ISACAL CAS core) |
 | `mod/` | Modules loaded on demand: ISACAL strong core, handbook, 3D graphs, fx-9860GIII, classes, practice, study suggestions (`goi-y.js`), chemical equation balancer (`can-bang-hoa.js`), link and QR sharing (`chia-se.js`), SymPy bridge (`loi-sympy.py`) |
 | `kiem-thu/cas-990/loi-manh/` | **Source code** of `mod/loi-manh.js` and its test suite. `node dong-goi.js` rebuilds `mod/loi-manh.js`; run each `*.test.js` with `node` to test |
+| `kiem-thu/cas-990/` | `bai-bay.js`: 189 hard ISACAL 990 problems with answers checked against mpmath/SymPy (`node kiem-thu/cas-990/bai-bay.js`) |
+| `kiem-thu/thiet-bi/` | Browser interface tests (Playwright, Chromium) |
 | `vendor/` | Third-party libraries (nerdamer, math.js, Compute Engine) with their licences |
 | `i18n/` | Interface translations |
 | `*.html` (except `index.html`), `en/`, `anh-isacal-990/` | Introduction and guide pages (Vietnamese and English) |
 | `tao_*.py` | Generators for the introduction and guide pages and `sitemap.xml` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installable web app, works offline |
+
+## Automated tests
+
+`.github/workflows/kiem-thu.yml` runs on every push to `main` and every pull request: checks that `mod/loi-manh.js` is exactly the build of its source files, type-checks the JSDoc-annotated modules (`tsc -p kiem-thu/cas-990/loi-manh`), runs every core module test, the 189 hard problems and two interface tests. A fuller run, with all interface tests, runs nightly.
 
 File and identifier names are in Vietnamese (for example *loi-manh* = strong core, *kiem-thu* = tests, *tao* = generate).
 

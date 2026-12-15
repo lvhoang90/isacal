@@ -1,0 +1,93 @@
+# Kiểm thử tự động ISA Calculator / ISACAL 990
+# - Mỗi lần đẩy mã lên main hoặc mở pull request: bộ nhanh (gói lõi khớp tệp nguồn, kiểm kiểu, kiểm thử từng mô-đun lõi,
+#   189 bài khó của ISACAL 990, hai kịch bản giao diện trên Chromium).
+# - Hằng đêm (và khi bấm Run workflow): bộ đầy đủ, thêm các kịch bản giao diện còn lại.
+name: Kiểm thử
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 19 * * *'   # 02:17 giờ Việt Nam
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# shell: bash bật pipefail, nên lệnh kiểm thử trượt (mã thoát ≠ 0) vẫn làm bước thất bại dù có | tail phía sau
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: kiem-thu-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  nhanh:
+    name: Bộ nhanh
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gói mod/loi-manh.js khớp các tệp nguồn
+        run: node kiem-thu/cas-990/loi-manh/dong-goi.js --kiem
+      - name: Kiểm kiểu (JSDoc, TypeScript)
+        run: npx --yes -p typescript@5.9.3 tsc -p kiem-thu/cas-990/loi-manh
+      - name: Kiểm thử từng mô-đun lõi
+        run: |
+          set -e
+          for f in kiem-thu/cas-990/loi-manh/*.test.js; do
+            echo "::group::$f"; node "$f" | tail -3; echo "::endgroup::"
+          done
+      - name: 189 bài khó của ISACAL 990
+        run: node kiem-thu/cas-990/bai-bay.js | grep -v '^ĐẠT'
+      - name: Cài Chromium cho Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Giao diện (máy Casio, chế độ Đơn giản)
+        run: |
+          set -e
+          for t in casio-bay che-do-don-gian; do
+            echo "::group::$t"; node kiem-thu/thiet-bi/$t.js | grep -E 'TRƯỢT|TỔNG|Kết quả|đạt' | tail -5; echo "::endgroup::"
+          done
+
+  day-du:
+    name: Bộ đầy đủ
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gói lõi, kiểm kiểu
+        run: |
+          node kiem-thu/cas-990/loi-manh/dong-goi.js --kiem
+          npx --yes -p typescript@5.9.3 tsc -p kiem-thu/cas-990/loi-manh
+      - name: Kiểm thử từng mô-đun lõi
+        run: |
+          set -e
+          for f in kiem-thu/cas-990/loi-manh/*.test.js; do echo "::group::$f"; node "$f" | tail -3; echo "::endgroup::"; done
+      - name: 189 bài khó của ISACAL 990
+        run: node kiem-thu/cas-990/bai-bay.js | grep -v '^ĐẠT'
+      - name: Cài Chromium cho Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Toàn bộ kịch bản giao diện
+        run: |
+          loi=0
+          for t in casio-bay che-do-don-gian nghiem-phuc dot1-gop-y dot2-thanh-ket-qua buoc-giai chia-se hai-ben bo-cuc-3-cot dien-thoai; do
+            echo "::group::$t"
+            if node kiem-thu/thiet-bi/$t.js > /tmp/$t.txt 2>&1; then tail -2 /tmp/$t.txt; else loi=1; grep -E 'TRƯỢT' /tmp/$t.txt; tail -3 /tmp/$t.txt; echo "::error::$t có ca trượt"; fi
+            echo "::endgroup::"
+          done
+          exit $loi

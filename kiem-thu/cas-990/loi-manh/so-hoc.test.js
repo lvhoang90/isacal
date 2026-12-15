@@ -195,7 +195,8 @@ DS.pt.forEach(function(c){
   ca('phanTich ' + (c[0].length > 45 ? c[0].slice(0, 20) + '…(' + c[0].length + ' chữ số)' : c[0]), function(){ return dangPt(L.phanTich(c[0])); }, c[1], 8000);
 });
 // 14/12/2026 (vòng 5, V5-48): nửa nguyên tố 56 chữ số, hai thừa số 27 và 29 chữ số, đi đường SIQS (đo ~6–7 giây)
-ca('phanTich nửa nguyên tố 56 chữ số (V5-48, SIQS)', function(){ return dangPt(L.phanTich('22217629616350257739211035155581856870514396230428519599')); },
+// 15/12/2026: máy chậm hơn (máy CI, máy ảo đang bận) đo được 10,5 giây, vượt hạn mặc định 8 giây nên ca này đặt hạn 30 giây: ca kiểm đúng sai, không kiểm tốc độ
+ca('phanTich nửa nguyên tố 56 chữ số (V5-48, SIQS)', function(){ return dangPt(L.phanTich('22217629616350257739211035155581856870514396230428519599', 30000)); },
   [['377563754640282937034786383', 1], ['58844709915329939339631541153', 1]], 12000);
 ca('phanTich nhận Number và BigInt', function(){ return JSON.stringify(dangPt(L.phanTich(360))) + JSON.stringify(dangPt(L.phanTich(2n ** 20n * 81n))); },
   '[["2",3],["3",2],["5",1]][["2",20],["3",4]]');

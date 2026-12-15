@@ -39,11 +39,17 @@ Ngân hàng câu hỏi ISACAL (`ngan-hang/`) và các trang thư viện câu h�
 | `index.html` | Ứng dụng chính (giao diện, các mẫu máy, lõi CAS của ISACAL) |
 | `mod/` | Mô-đun nạp khi cần: lõi mạnh ISACAL, cẩm nang, đồ thị 3D, fx-9860GIII, lớp học, luyện tập, gợi ý bài học (`goi-y.js`), cân bằng phương trình hóa học (`can-bang-hoa.js`), chia sẻ bằng liên kết và mã QR (`chia-se.js`), cầu nối SymPy (`loi-sympy.py`) |
 | `kiem-thu/cas-990/loi-manh/` | **Mã nguồn** của `mod/loi-manh.js` và bộ kiểm thử. `node dong-goi.js` đóng gói lại thành `mod/loi-manh.js`; chạy từng `*.test.js` bằng `node` để kiểm thử |
+| `kiem-thu/cas-990/` | `bai-bay.js`: 189 bài khó của ISACAL 990, đáp án đối chiếu mpmath/SymPy (`node kiem-thu/cas-990/bai-bay.js`) |
+| `kiem-thu/thiet-bi/` | Kiểm thử giao diện trên trình duyệt (Playwright, Chromium) |
 | `vendor/` | Thư viện bên thứ ba (nerdamer, math.js, Compute Engine) kèm giấy phép |
 | `i18n/` | Bản dịch giao diện |
 | `*.html` (trừ `index.html`), `en/`, `anh-isacal-990/` | Trang giới thiệu, hướng dẫn (tiếng Việt và tiếng Anh) |
 | `tao_*.py` | Công cụ sinh các trang giới thiệu, hướng dẫn và `sitemap.xml` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Ứng dụng web cài được, chạy khi mất mạng |
+
+## Kiểm thử tự động
+
+`.github/workflows/kiem-thu.yml` chạy mỗi lần đẩy mã lên `main` và mỗi pull request: kiểm `mod/loi-manh.js` đúng là bản đóng gói từ các tệp nguồn, kiểm kiểu các mô-đun có chú thích JSDoc (`tsc -p kiem-thu/cas-990/loi-manh`), chạy kiểm thử từng mô-đun lõi, 189 bài khó và hai kịch bản giao diện. Bộ đầy đủ (thêm mọi kịch bản giao diện) chạy hằng đêm.
 
 ## Ủng hộ
 

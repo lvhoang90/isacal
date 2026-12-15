@@ -12140,6 +12140,8 @@ function loiDaoDong(math, SC){
 }
 
 /* ===== nang-cao.js ===== */
+// @ts-check
+// Copyright (C) 2026 Lương Việt Hoàng. SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * nang-cao.js — LỆNH NÂNG CAO cho ISACAL 990 (15/12/2026, thầy giao: "làm các lệnh ptvp, grad, curl, hessian, rref, expm, groebner đầy đủ").
  *  - Giải tích vectơ: grad, div, curl, laplacian, jacobian, hessian; cực trị hàm nhiều biến: cuctri.
@@ -12152,10 +12154,55 @@ function loiDaoDong(math, SC){
  * loiNangCao(B, T): B = các hàm của casCore ({H, nerdamer, math, tx, split, vars, norm}); T = tiện ích của gan.js ({M, thu}).
  * Trả về { lenh: {ten: hàm(mảng đối số thô) → kết quả | null}, boc: {giaivp: hàm bọc lệnh giaivp cũ} }.
  */
+/* ---- Kiểu dữ liệu (JSDoc, kiểm bằng TypeScript: npx tsc -p kiem-thu/cas-990/loi-manh) ----
+ * Kiểu chỉ là chú thích: tệp vẫn là JavaScript thuần, đóng gói và chạy như cũ. */
+/**
+ * Các hàm của casCore mà mô-đun dùng.
+ * @typedef {object} CasCore
+ * @property {any} H                         bảng lệnh của casCore (H.sum, H.tp, H.N…)
+ * @property {any} nerdamer                  thư viện nerdamer 2.1.0
+ * @property {any} math                      thư viện mathjs 15.3.0
+ * @property {(s: string) => string} tx      đổi biểu thức sang TeX
+ * @property {(s: string) => string[]} split tách đối số theo dấu phẩy cấp ngoài cùng
+ * @property {(s: string) => string[]} vars  các biến tự do của biểu thức
+ * @property {(s: string) => string} [norm]  cú pháp người dùng → cú pháp nội bộ (ln → log, log → log10)
+ */
+/**
+ * Tiện ích của gan.js.
+ * @typedef {object} TienIch
+ * @property {(ten: string) => any} M                       lấy mô-đun lõi mạnh theo tên ('soHoc', 'soCao', 'daThuc', 'viPhan'…)
+ * @property {<R>(f: () => R) => (R | null)} thu            chạy f, lỗi thì trả null
+ */
+/**
+ * Kết quả một lệnh, như casCore hiển thị.
+ * @typedef {object} KetQua
+ * @property {string} s              kết quả dạng chữ
+ * @property {string | null} [d]     giá trị thập phân (nếu có)
+ * @property {string | null} [tex]   dạng TeX (nếu có)
+ * @property {string} [ghi]          ghi chú, cách tính
+ * @property {string} [note]
+ */
+/** Lệnh nâng cao: nhận mảng đối số thô (chuỗi), trả kết quả; null = không nhận, để lệnh cũ xử lý.
+ * @typedef {(a: string[]) => (KetQua | null)} Lenh */
+/** Lỗi báo thẳng cho người dùng (không rơi về đường tính khác).
+ * @typedef {Error & {nem?: boolean}} LoiNem */
+/** Phân số đúng: tử n, mẫu d > 0, tối giản.
+ * @typedef {{n: bigint, d: bigint}} PhanSo */
+/** So sánh hai bộ số mũ (thứ tự đơn thức lex, grlex, grevlex): dương nếu a lớn hơn.
+ * @typedef {(a: number[], b: number[]) => number} ThuTu */
+/** Hệ phương trình vi phân bậc nhất Y' = F(x, Y).
+ * @typedef {(x: number, Y: number[]) => number[]} HamVP */
+
+/**
+ * @param {CasCore} B
+ * @param {TienIch} T
+ * @returns {{lenh: Object<string, Lenh>, bocGiaivp: (cu: Lenh) => Lenh, _noi: object}}
+ */
 function loiNangCao(B, T){
 'use strict';
 const ner = B.nerdamer, math = B.math, thu = T.thu;
-const LOI = m => { const e = new Error(m); e.nem = true; return e; };
+/** @param {string} m @returns {LoiNem} */
+const LOI = m => { const e = /** @type {LoiNem} */ (new Error(m)); e.nem = true; return e; };
 const chuan = t => String(t).replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, 'pi');
 const nm = t => { const s = chuan(t).trim(); return B.norm ? B.norm(s) : s; };     // cú pháp người dùng → cú pháp nerdamer (log = ln)
 const TT = 'xyztwuv';
@@ -12171,6 +12218,8 @@ function chuoiMT(M){ return 'matrix(' + M.map(r => '[' + r.join(', ') + ']').joi
 function kqMat(M, ghi){ const t = M.map(r => r.map(tex)); return { s: chuoiMT(M), tex: t.every(r => r.every(Boolean)) ? '\\begin{bmatrix}' + t.map(r => r.join('&')).join('\\\\') + '\\end{bmatrix}' : null, d: null, ghi: ghi || '' }; }
 
 /* ---------- tính giá trị số, so sánh hai biểu thức bằng số ---------- */
+/** Giá trị số của biểu thức (mathjs) với bảng giá trị biến sc; không tính được thì null.
+ * @param {string} s @param {object} [sc] bảng giá trị biến @returns {number | null} */
 function giaTri(s, sc){
   let v = thu(() => math.evaluate(String(s).replace(/\babs\(/g, 'abs('), Object.assign({}, sc)));
   if (typeof v === 'number') return isFinite(v) ? v : null;
@@ -12234,6 +12283,7 @@ function hessian(a){ if (!a.length) throw LOI('Cú pháp: hessian(f, [x, y]).');
  * 2. ĐA THỨC NHIỀU BIẾN TRÊN Q, CƠ SỞ GRÖBNER
  * ===================================================================================== */
 const ucln = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { const t = a % b; a = b; b = t; } return a; };
+/** @param {bigint | number | string} n @param {bigint | number | string} [d] @returns {PhanSo} */
 function q(n, d){ n = BigInt(n); d = d === undefined ? 1n : BigInt(d); if (d === 0n) throw LOI('Chia cho 0.'); if (d < 0n) { n = -n; d = -d; } const g = ucln(n, d) || 1n; return { n: n / g, d: d / g }; }
 const Q0 = q(0), Q1 = q(1);
 const qc = (x, y) => q(x.n * y.d + y.n * x.d, x.d * y.d), qt = (x, y) => q(x.n * y.d - y.n * x.d, x.d * y.d);
@@ -12242,7 +12292,9 @@ const q0 = x => x.n === 0n, qs = x => x.d === 1n ? String(x.n) : x.n + '/' + x.d
 function qTuSo(t){ const m = /^(\d+)(?:\.(\d+))?$/.exec(t); if (!m) return null; const tp = m[2] || ''; return q(BigInt(m[1] + tp), 10n ** BigInt(tp.length)); }
 
 /* đa thức: Map khóa "e1,e2,…" → phân số */
-function DT(n){ this.n = n; this.t = new Map(); }
+/** Đa thức n biến hệ số hữu tỉ: Map khóa "e1,e2,…" (số mũ) → phân số.
+ * @constructor @param {number} n */
+function DT(n){ /** @type {number} */ this.n = n; /** @type {Map<string, PhanSo>} */ this.t = new Map(); }
 const dtHang = (n, c) => { const p = new DT(n); if (!q0(c)) p.t.set(Array(n).fill(0).join(','), c); return p; };
 function dtBien(n, i){ const p = new DT(n), e = Array(n).fill(0); e[i] = 1; p.t.set(e.join(','), Q1); return p; }
 function dtCong(a, b, dau){ const p = new DT(a.n); a.t.forEach((c, k) => p.t.set(k, c)); b.t.forEach((c, k) => { const v = p.t.has(k) ? (dau < 0 ? qt(p.t.get(k), c) : qc(p.t.get(k), c)) : (dau < 0 ? qa(c) : c); if (q0(v)) p.t.delete(k); else p.t.set(k, v); }); return p; }
@@ -12252,6 +12304,8 @@ const dtLa0 = a => a.t.size === 0;
 function dtHangSo(a){ if (dtLa0(a)) return Q0; if (a.t.size !== 1) return null; const [k, c] = [...a.t][0]; return /^0(,0)*$/.test(k) ? c : null; }
 
 /* đọc đa thức theo danh sách biến; ký hiệu khác ngoài danh sách thì báo (không đoán là tham số) */
+/** Đọc đa thức (chuỗi) theo danh sách biến vs; không phải đa thức hữu tỉ thì ném lỗi.
+ * @param {string} src @param {string[]} vs @returns {DT} */
 function docDT(src, vs){
   let s = chuan(src).replace(/\s+/g, ''); const qe = s.split('='); if (qe.length > 2) throw LOI('Mỗi phần tử chỉ được một dấu =: ' + src);
   if (qe.length === 2) s = '(' + qe[0] + ')-(' + qe[1] + ')';
@@ -12276,6 +12330,7 @@ function docDT(src, vs){
 function bienDT(src){ return sapBien([...new Set((chuan(src).match(/[A-Za-z_]\w*/g) || []))]); }
 
 /* thứ tự đơn thức */
+/** @type {{lex: ThuTu, grlex: ThuTu, grevlex: ThuTu}} */
 const THU_TU = {
   lex: (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; },
   grlex: (a, b) => { const s = a.reduce((x, y) => x + y, 0) - b.reduce((x, y) => x + y, 0); return s || THU_TU.lex(a, b); },
@@ -12285,6 +12340,8 @@ const THU_TU = {
 function sap(p, cmp){ return [...p.t].map(([k, c]) => [k.split(',').map(Number), c]).sort((x, y) => cmp(y[0], x[0])); }
 function tuMang(ds, n){ const p = new DT(n); ds.forEach(([e, c]) => { if (!q0(c)) p.t.set(e.join(','), c); }); return p; }
 const chia = (a, b) => a.every((x, i) => x >= b[i]);
+/** Cơ sở Gröbner rút gọn, monic (Buchberger, tiêu chuẩn nguyên tố cùng nhau); quá hạn thời gian han (ms) thì ném lỗi.
+ * @param {DT[]} F @param {number} n @param {ThuTu} cmp @param {number} han @returns {DT[]} */
 function grobner(F, n, cmp, han){
   const L = p => sap(p, cmp)[0];
   const monic = p => { const l = L(p), c = qch(Q1, l[1]); const r = new DT(n); p.t.forEach((v, k) => r.t.set(k, qx(v, c))); return r; };
@@ -12365,6 +12422,9 @@ function daThucKhu(F, vs, i, han){ const n = vs.length, thuTu = vs.filter((_, k)
   return { hs: hs }; }
 /* giải hệ đa thức (hữu hạn nghiệm) trên R: mỗi tọa độ của một nghiệm là nghiệm của đa thức khử theo biến đó, nên lấy mọi tổ hợp
  * nghiệm thực của các đa thức khử rồi giữ tổ hợp thỏa cả hệ (thế lại bằng số). Trả {vo} | {voSo, G} | {nghiem: [[số…]…], khu: [hệ số…]}. */
+/** Nghiệm thực của hệ đa thức F = 0 (hữu hạn nghiệm): đa thức khử từng biến, nghiệm số, lọc theo phần dư.
+ * @param {DT[]} F @param {string[]} vs @param {number} han
+ * @returns {{vo?: boolean, voSo?: boolean, G?: DT[], nghiem?: number[][], khu?: PhanSo[][]}} */
 function giaiHeDT(F, vs, han){ const n = vs.length, khu = [], R = [];
   for (let i = 0; i < n; i++) { const k = daThucKhu(F, vs, i, han); if (k.vo) return { vo: true }; if (k.voSo) return { voSo: true, G: grobner(F, n, THU_TU.lex, han) }; khu.push(k.hs); R.push(nghiemThucQ(k.hs)); }
   const thoa = pt => F.every(g => { let s = 0, to = 0; g.t.forEach((c, k) => { const e = k.split(',').map(Number); let m = qso(c); e.forEach((x, i) => { m *= pt[i] ** x; }); s += m; to += Math.abs(m); }); return Math.abs(s) <= 1e-9 * to; });
@@ -12395,7 +12455,7 @@ function cuctri(a){ if (!a.length) throw LOI('Cú pháp: cuctri(f, [x, y]), ví 
     if (r.voSo) throw LOI('Hệ ∇f = 0 có vô số nghiệm (tập điểm dừng là đường hoặc mặt), nên không liệt kê được từng điểm. Cơ sở Gröbner của ∇f: [' + r.G.map(p => inDT(p, vs, THU_TU.lex)).join(', ') + '].');
     const E = r.khu.map(toaDoDung);
     diem = r.nghiem.map(p => p.map((x, i) => { let dung = null;
-      if (E[i]) { let best = null, kc = Infinity; E[i].forEach(e => { const v = typeof e.so === 'string' ? +e.so : (e.so && Math.abs(+e.so.im) < 1e-12 ? +e.so.re : NaN); if (isFinite(v) && Math.abs(v - x) < kc) { kc = Math.abs(v - x); best = e; } });
+      if (E[i]) { let best = /** @type {{s: string, so: any} | null} */ (null), kc = Infinity; E[i].forEach(e => { const v = typeof e.so === 'string' ? +e.so : (e.so && Math.abs(+e.so.im) < 1e-12 ? +e.so.re : NaN); if (isFinite(v) && Math.abs(v - x) < kc) { kc = Math.abs(v - x); best = e; } });
         if (best && kc < 1e-7 * Math.max(1, Math.abs(x))) dung = String(best.s).replace(/\bln\(/g, 'log('); }
       return { so: x, s: dung }; }));
     cach = 'Giải ∇f = 0 bằng cơ sở Gröbner' + (gP.some((t, i) => t !== g[i]) ? ' (sau khi bỏ thừa số mũ e^(…) luôn dương)' : '') + ': đủ mọi điểm dừng thực.';
@@ -12439,6 +12499,8 @@ function cuctri(a){ if (!a.length) throw LOI('Cú pháp: cuctri(f, [x, y]), ví 
 /* =====================================================================================
  * 4. MA TRẬN: expm, pinv, svd
  * ===================================================================================== */
+/** Đọc ma trận matrix([..], [..]) hoặc [[..], [..]] thành mảng phần tử (chuỗi); không phải ma trận thì null.
+ * @param {string} t @returns {string[][] | null} */
 function docMT(t){ t = chuan(t).trim(); let m = /^matrix\(([\s\S]*)\)$/.exec(t), hang;
   if (m) hang = B.split(m[1]).map(r => dsTu(r)); else { const l = dsTu(t); hang = l && l.every(r => /^\[/.test(r)) ? l.map(r => dsTu(r)) : null; }
   if (!hang || !hang.length || hang.some(r => !r || r.length !== hang[0].length)) return null; return hang; }
@@ -12519,7 +12581,7 @@ function canGon(t){ if (!/^\d+$/.test(t)) return 'sqrt(' + t + ')'; let n = BigI
 /* SVD bằng phép quay Jacobi một phía (số); giá trị kỳ dị đúng = căn các trị riêng của AᵀA khi tính được */
 function svd(a){ const A = docMT(a[0] || ''); if (!A) throw LOI('Cú pháp: svd(matrix([1, 2], [3, 4])).');
   const An = A.map(r => r.map(v => giaTri(nm(v), {}))); if (An.some(r => r.some(v => v == null))) throw LOI('svd cần các phần tử là số.');
-  const m = An.length, n = An[0].length; let U = An.map(r => r.slice()), V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 1 : 0));
+  const m = An.length, n = An[0].length; let U = An.map(r => r.slice()), V = /** @type {number[][]} */ (Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 1 : 0)));
   for (let vong = 0; vong < 100; vong++) { let quay = 0;
     for (let p = 0; p < n - 1; p++) for (let r = p + 1; r < n; r++) { let al = 0, be = 0, ga = 0; for (let i = 0; i < m; i++) { al += U[i][p] ** 2; be += U[i][r] ** 2; ga += U[i][p] * U[i][r]; }
       if (Math.abs(ga) <= 1e-15 * Math.sqrt(al * be) || ga === 0) continue; quay++;
@@ -12589,6 +12651,9 @@ function haCap(eq, y, x, cu){ const caps = capVP(eq, y); if (!caps.length) retur
     return { s: s, d: null, ghi: 'Hạ cấp: phương trình không chứa ' + x + ', đặt p(' + y + ') = ' + y + "', " + y + "'' = p·dp/d" + y + ' được ' + r.s.replace(/\bC9(\d)\b/g, 'C$1') + '; giải tiếp ' + y + "' = p(" + y + ') (' + (r2.ghi || '') + ').' + (Y ? ' Đã thế lại kiểm.' : ' Mỗi bước đã được mô-đun phương trình vi phân tự kiểm.') + them }; }
   return null; }
 /* giải số bài toán giá trị đầu cấp n: y^(n) = F(x, y, y', …); Dormand–Prince 5(4), sai số tương đối tol */
+/** Dormand–Prince 5(4) bước thích nghi, tích phân từ x0 tới X với sai số tương đối tol.
+ * @param {HamVP} Fn @param {number} x0 @param {number[]} Y0 @param {number} X @param {number} tol
+ * @returns {{Y?: number[], loi?: string, x?: number} | null}  Y: kết quả; loi 'nổ' tại x: nghiệm không kéo dài được */
 function dopri(Fn, x0, Y0, X, tol){ const c = [0, 1 / 5, 3 / 10, 4 / 5, 8 / 9, 1, 1],
     A = [[], [1 / 5], [3 / 40, 9 / 40], [44 / 45, -56 / 15, 32 / 9], [19372 / 6561, -25360 / 2187, 64448 / 6561, -212 / 729], [9017 / 3168, -355 / 33, 46732 / 5247, 49 / 176, -5103 / 18656], [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84]],
     b5 = [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84, 0], b4 = [5179 / 57600, 0, 7571 / 16695, 393 / 640, -92097 / 339200, 187 / 2100, 1 / 40];
@@ -12622,6 +12687,8 @@ function giaiSoVP(eq, y, x, dk, dich){ const caps = capVP(eq, y); if (!caps.leng
   const v = String(+v2.toPrecision(cs));
   return { s: y + '(' + (+X.toPrecision(10)) + ') ≈ ' + v, d: v, note: 'số',
     ghi: 'Chưa tìm được nghiệm dạng đóng, nên giải số bài toán giá trị đầu bằng Runge–Kutta Dormand–Prince 5(4) bước thích nghi; ' + cs + ' chữ số có nghĩa (so hai lần giải với sai số 10⁻¹¹ và 10⁻¹⁴). Bảng giá trị: ' + bang.join('; ') + '. Muốn giá trị tại điểm khác: thêm ' + x + ' = giá trị, ví dụ giaivp(' + eq + ', …, ' + x + ' = 2).' }; }
+/** Bọc lệnh giaivp cũ: thêm hạ cấp, điều kiện đầu đúng, giải số và đối chiếu số.
+ * @param {Lenh} cu @returns {Lenh} */
 function bocGiaivp(cu){ return function(a){ if (!a.length) return cu(a);
     const ten = [], dk = []; let dich = null, dichS = null; for (let i = 1; i < a.length; i++) { const t = a[i].trim(); if (!/=/.test(t)) ten.push(t); else dk.push(t); }
     const y = ten[0] || 'y', x = ten[1] || 'x';
@@ -12665,6 +12732,7 @@ return {
   _noi: { grobner: grobner, docDT: docDT, giaiHeDT: giaiHeDT, dopri: dopri, expmSo: expmSo }
 };
 }
+
 /* ===== gan.js ===== */
 // Copyright (C) 2026 Lương Việt Hoàng. SPDX-License-Identifier: GPL-3.0-or-later
 /*
