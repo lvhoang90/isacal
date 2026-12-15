@@ -136,7 +136,7 @@ const BM=(()=>{
   function open(id){if(window.ISA_KHOA&&ISA_KHOA.cam&&ISA_KHOA.cam('lg'))return;if(!box)make();box.hidden=false;document.querySelectorAll('#bmtog').forEach(b=>b.classList.add('on'));
     if(mini)mini.hidden=true;datCho();requestAnimationFrame(()=>requestAnimationFrame(datCho));const d=id&&byId(id);if(d){loc={cd:'',may:'',q:''};box.querySelector('#bmq').value=''}ve();
     if(d){const c=document.getElementById('bm-'+d.id);if(c){c.scrollIntoView({block:'start'});c.classList.add('bmhi');setTimeout(()=>c.classList.remove('bmhi'),2500)}}
-    else if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{const q=box&&box.querySelector('#bmq');if(q&&!box.hidden)q.focus({preventScroll:true})},30)}
+    else if(!window.ISA_TUMO&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{const q=box&&box.querySelector('#bmq');if(q&&!box.hidden)q.focus({preventScroll:true})},30)}
   function datCho(){if(!box||box.hidden)return;const st=box.style,B=document.body;st.left=st.width=st.right=st.top='';
     if(B.classList.contains('one')||box.classList.contains('dgdk')||box.classList.contains('dgmax'))return;
     /* chế độ Chuyên nghiệp: khung bắt đầu dưới ribbon để nút Bấm máy vẫn bấm được (bật/tắt) */

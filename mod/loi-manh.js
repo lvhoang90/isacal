@@ -12765,6 +12765,17 @@ function loiManhGan(B){
   /* ---- N(e, n): n chữ số, tự tăng độ chính xác đến khi hai lần tính khớp ---- */
   /* N(e, d) với độ chính xác làm việc thích ứng (15/12/2026): số mũ lớn trong biểu thức (1 + 10^(−80))^(10^80) cần nhiều chữ số hơn d;
      tính ở p rồi ở 2p + 20, tăng gấp đôi đến khi d chữ số đầu ổn định (giới hạn 6000 chữ số, 9 giây) */
+  /* ζ(s), s nguyên ≥ 2, với P chữ số (báo cáo kiểm thử: N(zeta(3), 20) ra 1.2020569202…, sai từ chữ số thứ 8, vì bộ số chính xác cao không có zeta
+     nên rơi về đường tính cũ). Thuật toán Borwein (1991) cho η(s) = Σ (−1)^(k)/(k+1)^s trên số nguyên lớn: sai số < 3/(3 + √8)ⁿ, n ≈ 1,31·P;
+     rồi ζ(s) = η(s)·2^(s−1)/(2^(s−1) − 1). Đã đối chiếu ζ(3), ζ(5) với hằng số lưu sẵn 162 chữ số. */
+  function zetaChuoi(sm, P){ var n = Math.ceil(1.31 * (P + 12)) + 10, G = P + 25, SC = BigInt(10) ** BigInt(G), t = BigInt(1), tong = BigInt(1), d = [tong], i, k;
+    for (i = 0; i < n; i++) { t = t * BigInt(2) * BigInt(n + i) * BigInt(n - i) / (BigInt(i + 1) * BigInt(2 * i + 1)); tong += t; d.push(tong); }
+    var dn = d[n], S = BigInt(0); for (k = 0; k < n; k++) { var tg = (d[k] - dn) * SC / (BigInt(k + 1) ** BigInt(sm)); S += k % 2 ? -tg : tg; }
+    var p2 = BigInt(2) ** BigInt(sm - 1), z = (-S * SC / dn / SC) * p2 / (p2 - BigInt(1)), st = z.toString().padStart(G + 1, '0');
+    return st.slice(0, st.length - G) + '.' + st.slice(st.length - G, st.length - G + P); }
+  function thayZeta(e, P){ e = String(e);
+    if (/\bzeta\(\s*-?\d*\.\d+\s*\)/.test(e)) { var loiZ = new Error('N(zeta(s)) với s không nguyên chưa tính được với độ chính xác cao (đường tính cũ chỉ đúng khoảng 7 chữ số). Hiện tính được zeta(n) với n nguyên từ 2 trở lên.'); loiZ.nem = true; throw loiZ; }
+    return e.replace(/\bzeta\(\s*(\d+)\s*\)/g, function(t, sm){ return +sm >= 2 && +sm <= 2000 && P <= 6000 ? '(' + zetaChuoi(+sm, P + 10) + ')' : t; }); }
   boc('N', function(e, dg){ dg = Math.max(5, Math.min(+dg || 50, 3000)); var t0 = Date.now(), them = 0, m, re = /(?:10\s*\^\s*\(?\s*[+-]?|\de[+-]?)(\d+)/g;
     while ((m = re.exec(String(e)))) them = Math.max(them, Math.min(+m[1], 2000));
     var lamTron = function(z, n){ var mm = /^(-?)(\d*)\.?(\d*)(e[+-]?\d+)?$/i.exec(String(z)); if (!mm || /^-?\d+$/.test(z)) return String(z);
@@ -12773,9 +12784,9 @@ function loiManhGan(B){
       for (var i = ds.length - 1; len && i >= 0; i--) { if (ds[i] === 9) ds[i] = 0; else { ds[i]++; len = false; } } if (len) { ds.unshift(1); cham++; }
       while (ds.length < cham) ds.push(0); var nguyenP = ds.slice(0, cham).join('') || '0', thapP = ds.slice(cham).join('');
       return mm[1] + nguyenP.replace(/^0+(?=\d)/, '') + (thapP ? '.' + thapP : '') + (mm[4] || ''); };
-    var p = dg + them + 10, p0 = p, v = M('soCao').tinh(vao(e), {}, p, 9000); if (v == null) return null;
+    var p = dg + them + 10, p0 = p, v = M('soCao').tinh(vao(thayZeta(e, p)), {}, p, 9000); if (v == null) return null;
     if (typeof v === 'string') {
-      for (var k = 0; k < 6 && Date.now() - t0 < 9000; k++) { var p2 = Math.min(2 * p + 20, 6000); if (p2 <= p) break; var v2 = thu(function(){ return M('soCao').tinh(vao(e), {}, p2, Math.max(500, 9000 - (Date.now() - t0))); });
+      for (var k = 0; k < 6 && Date.now() - t0 < 9000; k++) { var p2 = Math.min(2 * p + 20, 6000); if (p2 <= p) break; var v2 = thu(function(){ return M('soCao').tinh(vao(thayZeta(e, p2)), {}, p2, Math.max(500, 9000 - (Date.now() - t0))); });
         if (typeof v2 !== 'string') break; if (lamTron(v2, dg) === lamTron(v, dg)) break; v = v2; p = p2; }
       var kq1 = lamTron(v, dg), r = { s: kq1, d: kq1 }; if (p > p0 || them) r.ghi = 'Tính với độ chính xác làm việc ' + p + ' chữ số, tăng dần đến khi ' + dg + ' chữ số đầu ổn định (biểu thức có số mũ lớn hoặc số rất nhỏ cần nhiều chữ số hơn).'; return r; }
     var t = inPhuc(v.re, v.im, dg); return { s: t, d: t }; });
