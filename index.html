@@ -367,10 +367,11 @@ body.one .ltmini:not([hidden]){display:flex;align-items:center;gap:6px;position:
 .fr .fr{font-size:.92em}
 .fr.nb .nu{border-bottom:0}
 .sq{display:inline-block;margin-left:.68em}
-.sq.sqn{margin-left:.95em}
+.sq.sqn{margin-left:1.12em}
 .sb2{display:inline-block;position:relative;border-top:1px solid currentColor;padding:.1em .1em 0 .04em}
 .sb2>.rd{position:absolute;right:100%;top:-1px;width:.6em;height:calc(100% + 1px);overflow:visible}
-.sb2>.ix{position:absolute;right:calc(100% + .32em);bottom:.55em;font-size:.6em;line-height:1}
+/* chỉ số căn (góp ý 15/12/2026 "chữ x trên căn bậc x còn xấu"): đặt hẳn bên trái, trên nét móc của dấu căn, không đè lên nét */
+.sb2>.ix{position:absolute;right:calc(100% + .27em);bottom:calc(46% + .08em);font-size:.62em;line-height:1;white-space:nowrap}
 .lr{display:inline-block}
 .lri{display:inline-block;position:relative;margin:0 .08em}
 .lr.hl>.lri{margin-left:.5em}.lr.hr>.lri{margin-right:.5em}
@@ -1160,6 +1161,8 @@ body.one #tpane:not([hidden]){position:fixed;left:50%;top:50%;right:auto;bottom:
 .cas .caso{text-align:right;white-space:nowrap;overflow-x:auto;overflow-y:hidden;font-size:13px;scrollbar-width:none}
 .cas .caso small{font-size:8px;opacity:.6;margin-left:5px}
 .cas .casr{color:#8f1d1d;white-space:normal}
+/* danh sách nghiệm dài (nghiemphuc): xuống dòng thay vì cuộn ngang */
+.cas .caso.ds{white-space:normal;text-align:left;overflow-x:visible;line-height:1.35}
 .cas .casg{font-size:10px;line-height:1.25;white-space:normal;text-align:right;opacity:.8;margin-top:1px}
 /* quy tắc .fr>span (inline-flex) và .lim (.55em) của LCD thường đè lên bộ vẽ công thức (TEX, lớp .mx): số mũ trong phân số tụt xuống như chỉ số dưới, Σ ∫ bé.
    Gặp ở CAS, Cẩm nang, giấy nháp; trả về đúng cho mọi công thức (10/12/2026) */
@@ -1777,6 +1780,21 @@ html body #calc.mdl-isa990 .cas .casi.ct{white-space:nowrap;overflow-x:auto;over
 html body #calc.mdl-isa990 .cas .casp{font-size:18px;line-height:1.3;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 0 1px;border-top:1px solid rgba(0,0,0,.35);scrollbar-width:none;color:#000}
 html body #calc.mdl-isa990 .cas .casp+.l1.case{border-top:0!important;padding-top:0}
 html body #calc.mdl-isa990:is(.skin,:not(.skin)) .cas .l1.case.ct{font-size:12px!important;min-height:16px!important;opacity:.75}
+/* Bố cục ba cột chế độ Đơn giản (15/12/2026): cột trái giữ chỗ cho Cẩm nang, khung Cẩm nang nằm đúng cột này */
+.dgcot{display:none}
+body.dg.dg-cnL:not(.one):not(.thi) .app>.dgcot{display:block;flex:none;width:clamp(300px,27vw,470px);align-self:stretch;border-right:1px solid var(--stroke-2)}
+body.dg.dg-cnL:not(.one):not(.thi) .cnp.dgdk{left:var(--cnL)!important;width:var(--cnW)!important}
+/* khung Cẩm nang hẹp khi gắn cạnh: dùng bố cục gọn như trên điện thoại (môn học thành hàng ngang trên cùng, nội dung chiếm hết bề ngang) */
+body.dg .cnp.dgdk .cnmain{flex-direction:column}
+body.dg .cnp.dgdk .cnside{width:auto;border-right:0;border-bottom:1px solid #e2e6ec;padding:6px 8px;display:flex;gap:6px;overflow-x:auto;align-items:center;scrollbar-width:thin}
+body.dg .cnp.dgdk .cnside{flex-wrap:wrap;row-gap:4px;overflow:hidden}
+body.dg .cnp.dgdk .cntabs{flex-direction:row;flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none}body.dg .cnp.dgdk .cntabs button{flex:none}body.dg .cnp.dgdk .cntabs button span,body.dg .cnp.dgdk .cnlab{display:none}
+body.dg .cnp.dgdk .cnlops{flex:none;flex-wrap:nowrap;margin:0}
+body.dg .cnp.dgdk .cntoc{flex:1 0 100%;flex-direction:row;gap:2px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+body.dg .cnp.dgdk .cntoc button{flex:none;white-space:nowrap;border-left:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;padding:4px 8px;font-size:12.5px}body.dg .cnp.dgdk .cntoc button.on{border-bottom-color:var(--cs)}
+body.dg .cnp.dgdk .cnbody{padding:8px 10px 20px}body.dg .cnp.dgdk .cngrid{grid-template-columns:1fr}
+/* ngăn phải: AI giải toán trên, Giấy nháp dưới, chia đôi gọn hơn (kéo vạch giữa để đổi) */
+body.dg:not(.one):not(.thi).dg-p .rpane>#aic:not(.aimx):not(.min){height:56%}
 /* Công cụ gắn cạnh máy tính trong chế độ Đơn giản (biến --dk*, --mx* do chedo tính theo vị trí máy và cột Công cụ) */
 body.dg .gph.dgdk,body.dg .d3w.dgdk{left:var(--dkL)!important;top:var(--dkT)!important;right:auto!important;bottom:auto!important;width:var(--dkW)!important;height:var(--dkH)!important}
 body.dg .gph.dgmax,body.dg .d3w.dgmax,body.dg .cnp.dgmax{left:var(--mxL)!important;top:var(--dkT)!important;right:auto!important;bottom:auto!important;width:var(--mxW)!important;height:var(--dkH)!important;z-index:300}
@@ -5266,7 +5284,7 @@ function hsHtml(){const a=hsDoc();if(!a.length)return `<p class="ainote">Chưa c
   function open(){if(window.ISA_KHOA&&ISA_KHOA.cam('ai'))return; /* chế độ thi (khóa): AI chỉ mở khi giáo viên cho phép */
     /* điện thoại (góp ý 15/12/2026 "ấn AI không được"): khung AI nằm ở ngăn Giấy nháp, đang ở thẻ Máy tính thì chuyển sang thẻ đó trước; màn cảm ứng không tự bật bàn phím ảo */
     {const B=document.body;if(B.classList.contains('one')&&!B.classList.contains('v-paper')){const t=document.querySelector('#mtab [data-v="paper"]');if(t)t.click()}}
-    const c=el();draw();c.hidden=false;if(!matchMedia('(pointer:coarse)').matches)$('#aide').focus();let seen=0;try{seen=localStorage.getItem('mtct-ai-tour')}catch(e){}if(!seen)setTimeout(()=>tourGo(0),250)}
+    const c=el();draw();c.hidden=false;if(window.ISA_TUMO)return;if(!matchMedia('(pointer:coarse)').matches)$('#aide').focus();let seen=0;try{seen=localStorage.getItem('mtct-ai-tour')}catch(e){}if(!seen)setTimeout(()=>tourGo(0),250)}
   document.addEventListener('isa-lang',()=>{const c=el();if(!c||c.hidden)return;const v=$('#aide')?$('#aide').value:'';if(last&&last.kq&&last.kq.mau){const i=MAUS.findIndex((m,j)=>[m,MAUS_I18N.en[j],MAUS_I18N.zh[j]].some(x=>x&&nde(x.de)===nde(last.de)));if(i>=0)last=mauTheo(i,last.kq.che_do||'giai')}draw();const a=$('#aide');if(a)a.value=last&&last.kq&&last.kq.mau?last.de:v});
 
   function init(){const c=el();if(!c)return;$('#aigo').onclick=()=>{if(!c.hidden){c.hidden=true;tourEnd();return}open()};
@@ -5607,6 +5625,11 @@ const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1
   'ISACAL 990: phím COPY chép kết quả vừa tính (thay phím lật trang). Điện thoại: máy lấp đủ bề ngang, ô Loại máy lên thanh tiêu đề, phím AI mở đúng khung AI, Cẩm nang và AI không tự bật bàn phím ảo, nút Ghim ribbon không che nút.',
   'ISACAL 990: phông chữ trên màn hình mới, chữ số đậm rõ, đều nét, dễ đọc cả số dài; tiêu đề khung AI không còn xuống dòng từng chữ khi khung hẹp.',
   'ISACAL 990: thiếu dấu ngoặc đóng ở cuối thì máy tự đóng rồi tính, như máy cầm tay thật.',
+  'Chế độ Đơn giản trên máy tính (màn rộng từ 1200 px): bố cục ba cột, Cẩm nang công thức bên trái máy tính, AI giải toán và Giấy nháp bên phải; đóng mục nào thì lần sau không tự mở mục đó.',
+  'Căn bậc n: chỉ số căn (như x trong ˣ√) nằm gọn trên nét móc, không đè lên dấu căn.',
+  'ISACAL 990: lệnh nghiemphuc(phương trình, ẩn, R) dò nghiệm phức bằng số trong vùng |Re|, |Im| ≤ R (mặc định 5), mỗi nghiệm đều được thử lại; có trong CATALOG (Nghiệm phức, dò số).',
+  'ISACAL 990: dán biểu thức chép từ sách, tài liệu (có −, ×, π, x², ˣ√(…), ∛, arcsin) vào màn CAS thì máy tự đổi sang cú pháp lệnh để tính.',
+  'ISACAL 990: giải phương trình không còn nhận nhầm điểm làm biểu thức không xác định (ví dụ x = 0 khi có x^(3/x)) là nghiệm.',
   'ISACAL 990: chế độ nhập Công thức (SETTINGS > Nhập/Xuất ở màn CAS): phân số, căn, lũy thừa, tích phân, giới hạn hiện như trong sách ngay khi gõ; phím phân số, căn, mũ tạo sẵn ô trống, ▼▲ chuyển giữa tử và mẫu. Muốn gõ dạng dòng lệnh thì chọn Dòng lệnh.',
   'Chế độ Đơn giản: các công cụ (đồ thị, cẩm nang, cân bằng phương trình, bàn phím toán) tự nằm cạnh máy tính, không che máy; kéo thanh tiêu đề hoặc bấm ⤢ để tự đặt hoặc phóng to.',
   'Dùng trên điện thoại dễ hơn: xoay ngang vẫn bấm được phím cỡ vừa tay, các nút dưới kết quả và nút nhỏ trên máy dễ chạm hơn, thẻ Luyện tập, Lớp học tự hiện khi chọn, đồ thị khi xoay ngang thấy đủ nút, máy tính bảng không còn bị cắt góc phải.',
@@ -6055,6 +6078,41 @@ const CAS=(()=>{
       nsolve(f,x='x',x0='1'){if(/=/.test(f)){const[l,r]=f.split('=');f=`(${l})-(${r})`}const g=fn(f,x),dg=fn(N(`diff(${f},${x})`).toString(),x);let v=num(x0);
         for(let i=0;i<200;i++){const fv=g(v),d=dg(v);if(!isFinite(fv)||!d)break;const nv=v-fv/d;if(Math.abs(nv-v)<1e-15*Math.max(1,Math.abs(v))){v=nv;break}v=nv}
         if(!isFinite(v)||Math.abs(g(v))>1e-9)throw new Error('Không hội tụ, đổi điểm đầu');return{s:`${x} ≈ ${v}`,d:`${x} ≈ ${v}`}},
+      /* Dò nghiệm phức bằng số (yêu cầu của thầy 15/12/2026 "cho lệnh dò nghiệm phức vào"): nghiemphuc(f, x, R), bí danh csolve.
+         Newton (đạo hàm sai phân trung tâm, bước có giảm chấn) từ lưới 21×21 điểm đầu trong vùng |Re x| ≤ R, |Im x| ≤ R; tính trên số phức bằng math.js,
+         căn, lũy thừa, log, arcsin theo nhánh chính. Nhận nghiệm khi |f| < 1e-10; điểm gần số nguyên mà thay chính xác gặp chia cho 0 thì loại (như x = 0 với x^(3/x)). */
+      nghiemphuc(f,x='x',R='5'){x=String(x).trim();const k=f.search(/(?<![<>!=])=(?!=)/);if(k>=0)f=`(${f.slice(0,k)})-(${f.slice(k+1)})`;
+        let Rv=num(R);if(!isFinite(Rv)||Rv<=0)Rv=5;Rv=Math.min(Rv,100);
+        let C;try{C=math.compile(f.replace(/\*\*/g,'^'))}catch(e){throw new Error('Không đọc được biểu thức cho nghiemphuc: '+e.message)}
+        const sc={nthroot:(a,n)=>math.pow(a,math.divide(1,n)),ln:a=>math.log(a)};
+        const Fz=z=>{try{const v=math.complex(C.evaluate({...sc,[x]:z}));return isFinite(v.re)&&isFinite(v.im)?v:null}catch(e){return null}};
+        const ab=c=>Math.hypot(c.re,c.im),cx=(a,b)=>math.complex(a,b);
+        {const t=Fz(cx(.37,.21));if(!t)throw new Error('Biểu thức không tính được trên số phức (nghiemphuc chỉ dùng hàm thường: căn, lũy thừa, log, lượng giác).')}
+        const R0=[],n=20,lech=.0137,
+          nt=z=>{let fz=Fz(z);if(!fz)return;
+            for(let it=0;it<80;it++){const h=1e-7*(1+ab(z)),fp=Fz(math.add(z,h)),fm=Fz(math.subtract(z,h));if(!fp||!fm)break;
+              const d=math.divide(math.subtract(fp,fm),2*h);if(!(ab(d)>0))break;const st=math.divide(fz,d);let lam=1,zn=null,fn2=null;
+              for(let t=0;t<14;t++){const w=math.subtract(z,math.multiply(lam,st)),fw=Fz(w);if(fw&&ab(fw)<ab(fz)){zn=w;fn2=fw;break}lam/=2}
+              if(!zn)break;const dz=ab(math.subtract(zn,z));z=zn;fz=fn2;if(ab(fz)===0||dz<1e-15*(1+ab(z)))break;if(ab(z)>4*Rv)break}
+            if(!fz||ab(fz)>=1e-10||Math.abs(z.re)>Rv*1.000001||Math.abs(z.im)>Rv*1.000001)return;
+            const sn=Math.round(z.re);if(Math.abs(z.re-sn)<1e-7&&Math.abs(z.im)<1e-7&&!xd(f,x,String(sn)))return;
+            if(!R0.some(q=>ab(math.subtract(q,z))<1e-7*(1+ab(z))))R0.push(z)};
+        for(let i=0;i<=n;i++)for(let j=0;j<=n;j++)nt(cx(-Rv+2*Rv*i/n+lech,-Rv+2*Rv*j/n+lech*.7));
+        /* hàm hệ số thực: nghiệm phức thường đi theo cặp liên hợp; thử thêm từ điểm liên hợp của mỗi nghiệm đã có (trừ khi nằm trên nhát cắt nhánh) */
+        for(const z of [...R0])if(Math.abs(z.im)>1e-9)nt(cx(z.re,-z.im));
+        const sach=v=>{const r=+v.toPrecision(12);return Object.is(r,-0)?0:r};
+        const L0=R0.map(z=>{const m=1e-11*(1+Math.hypot(z.re,z.im)),re=Math.abs(z.re)<m?0:sach(z.re),im=Math.abs(z.im)<m?0:sach(z.im);return{re,im,m:Math.hypot(re,im)}}),TOI=20,
+          L=(L0.length>TOI?[...L0].sort((a,b)=>b.m-a.m).slice(0,TOI):L0).sort((a,b)=>(a.im!==0)-(b.im!==0)||a.re-b.re||a.im-b.im),bo=L0.length-L.length;
+        const viet=c=>c.im===0?String(c.re):(c.re===0?'':String(c.re)+(c.im<0?'\u00a0−\u00a0':'\u00a0+\u00a0'))/* khoảng trắng không ngắt: mỗi nghiệm nằm trọn một dòng */+(c.re===0&&c.im<0?'-':'')+(Math.abs(c.im)===1?'':Math.abs(c.im))+'i';
+        const so=L0.length,thuc=L0.filter(c=>c.im===0).length,mMin=bo?Math.max(...L0.map(c=>c.m).sort((a,b)=>b-a).slice(TOI)):0;
+        const ghi=`Dò bằng Newton từ 441 điểm đầu trong vùng |Re ${x}| ≤ ${Rv}, |Im ${x}| ≤ ${Rv}; căn, lũy thừa, log, arcsin lấy nhánh chính; mỗi nghiệm đã thử lại (|f| < 10⁻¹⁰), ghi 12 chữ số có nghĩa.`+
+          (so?` Tìm thấy ${so} nghiệm (${thuc} thực, ${so-thuc} phức).`:'')+
+          (bo?` Có ${bo} nghiệm nằm sát gốc (môđun ≤ ${+mMin.toPrecision(3)}), dồn dày về 0 nên không ghi; máy chỉ ghi ${TOI} nghiệm có môđun lớn nhất.`:'')+
+          (/nthroot\(/.test(f)?' Trên số phức, nthroot(A, n) = A^(1/n) theo nhánh chính, nên nthroot(x^3, x) khác x^(3/x); muốn dùng dạng x^(3/x) thì gõ thẳng như vậy.':'')+
+          ` Ngoài vùng này có thể còn nghiệm: tăng R, ví dụ nghiemphuc(f, ${x}, 10).`;
+        if(!so)return{s:`${x} ∈ ∅`,d:null,ghi:'Không tìm thấy nghiệm. '+ghi};
+        return{s:`${x} ∈ {${L.map(viet).join(', ')}}`,d:null,ghi,ds:L.length>2?1:0}},
+      csolve(...a){return H.nghiemphuc(...a)},
       N(e,dg='50'){dg=Math.max(5,Math.min(+dg||50,1000));const M=math.create(math.all);M.config({number:'BigNumber',precision:dg+5});const v=M.evaluate(e);const s=M.format(v,{precision:dg});return{s,d:s}},
       ptnt(n){let v=BigInt(String(n).trim());if(v<2n)return{s:String(v)};const f=fac(v);const m=new Map();f.forEach(p=>m.set(p,(m.get(p)||0)+1));const ks=[...m.keys()].sort((a,b)=>a<b?-1:1);
         return{s:ks.map(p=>m.get(p)>1?`${p}^${m.get(p)}`:`${p}`).join('·'),tex:ks.map(p=>m.get(p)>1?`${p}^{${m.get(p)}}`:`${p}`).join('\\cdot ')}},
@@ -6177,6 +6235,9 @@ const CAS=(()=>{
       const bl=best(lo,true),bh=best(hi,false);if(bl)t.push(bl.q);if(bh)t.push(bh.q);
       t=t.filter(q=>{const m=new RegExp('^'+v+' ≠ (.+)$').exec(q);if(!m||!bl&&!bh)return true;return q.split(', ').some(p=>{const z=numv(p.split(' ≠ ')[1].replace(/·/g,'*'));return !isFinite(z)||!((!bl||(bl.st?z>bl.z:z>=bl.z))&&(!bh||(bh.st?z<bh.z:z<=bh.z)))===false})});return t.length?'ĐK: '+[...new Set(t)].join('; '):''}
     const at=(e,v,z)=>{try{return fn(e,v)(numv(z))}catch(x){return NaN}};
+    /* thay chính xác ẩn = z vào biểu thức (góp ý 15/12/2026: x/π − ˣ√(x³) + arcsin(x²) = 0 ra x = 0 vì máy tính số coi 0^(3/0) = 0^∞ = 0).
+       Phép thay gặp chia cho 0 hoặc ra vô cực thì z không thuộc tập xác định: loại. Lỗi khác của thư viện thì không kết luận, giữ như cũ. */
+    const xd=(e,v,z)=>{try{return !/Inf|NaN/.test(nerdamer(e,{[v]:String(z)},'numer').toString())}catch(x){return !/Division by zero/i.test(x&&x.message||'')}};
     /* Bổ sung 10/12/2026 (8): dò nghiệm thực bằng số, đưa nghiệm số về dạng đúng, rút gọn biểu thức nghiệm theo tham số */
     const gon=t=>{try{const e=N(`expand(${t})`).toString();return e.length<t.length?e:t}catch(x){return t}};
     function domR(F){const a=-60,b=60,n=24000,h=(b-a)/n,X=[],Y=[],o=[];const f=x=>{try{const y=F(x);return typeof y==='number'?y:NaN}catch(e){return NaN}};
@@ -6258,7 +6319,7 @@ const CAS=(()=>{
       {const bs=new Set([...ex.matchAll(/\/log\(([0-9.]+)\)/g)].map(m=>m[1]));if(!raw.length&&bs.size===1){try{raw=vec(N(`solve(expand((${ex})*log(${[...bs][0]})),${v})`).toString()).filter(Boolean)}catch(e){}}}
       const keep=[],cplx=[],bad=[];
       for(const z of raw){if(other.length){keep.push(z);continue}const d=ev(z);if(d==null){keep.push(z);continue}if(hasI(d)){cplx.push(z);continue}
-        const L=at(l,v,z),R=at(r,v,z);if(!isFinite(L)||!isFinite(R)||Math.abs(L-R)>1e-7*Math.max(1,Math.abs(R)))bad.push(z);else if(!keep.some(q=>Math.abs(numv(q)-numv(z))<1e-12))keep.push(z)}
+        const L=at(l,v,z),R=at(r,v,z);if(!isFinite(L)||!isFinite(R)||Math.abs(L-R)>1e-7*Math.max(1,Math.abs(R))||!xd(l,v,z)||!xd(r,v,z))bad.push(z);else if(!keep.some(q=>Math.abs(numv(q)-numv(z))<1e-12))keep.push(z)}
       /* Bổ sung 10/12/2026 (8): thư viện có khi trả nghiệm số sai (2^(x^2-x)=4 ra ∅) hoặc số thập phân dài (e^(2x)-3e^x+2=0 ra 0,6931…).
          Khi đó dò nghiệm bằng số trên [−60; 60], đưa về dạng đúng (phân số, căn bậc hai, ln, log cơ số b) rồi thử lại vào phương trình gốc. */
       let doSo=false,chung=null;
@@ -6272,7 +6333,7 @@ const CAS=(()=>{
           let F=null;try{F=fn(ex,v)}catch(e){}
           if(F){const need=!keep.length||bad.length>0||muX;let R=keep.map(numv).filter(isFinite);
             if(need){const n0=R.length;for(const r of domR(F))if(!R.some(q=>Math.abs(q-r)<1e-9*Math.max(1,Math.abs(r))))R.push(r);doSo=R.length>n0||bad.length>0}
-            const K=[];for(const r of R){const c=ganDung(r,F,ex);if(c!=null&&!K.some(q=>Math.abs(numv(q)-r)<1e-9*Math.max(1,Math.abs(r))))K.push(c)}
+            const K=[];for(const r of R){const c=ganDung(r,F,ex);if(c!=null&&!xd(ex,v,c)){if(!bad.includes(c))bad.push(c);continue}if(c!=null&&!K.some(q=>Math.abs(numv(q)-r)<1e-9*Math.max(1,Math.abs(r))))K.push(c)}
             if(need)bad.splice(0,bad.length,...bad.filter(z=>!xau(z)));
             keep.splice(0,keep.length,...K.sort((a,b)=>numv(a)-numv(b)))}}}
       else for(let i=0;i<keep.length;i++)keep[i]=gon(keep[i]);
@@ -6282,7 +6343,7 @@ const CAS=(()=>{
       const g=[dk(ex,v)];
       if(bad.length)g.push(`Loại ${bad.map(z=>`${v} = ${pr(z)}`).join(', ')} (không thỏa ĐK hoặc phương trình gốc).`);
       if(chung)g.push('Nghiệm tìm bằng lõi đa thức chính xác: phân tích trên ℚ, đếm đủ nghiệm thực bằng dãy Sturm'+(keep.some(z=>/^-?\\d+\\.\\d{6,}$/.test(z))?', nghiệm không viết được dạng đúng ghi 20 chữ số có nghĩa đã chứng thực':'')+'.');else if(!other.length&&keep.some(z=>/^-?\d+\.\d{6,}$/.test(z)))g.push('Có nghiệm không viết được dạng đúng (căn, ln, phân số): ghi giá trị gần đúng 15 chữ số.');
-      if(doSo)g.push('Thư viện không giải đúng phương trình này: nghiệm được dò bằng số trên đoạn [−60; 60], đưa về dạng đúng và đã thử lại vào phương trình gốc.');
+      if(doSo)g.push(keep.length?'Thư viện không giải đúng phương trình này: nghiệm được dò bằng số trên đoạn [−60; 60], đưa về dạng đúng và đã thử lại vào phương trình gốc.':'Dò bằng số trên đoạn [−60; 60] không tìm thấy nghiệm thực nào thỏa phương trình gốc. Muốn tìm nghiệm phức: nghiemphuc(phương trình, ẩn).');
       if(cplx.length)g.push(keep.length?`Bỏ nghiệm phức (ngoài ℝ): ${cplx.map(pr).join(', ')}.`:`Vô nghiệm thực. Trong tập số phức: ${cplx.map(pr).join(', ')}.`);
       o.ghi=g.filter(Boolean).join(' ');return o}
     /* nguyên hàm dạng thực: nếu thư viện ra số phức (vd. ∫1/(x²−1)) thì tách phân thức đơn giản rồi lấy nguyên hàm từng phần */
@@ -7765,6 +7826,24 @@ if(!o.err&&dec&&!o.d&&!/\\bi\\b/.test(o.s||'')){try{o.d=run('N('+src+',30)').s}c
   function ins(t,after=''){K.ed=K.ed.slice(0,K.cur)+t+after+K.ed.slice(K.cur);K.cur+=t.length;K.sel=-1}
   /* tự đóng ngoặc (góp ý 15/12/2026 "nên tự động đóng ngoặc nếu thiếu"): như máy cầm tay thật, ngoặc mở chưa đóng ở cuối thì máy tự thêm dấu đóng
      theo đúng thứ tự (, [, {. Ngoặc đóng thừa hoặc lệch loại thì giữ nguyên để máy báo lỗi, không đoán */
+  /* Dán biểu thức kiểu sách vào máy (góp ý 15/12/2026: dán "x/π − ˣ√(x³) + arcsin(x²) = 0" thì máy gửi nguyên ký tự −, ˣ√, ³ sang SymPy, ra kết quả vô nghĩa).
+     Đổi sang cú pháp lệnh: − × ÷ · π, số mũ chữ nhỏ (x³ → x^3, e⁻ˣ → e^(-x)), ˣ√(A) → nthroot(A,x), ∛ ∜ √, arcsin → asin. Chuỗi không có các ký tự này giữ nguyên. */
+  const SUPM={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-','⁽':'(','⁾':')','ⁿ':'n','ˣ':'x','ʸ':'y','ᵏ':'k','ᵃ':'a','ᵇ':'b','ᵗ':'t','ᵐ':'m'};
+  function tuSach(t){if(!/[−×÷·π√∛∜⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ⁿˣʸᵏᵃᵇᵗᵐ]|\barc(sin|cos|tan)\b/.test(t))return t;
+    t=t.replace(/−/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/\barc(sin|cos|tan)\s*\(/g,'a$1(');
+    const SP='[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ⁿˣʸᵏᵃᵇᵗᵐ]',doi=u=>[...u].map(c=>SUPM[c]||c).join('');
+    /* lấy đối số sau dấu căn: (…) khớp ngoặc, hoặc một số / một tên */
+    const doiSo=(u,i)=>{if(u[i]==='('){let d=0;for(let j=i;j<u.length;j++){if(u[j]==='(')d++;else if(u[j]===')'&&!--d)return[u.slice(i+1,j),j+1]}return[u.slice(i+1),u.length]}
+      const m=/^(\d+(?:[.,]\d+)?|[A-Za-z_]\w*)/.exec(u.slice(i));return m?[m[1],i+m[1].length]:['',i]};
+    let r='',i=0;
+    while(i<t.length){const c=t[i];
+      const m=new RegExp('^('+SP+'+)\\s*√').exec(t.slice(i));
+      if(m||c==='∛'||c==='∜'||c==='√'){const chi=m?doi(m[1]):c==='∛'?'3':c==='∜'?'4':'';i+=m?m[0].length:1;while(t[i]===' ')i++;
+        const[A,j]=doiSo(t,i);i=j;const Ab=tuSach(A);r+=chi===''||chi==='2'?`sqrt(${Ab})`:chi==='3'?`cbrt(${Ab})`:`nthroot(${Ab},${/^[\w.]+$/.test(chi)?chi:'('+chi+')'})`;continue}
+      const p=new RegExp('^'+SP+'+').exec(t.slice(i));
+      if(p){const e=doi(p[0]);r+=/^[\w.]+$/.test(e)?'^'+e:'^('+e+')';i+=p[0].length;continue}
+      r+=c;i++}
+    return r}
   function dongNgoac(t){const st=[],P={'(':')','[':']','{':'}'},Q={')':'(',']':'[','}':'{'};let q='';
     for(const c of t){if(q){if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}if(P[c])st.push(c);else if(Q[c]){if(st[st.length-1]!==Q[c])return t;st.pop()}}
     return q||!st.length?t:t+st.reverse().map(c=>P[c]).join('')}
@@ -7846,7 +7925,7 @@ function lin2tex(src,opt){opt=opt||{};
         {t:'1:'+tt('Chính xác','Exact','精确')+d(!K.dec),f:()=>{K.dec=false}},
         {t:'2:'+tt('Thập phân','Decimal','小数')+d(K.dec),f:()=>{K.dec=true}}]})}]})}
   function datCT(v){K.ct=v;try{localStorage.setItem('isa-cas-nhap',v?'ct':'dong')}catch(e){}}
-  function run(dec){const src=dongNgoac(K.ed.trim());if(!src){if(dec&&K.h.length)K.dec=!K.dec;return}if(K.busy)return;if(!K.ok){boot();return}
+  function run(dec){const src=dongNgoac(tuSach(K.ed.trim()));if(!src){if(dec&&K.h.length)K.dec=!K.dec;return}if(K.busy)return;if(!K.ok){boot();return}
     {const mm=/^M\(\s*([A-Za-z0-9().·\[\]\s]+)\)$/.exec(src);if(mm&&/[A-Z]/.test(mm[1])&&!/^[A-Z]$/.test(mm[1].trim())){let o;try{const r=ISAV.molar(mm[1]);o={i:src,s:fmtM(r.sum)+' g/mol',d:String(r.sum)};K.ans=String(r.sum)}catch(x){o={i:src,err:x.message}}K.h.push(o);S.hist.push({txt:src,out:o.err||o.s});K.ed='';K.cur=0;rr();return}}
     {const bm=/^(buoc|steps)\(([\s\S]*)\)$/.exec(src);if(bm){K.ed='';K.cur=0;buoc(bm[2]);return}}
     {const vm=/^(vemien|vmn)\(([\s\S]*)\)$/.exec(src);if(vm){let a=vm[2].trim();const gm=/^(gtln|gtnn)\(([\s\S]*)\)$/.exec(a);if(gm){const q=gm[2].split(';');a=q.slice(1).join(';')}ISAV.mien([a]);K.h.push({i:src,s:tt('Đã vẽ miền nghiệm trên màn hình lớn (phần gạch chéo là phần bị loại)','Region drawn on the large screen','已在大屏绘制解集')});K.ed='';K.cur=0;rr();return}}
@@ -7863,7 +7942,7 @@ function lin2tex(src,opt){opt=opt||{};
       K.h.push({i:src,err:tt('Quá 30 giây, đã dừng. Thử tách bài nhỏ hơn.','Stopped after 30 s.','超过30秒，已停止。')});boot();rr()},30000);
     wait[id]=o=>{clearTimeout(timer);
       /* lõi mở rộng: chỉ thử khi ISACAL báo lỗi hoặc còn nguyên ∫, lim, Σ; các lệnh riêng của ISACAL (bpt, giaivp, doi…) không chuyển */
-      const rieng=/^(bpt|gtln|gtnn|vemien|vmn|nsolve|giaivp|hevp|doi|donvi|hangso|nhandang|truyhoi|diemnguyen|mordell|dlc|tb|dhd|dhan|ptdt|plot|vedt|hkg|buoc|steps|M)\(/.test(src);
+      const rieng=/^(bpt|gtln|gtnn|vemien|vmn|nsolve|nghiemphuc|csolve|giaivp|hevp|doi|donvi|hangso|nhandang|truyhoi|diemnguyen|mordell|dlc|tb|dhd|dhan|ptdt|plot|vedt|hkg|buoc|steps|M)\(/.test(src);
       const boTay=o.err||/∫|\bintegrate\(|\blimit\(|\bIntegral\b|\bLimit\b|\bsum\(/.test(o.s||'');
       if(SPY&&SPY.st==='san'&&!rieng&&boTay){K.spb=true;rr();const t1=performance.now();
         SPY.tinh(q,dec).then(o2=>{if(o2&&!o2.err&&!o2.chua&&o2.s){o2.ms=(o.ms||0)+performance.now()-t1;o2.ghi=ghiSP();xong(o2)}else xong(o)});return}
@@ -7883,7 +7962,7 @@ function lin2tex(src,opt){opt=opt||{};
     sqrt:'sqrt(',root:'nthroot(',cbrt:'cbrt(',frac:'/',mixed:'/',lp:'(',rp:')',comma:',',x:'x',pi:'pi',e:'e',i:'i',sin:'sin(',cos:'cos(',tan:'tan(',
     asin:'asin(',acos:'acos(',atan:'atan(',ln:'ln(',log:'log(',logab:'log(',neg:'-',ans:'ans',fact:'!',exp:'*10^',tpow:'10^(',epow:'e^(',equal:'=',abs:'abs(',perc:'/100',dms:'°',ncr:'nCr(',npr:'nPr('};
   const CMD=()=>[[tt('Rút gọn','Simplify','化简'),'simplify(',')'],[tt('Khai triển','Expand','展开'),'expand(',')'],[tt('Phân tích nhân tử','Factor','因式分解'),'factor(',')'],
-    [tt('Giải phương trình','Solve equation','解方程'),'solve(',',x)'],[tt('Giải hệ phương trình','Solve system','解方程组'),'hept(',')'],[tt('Bất phương trình, hệ BPT','Inequality, system','不等式（组）'),'bpt(',')'],[tt('GTLN, GTNN trên miền nghiệm','Max/min on region','区域上的最值'),'gtln(',')'],[tt('Vẽ miền nghiệm','Draw solution region','绘制解集'),'vemien(',')'],[tt('Nghiệm gần đúng (Newton)','Numeric root (Newton)','数值求根'),'nsolve(',',x,1)'],
+    [tt('Giải phương trình','Solve equation','解方程'),'solve(',',x)'],[tt('Giải hệ phương trình','Solve system','解方程组'),'hept(',')'],[tt('Bất phương trình, hệ BPT','Inequality, system','不等式（组）'),'bpt(',')'],[tt('GTLN, GTNN trên miền nghiệm','Max/min on region','区域上的最值'),'gtln(',')'],[tt('Vẽ miền nghiệm','Draw solution region','绘制解集'),'vemien(',')'],[tt('Nghiệm gần đúng (Newton)','Numeric root (Newton)','数值求根'),'nsolve(',',x,1)'],[tt('Nghiệm phức (dò số)','Complex roots (numeric)','复数根（数值）'),'nghiemphuc(',',x)'],
     [tt('Đạo hàm','Derivative','导数'),'diff(',',x)'],[tt('Nguyên hàm','Antiderivative','不定积分'),'integrate(',',x)'],[tt('Tích phân xác định','Definite integral','定积分'),'tp(',',0,1)'],
     [tt('Giới hạn','Limit','极限'),'limit(',',x,0)'],[tt('Tổng Σ','Sum Σ','求和'),'sum(',',k,1,n)'],[tt('Khai triển Taylor','Taylor series','泰勒展开'),'taylor(',',x,5,0)'],
     [tt('Định thức ma trận','Determinant','行列式'),'det(matrix(','))'],[tt('Ma trận nghịch đảo','Inverse matrix','逆矩阵'),'inv(matrix(','))'],[tt('Trị riêng','Eigenvalues','特征值'),'eig(matrix(','))'],
@@ -7893,7 +7972,7 @@ function lin2tex(src,opt){opt=opt||{};
     [tt('Phương trình vi phân','Differential equation','微分方程'),'giaivp(',')'],[tt('Hệ phương trình vi phân','ODE system','微分方程组'),'hevp(',')'],[tt('Biến đổi Laplace','Laplace transform','拉普拉斯变换'),'laplace(',')'],[tt('Laplace ngược','Inverse Laplace','拉普拉斯逆变换'),'ilaplace(',')'],
     [tt('Đổi đơn vị','Convert units','单位换算'),'doi(',')'],[tt('Tính có đơn vị','Calculate with units','带单位计算'),'donvi(',')'],[tt('Hằng số vật lý (CODATA)','Physical constant (CODATA)','物理常数'),'hangso(',')'],[tt('Nhận dạng hằng số (π, ln2, ζ(3)…)','Identify constant (π, ln2, ζ(3)…)','识别常数'),'nhandang(',')'],[tt('Lời giải từng bước (CAS)','Step-by-step (CAS)','分步解答（CAS）'),'__buoc',''],[tt('Giải từng bước (AI)','Step-by-step (AI)','分步解答（AI）'),'__step',''],[tt('Khối lượng mol M(...)','Molar mass M(...)','摩尔质量'),'M(',')'],[tt('Bảng tuần hoàn','Periodic table','元素周期表'),'__p',''],[tt('Hằng số khoa học','Constants','常数'),'__k',''],[tt('Vẽ đồ thị 2D','2D graph','二维图像'),'plot(',')'],[tt('Hình học không gian 3D','3D geometry','立体几何'),'hkg',''],[tt('Lõi mở rộng SymPy','Extended core: SymPy','扩展内核：SymPy'),'__lmr',''],[tt('Hướng dẫn máy này','About this model','本机说明'),null,null]];
   /* ví dụ cho từng lệnh: hiện dưới menu, bấm → để chèn ví dụ vào dòng nhập */
-  const EX={'simplify(':'simplify((x^2-1)/(x-1))','expand(':'expand((x+1)^3)','factor(':'factor(x^2-5x+6)','solve(':'x^2-5x+6=0','hept(':'x+y=3; x-y=1','bpt(':'x+y<=4; 2x+y<=6; x>=0; y>=0','gtln(':'gtln(3x+2y; x+y<=4; 2x+y<=6; x>=0; y>=0)','vemien(':'vemien(x+y<=4; 2x+y<=6; x>=0; y>=0)','nsolve(':'nsolve(cos(x)=x,x,1)',
+  const EX={'simplify(':'simplify((x^2-1)/(x-1))','expand(':'expand((x+1)^3)','factor(':'factor(x^2-5x+6)','solve(':'x^2-5x+6=0','hept(':'x+y=3; x-y=1','bpt(':'x+y<=4; 2x+y<=6; x>=0; y>=0','gtln(':'gtln(3x+2y; x+y<=4; 2x+y<=6; x>=0; y>=0)','vemien(':'vemien(x+y<=4; 2x+y<=6; x>=0; y>=0)','nsolve(':'nsolve(cos(x)=x,x,1)','nghiemphuc(':'nghiemphuc(x^4+x+1=0,x)',
     'diff(':'diff(x^3*sin(x),x)','integrate(':'integrate(1/x,x)','tp(':'tp(x^2,0,1)','limit(':'limit(sin(x)/x,x,0)','sum(':'sum(k^2,k,1,n)','taylor(':'taylor(e^x,x,5,0)',
     'det(matrix(':'det(matrix([1,2],[3,4]))','inv(matrix(':'inv(matrix([1,2],[3,4]))','eig(matrix(':'eig(matrix([2,1],[1,2]))','ptnt(':'ptnt(360)','nhandang(':'nhandang(0.27219826128795026631258611227970174341732296254616078679)','nt(':'nt(97)','ucln(':'ucln(252,198)','bcnn(':'bcnn(12,18,30)','dhd(':'dhd(x^3*sin(x),x,1)','dhan(':'dhan(x^3+y^3=3*x*y,3/2,3/2)','tp(dirac(':'tp(dirac(x^3-6*x^2+11*x-6)*cos(pi*x),0,4)','diemnguyen(':'diemnguyen(y^2=x^3-43*x+166)','mordell(':'mordell(17)','truyhoi(':'truyhoi(u+1/u,1,50)','nCr(':'nCr(20,7)','nPr(':'nPr(10,3)','dlc(':'dlc(2,4,4,4,5,5,7,9)','tb(':'tb(1,2,4)','N(':'N(pi,50)','ptdt(':'ptdt(x^12-1)','souoc(':'souoc(720)','tonguoc(':'tonguoc(28)','phi(':'phi(10^6)','giaivp(':"giaivp(y''+4*y=0, y(0)=1, y'(0)=2)",'hevp(':"hevp(x'=y, y'=-x, x, y, x(0)=1, y(0)=0)",'laplace(':'laplace(t*sin(2*t))','ilaplace(':'ilaplace(1/(s^2+2*s+5))','doi(':'doi(72 km/h, m/s)','donvi(':'donvi(2 kg * 9.8 m/s^2)','hangso(':'hangso(c)',
     'partfrac(':'partfrac(1/(x^2-1),x)','__buoc':'sqrt(x)=x-2','M(':'M(H2SO4)','plot(':'plot(x^2-2x-3, sin(x))'};
@@ -7938,7 +8017,7 @@ function lin2tex(src,opt){opt=opt||{};
     const top=`<div class="cast"><span>CAS · ${K.dec?'≈ '+tt('Thập phân','Decimal','小数'):tt('Chính xác','Exact','精确')}${spT}</span></div>`;
     if(K.err)return`<div class="cas">${top}<div class="cashs"><div class="casr">${E(K.err)}</div></div></div>`;
     const L=K.sel>=0?K.h.slice(0,K.sel+1):K.h;
-    const hs=L.slice(-6).map((it,j,a)=>`<div class="cash${K.sel>=0&&j===a.length-1?' sel':''}"><div class="casi${K.ct?' ct':''}" title="${E(it.i)}">${K.ct?ctH(it.i):E(it.i)}</div><div class="caso">${outH(it)}</div></div>`).join('')
+    const hs=L.slice(-6).map((it,j,a)=>`<div class="cash${K.sel>=0&&j===a.length-1?' sel':''}"><div class="casi${K.ct?' ct':''}" title="${E(it.i)}">${K.ct?ctH(it.i):E(it.i)}</div><div class="caso${it.ds?' ds':''}">${outH(it)}</div></div>`).join('')
       ||`<div class="casnote">${K.ok?tt('Gõ biểu thức rồi bấm =. Phím TOOLS/CATALOG mở danh sách lệnh. SHIFT = cho kết quả thập phân.','Type an expression, press =. TOOLS/CATALOG lists commands.','输入表达式后按 =。'):tt('Đang nạp CAS…','Loading CAS…','正在加载CAS…')}</div>`;
     const xem=K.ct&&K.ed.trim()?`<div class="casp">${ctH(dongNgoac(K.ed))}</div>`:'';
     const ed=xem+`<div class="l1 case${K.ct?' ct':''}">${E(K.ed.slice(0,K.cur))}<span class="cur"></span>${E(K.ed.slice(K.cur))}${K.busy?`<i class="casbusy">${K.spb?tt('SymPy đang tính…','SymPy computing…','SymPy 计算中…'):tt('đang tính…','computing…','计算中…')}</i>`:''}</div>`;
@@ -7993,7 +8072,7 @@ ${sec(tt('Giới hạn của máy','Limits','规格'),li([
 <p>${tt('Muốn thi thử hoặc làm bài, hãy chọn máy được phép mang vào phòng thi, ví dụ CASIO fx-580VN X.','Choose an exam-approved model such as CASIO fx-580VN X.','请选择允许带入考场的机型，例如 CASIO fx-580VN X。')}</p>`,
     [[tt('Đổi sang CASIO fx-580VN X','Switch to CASIO fx-580VN X','切换到 CASIO fx-580VN X'),()=>setModel('c580vnx')],[tt('Đóng','Close','关闭'),null]])}
   function init(){if(window.ISA_SYMPY)ISA_SYMPY.nghe(rr);document.addEventListener('paste',e=>{if(S.screen!=='cas'||S.off)return;const tg=e.target,tn=tg&&tg.tagName||'';if(tn==='INPUT'||tn==='TEXTAREA'||tg.isContentEditable)return;
-    const t=(e.clipboardData||window.clipboardData).getData('text');if(t){e.preventDefault();ins(t.replace(/\s*\n\s*/g,' ').trim());render()}})}
+    const t=(e.clipboardData||window.clipboardData).getData('text');if(t){e.preventDefault();ins(tuSach(t.replace(/\s*\n\s*/g,' ').trim()));render()}})}
   /* tính ngầm một lệnh bằng lõi CAS (đợt 3, 14/12/2026): AI giải toán dùng để đối chiếu đáp số; không đụng màn hình, lịch sử, Ans của máy */
   function tinh(src,ms=15000){return new Promise(ok=>{const chay=()=>{const id=++seq;const tm=setTimeout(()=>{if(!wait[id])return;delete wait[id];try{W.terminate()}catch(_){}W=null;K.ok=false;ok({err:'timeout'})},ms);
       wait[id]=o=>{clearTimeout(tm);ok(o||{err:'?'})};W.postMessage({id,src:String(src),dec:true})};
@@ -8934,15 +9013,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function dkVung(){if(!dkOn())return false;const c=$('#calc'),l=(c&&c.getBoundingClientRect().width?c:lp).getBoundingClientRect(),r=rr.getBoundingClientRect(),a=rl.getBoundingClientRect(),ap=app.getBoundingClientRect();
     const L=Math.round(l.right+12),R=Math.round((r.width?r.left:innerWidth)-12),T=Math.round(ap.top+8),H=Math.round(ap.bottom-ap.top-16),ML=Math.round((a.width?a.right:0)+12);
     const st=B.style;st.setProperty('--dkL',L+'px');st.setProperty('--dkT',T+'px');st.setProperty('--dkW',(R-L)+'px');st.setProperty('--dkH',H+'px');
-    st.setProperty('--mxL',ML+'px');st.setProperty('--mxW',(R-ML)+'px');return R-L>=380}
+    st.setProperty('--mxL',ML+'px');st.setProperty('--mxW',(R-ML)+'px');
+    if(B.classList.contains('dg-cnL')){const k=cot.getBoundingClientRect();st.setProperty('--cnL',Math.round(k.left+8)+'px');st.setProperty('--cnW',Math.round(k.width-16)+'px')}
+    return R-L>=380}
+  /* Bố cục ba cột (ý thầy 15/12/2026 "2 bên còn trống quá... bên trái là sổ tay công thức, bên phải là giấy nháp và AI giải toán"):
+     máy tính rộng từ 1200 px, Cẩm nang nằm cột trái máy tính; Giấy nháp và AI ở ngăn phải như cũ. Người dùng kéo khung đi, phóng to hoặc đang mở bài tập (#ltc bên trái) thì Cẩm nang về chỗ cũ. */
+  const cot=document.createElement('div');cot.className='dgcot';app.insertBefore(cot,lp);
+  function cnTrai(){const cn=$('.cnp'),thay=cn&&!cn.hidden&&cn.isConnected&&getComputedStyle(cn).display!=='none';
+    const v=!!(thay&&dkOn()&&innerWidth>=1200&&!B.classList.contains('dg-lt')&&!cn.dataset.tudo&&!cn.classList.contains('dgmax'));
+    if(v!==B.classList.contains('dg-cnL')){B.classList.toggle('dg-cnL',v);if(cot.nextElementSibling!==lp)app.insertBefore(cot,lp);ve2()}return v}
   function nutTo(e,h,truoc){if(!h||e.querySelector('.dkmax'))return;const hd=e.querySelector(h);if(!hd)return;const b=document.createElement('button');b.type='button';b.className='dkmax';
     b.title=T('Phóng to / thu về cạnh máy tính','Enlarge / dock beside the calculator','放大 / 停靠在计算器旁');b.setAttribute('aria-label',b.title);b.textContent='⤢';
     b.addEventListener('click',ev=>{ev.stopPropagation();const mx=!e.classList.contains('dgmax');e.classList.toggle('dgmax',mx);e.classList.toggle('dgdk',!mx);e.dataset.tudo='';setTimeout(()=>dispatchEvent(new Event('resize')),30)});
     const t=truoc&&hd.querySelector(truoc);if(t)hd.insertBefore(b,t);else hd.appendChild(b)}
-  let dkHen=0;function dkQuet(){dkHen=0;const ok=dkVung();
+  let dkHen=0;function dkQuet(){dkHen=0;const trai=cnTrai(),ok=dkVung();
     DK.forEach(([q,h,truoc])=>document.querySelectorAll(q).forEach(e=>{const thay=!e.hidden&&e.isConnected&&getComputedStyle(e).display!=='none';
       if(!thay){if(e.dataset.dkmo){delete e.dataset.dkmo;e.dataset.tudo='';e.classList.remove('dgdk','dgmax')}return}
-      if(!ok){e.classList.remove('dgdk','dgmax');return}
+      if(!ok&&!(trai&&q==='.cnp')){e.classList.remove('dgdk','dgmax');return}
       if(!e.dataset.dkmo){e.dataset.dkmo='1';e.dataset.tudo='';e.classList.add('dgdk');e.classList.remove('dgmax');nutTo(e,h,truoc);setTimeout(()=>dispatchEvent(new Event('resize')),30)}}))}
   const dkGoi=()=>{if(!dkHen)dkHen=requestAnimationFrame(dkQuet)};
   new MutationObserver(dkGoi).observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
@@ -8952,6 +9039,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     for(const [q,h] of DK){if(!h)continue;const hd=e.target.closest(h),w=hd&&hd.closest(q);if(w&&(w.classList.contains('dgdk')||w.classList.contains('dgmax'))){
       const r=w.getBoundingClientRect();w.classList.remove('dgdk','dgmax');w.dataset.tudo='1';
       if(q!=='.cnp'){w.style.left=r.left+'px';w.style.top=r.top+'px';w.style.right='auto';w.style.width=r.width+'px';if(q!=='.mkb')w.style.height=r.height+'px'}}}},true);
+  /* Lần mở ứng dụng: màn hình máy tính đủ rộng thì tự mở Cẩm nang (trái), AI giải toán và Giấy nháp (phải) theo lần dùng trước; mặc định mở cả ba.
+     Tự mở không đặt con trỏ vào ô nhập (bàn phím vẫn gõ vào máy tính), không hiện hướng dẫn AI. Đóng mục nào thì lần sau không tự mở mục đó. */
+  const KB='isa-bocuc3';let bc={cn:1,ai:1,gn:1};try{Object.assign(bc,JSON.parse(localStorage.getItem(KB)||'{}'))}catch(e){}
+  let ghi=false;const luuBC=()=>{if(!ghi||!dkOn()||innerWidth<1200)return;const cn=$('.cnp'),ai=$('#aic');
+    bc={cn:cn&&!cn.hidden?1:0,ai:ai&&!ai.hidden?1:0,gn:B.classList.contains('dg-p')?1:0};try{localStorage.setItem(KB,JSON.stringify(bc))}catch(e){}};
+  setTimeout(()=>{let p={};try{p=Object.fromEntries(new URLSearchParams(location.search))}catch(e){}
+    const mo=dkOn()&&innerWidth>=1200&&!p.bm&&!p.de&&!p.s&&!p.lop&&!p.thi;
+    if(mo){window.ISA_TUMO=1;try{
+      if(bc.gn)giay(true);
+      const a=$('#aigo');if(bc.ai&&a&&!an(a)&&typeof AI!=='undefined'&&$('#aic')&&$('#aic').hidden)AI.open();
+      const c=$('#cntog');if(bc.cn&&c&&!an(c)&&!c.classList.contains('on'))MOD.run('cn',()=>{window.ISA_TUMO=1;try{CN.open()}finally{window.ISA_TUMO=0}})}finally{window.ISA_TUMO=0}}
+    setTimeout(()=>{ghi=true;const cn=$('.cnp'),ai=$('#aic');
+      new MutationObserver(luuBC).observe(B,{attributes:true,attributeFilter:['class']});if(ai)new MutationObserver(luuBC).observe(ai,{attributes:true,attributeFilter:['hidden']});
+      const theo=()=>{const c=$('.cnp');if(c&&!c.dataset.bc){c.dataset.bc=1;new MutationObserver(luuBC).observe(c,{attributes:true,attributeFilter:['hidden']})}};theo();new MutationObserver(theo).observe(B,{childList:true})},1500)},400);
   window.ISA_CHEDO={chon:m=>chon(m,true),giay,get:()=>B.classList.contains('dg')?'dg':'cn'};
 })();</script>
 </body>
