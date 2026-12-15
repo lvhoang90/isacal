@@ -2114,7 +2114,7 @@ function trig(f,x){
 }
 function fact(n){if(!Number.isInteger(n)||n<0||n>69)ERR('Math');let r=1;for(let i=2;i<=n;i++)r*=i;return r15(r)}
 function perm(op,n,r){if(!Number.isInteger(n)||!Number.isInteger(r)||r<0||n<0||r>n||n>=1e10)ERR('Math');
-  let v=1;if(op==='P'){for(let i=0;i<r;i++)v*=n-i;}else{const k=Math.min(r,n-r);for(let i=1;i<=k;i++)v=v*(n-k+i)/i;v=Math.round(v)}
+  let v=1;/* báo lỗi ngay khi vượt 10¹⁰⁰ trong vòng lặp (báo cáo kiểm thử 15/12/2026: 999999999C500000000 chạy vài giây) */if(op==='P'){for(let i=0;i<r;i++){v*=n-i;if(v>=1e100)ERR('Math')}}else{const k=Math.min(r,n-r);for(let i=1;i<=k;i++){v=v*(n-k+i)/i;if(v>=1e100)ERR('Math')}v=Math.round(v)}
   if(v>=1e100)ERR('Math');return r15(v)}
 function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}
 function digitsOf(n){return String(Math.abs(Math.round(n))).length}
@@ -2509,13 +2509,13 @@ function mbin(op,a,b){
   if(op==='÷'&&isM(a)&&!isM(b))return mmap(a,x=>cdiv(x,b));
   ERR('Syntax')}
 function mtrn(m){if(m.vec)ERR('Syntax');const r=[];for(let j=0;j<m.c;j++){r.push([]);for(let i=0;i<m.r;i++)r[j].push(m.a[i][j])}return M(m.c,m.r,r)}
-function mdet(m){if(!isM(m)||m.vec||m.r!==m.c)ERR('Dimension');const n=m.r,a=m.a.map(r=>r.map(c=>c.re));let d=1;const mx=Math.max(0,...a.flat().map(Math.abs));if(mx===0)return 0;
-  for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(a[k][i])>Math.abs(a[p][i]))p=k;if(Math.abs(a[p][i])<=1e-13*mx)return 0;if(p!==i){[a[p],a[i]]=[a[i],a[p]];d=-d}d*=a[i][i];
+function mdet(m){if(!isM(m)||m.vec||m.r!==m.c)ERR('Dimension');const n=m.r,a=m.a.map(r=>r.map(c=>c.re));let d=1;/* chọn trụ theo tỉ lệ từng dòng (báo cáo kiểm thử 15/12/2026: det diag(10⁶, 10⁻⁸, 1, 1) ra 0 vì so với phần tử lớn nhất cả ma trận) */const sc=a.map(r=>Math.max(0,...r.map(Math.abs)));if(sc.some(t=>t===0))return 0;
+  for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(a[k][i])/sc[k]>Math.abs(a[p][i])/sc[p])p=k;if(Math.abs(a[p][i])<=1e-13*sc[p])return 0;if(p!==i){[a[p],a[i]]=[a[i],a[p]];[sc[p],sc[i]]=[sc[i],sc[p]];d=-d}d*=a[i][i];
     for(let k=i+1;k<n;k++){const f=a[k][i]/a[i][i];for(let j=i;j<n;j++)a[k][j]-=f*a[i][j]}}return isFinite(d)?+d.toPrecision(12):ERR('Math')}
 function minv(m){if(m.vec||m.r!==m.c)ERR('Dimension');const n=m.r;if(mdet(m)===0)ERR('Math');const a=m.a.map((r,i)=>[...r.map(c=>c.re),...[...Array(n)].map((_,j)=>i===j?1:0)]);
   for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(a[k][i])>Math.abs(a[p][i]))p=k;[a[p],a[i]]=[a[i],a[p]];const piv=a[i][i];for(let j=0;j<2*n;j++)a[i][j]/=piv;
     for(let k=0;k<n;k++)if(k!==i){const f=a[k][i];for(let j=0;j<2*n;j++)a[k][j]-=f*a[i][j]}}
-  const iv=a.map(r=>r.slice(n)),im=Math.max(...iv.flat().map(Math.abs));if(!isFinite(im))ERR('Math');return M(n,n,iv.map(r=>r.map(x=>C(Math.abs(x)<=1e-13*im?0:+x.toPrecision(12)))))}
+  const iv=a.map(r=>r.slice(n)),im=Math.max(...iv.flat().map(Math.abs));if(!isFinite(im))ERR('Math');return M(n,n,iv.map(r=>{const rm=Math.max(0,...r.map(Math.abs));return r.map(x=>C(Math.abs(x)<=1e-13*rm?0:+x.toPrecision(12)))}))}
 function vdot(u,v){if(!isM(u)||!isM(v)||!u.vec||!v.vec||u.c!==v.c)ERR('Dimension');return r15(u.a[0].reduce((s,c,i)=>s+c.re*v.a[0][i].re,0))}
 function vnorm(u){if(!isM(u)||!u.vec)ERR('Dimension');return Math.hypot(...u.a[0].map(c=>c.re))}
 /* constants */
@@ -2603,12 +2603,22 @@ function refRoot(c,x0){try{if(!isFinite(x0)||x0===0||Math.abs(x0)<1e-25||Math.ab
   const cb=c.map(toB),n=cb.length-1;let x=toB(x0);
   for(let it=0;it<60;it++){let f=0n,d=0n;for(let i=0;i<=n;i++){d=d*x/SC+f;f=f*x/SC+cb[i]}if(d===0n)return x0;const st=f*SC/d;x-=st;if(st===0n||(st<0n?-st:st)<=1n)break}
   const r=Number(x)/1e40;return isFinite(r)&&Math.abs(r-x0)<=1e-6*Math.abs(x0)?r:x0}catch(e){return x0}}
+/* Bậc hai hai nghiệm thực: tính Δ = b² − 4ac đúng tuyệt đối theo hệ thập phân của hệ số đã nhập (như máy Casio tính thập phân),
+   căn Δ lấy 40 chữ số. Báo cáo kiểm thử 15/12/2026: (x − 1)(x − 1,000001) tính Δ bằng số nhị phân mất chữ số, nghiệm 1 hiện 0.9999999998.
+   Trả null khi Δ < 0 hoặc Δ = 0 để làm như cũ. */
+function bac2Thap(c){try{const thap=x=>{const m=/^(-?)(\d+)(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(x));if(!m)return null;const f=m[3]||'';return{M:BigInt(m[1]+m[2]+f),E:(m[4]?+m[4]:0)-f.length}};
+    const q=c.map(thap);if(q.some(z=>!z)||q[0].M===0n)return null;const E=Math.min(...q.map(z=>z.E)),[A,B,K]=q.map(z=>z.M*10n**BigInt(z.E-E));
+    const D=B*B-4n*A*K;if(D<=0n)return null;const P=40n,T=10n**P,can=v=>{if(v<2n)return v;let x=BigInt('1'+'0'.repeat(Math.ceil(v.toString().length/2)+1));for(;;){const y=(x+v/x)/2n;if(y>=x)return x;x=y}};
+    const S=can(D*T*T),sg=B>=0n?1n:-1n,q2=-(B*T+sg*S);if(q2===0n)return null;
+    const so=(N,Dn)=>{let s=1;if(N<0n){N=-N;s=-s}if(Dn<0n){Dn=-Dn;s=-s}const k=Math.max(0,Dn.toString().length-N.toString().length+22);return s*Number((N*10n**BigInt(k)/Dn).toString()+'e-'+k)};
+    const x1=so(q2,2n*A*T),x2=so(2n*K*T,q2);if(!isFinite(x1)||!isFinite(x2))return null;
+    const r=[cleanNum(x1,15,0),cleanNum(x2,15,0)].sort((x,y)=>y-x);return c[0]>0?[C(r[0]),C(r[1])]:[C(r[1]),C(r[0])]}catch(e){return null}}
 function polyRoots(c){// c: high->low
   /* làm sạch nhiễu ở 12 chữ số chỉ khi ra số gọn; nếu không giữ 15 chữ số để khỏi làm tròn hai lần: (√5−1)/2 phải hiện 0.6180339887 (HDSD fx-580VN X, ảnh 50_Equation_45) */
   const cl12=x=>{const y=cleanNum(x,12,0);return String(Math.abs(y)).replace(/e.*$/,'').replace('.','').replace(/^0+/,'').length<=10?y:cleanNum(x,15,0)};
   while(c.length&&c[0]===0)c=c.slice(1);const n=c.length-1;if(n<1)ERR('Math');
   if(n===1)return[C(r15(-c[1]/c[0]))];
-  if(n===2){const[a,b,d]=c;const D=b*b-4*a*d;if(D>=0){const s=Math.sqrt(D);const q=-(b+(b>=0?s:-s))/2;let x1=q/a,x2=q!==0?d/q:0;if(D===0){x1=x2=-b/(2*a)}const r=[cleanNum(x1,15,0),cleanNum(x2,15,0)].sort((x,y)=>y-x);if(a<0)r.reverse();return a>0?[C(Math.max(...r)),C(Math.min(...r))]:[C(r[0]),C(r[1])]}
+  if(n===2){{const ex=bac2Thap(c);if(ex)return ex}const[a,b,d]=c;const D=b*b-4*a*d;if(D>=0){const s=Math.sqrt(D);const q=-(b+(b>=0?s:-s))/2;let x1=q/a,x2=q!==0?d/q:0;if(D===0){x1=x2=-b/(2*a)}const r=[cleanNum(x1,15,0),cleanNum(x2,15,0)].sort((x,y)=>y-x);if(a<0)r.reverse();return a>0?[C(Math.max(...r)),C(Math.min(...r))]:[C(r[0]),C(r[1])]}
     const re_=-b/(2*a),im=Math.sqrt(-D)/(2*Math.abs(a));return[C(cleanNum(re_,15,0),cleanNum(im,15,0)),C(cleanNum(re_,15,0),-cleanNum(im,15,0))]}
   const a0=c[0],p=c.map(x=>x/a0);const ev_=z=>p.reduce((s,k)=>cadd0(cmul0(s,z),{re:k,im:0}),{re:0,im:0});
   let z=[...Array(n)].map((_,k)=>{const t=2*Math.PI*k/n+0.4;const R=1+Math.max(...p.slice(1).map(Math.abs));return{re:R*0.5*Math.cos(t),im:R*0.5*Math.sin(t)}});
@@ -2635,7 +2645,7 @@ function solveFor(f,x0){const g=x=>{try{const v=f(x);return isFinite(v)?v:NaN}ca
   const newton=(x,fx)=>{for(let it=0;it<120;it++){if(!isFinite(fx))return null;if(fx===0)return x;const h=1e-6*Math.max(1,Math.abs(x));const d=(g(x+h)-g(x-h))/(2*h);if(!isFinite(d)||d===0)return null;
       let step=fx/d,nx=x-step,nf=g(nx),k=0;while((!isFinite(nf)||Math.abs(nf)>Math.abs(fx))&&k<30){step/=2;nx=x-step;nf=g(nx);k++}
       if(Math.abs(nx-x)<=1e-15*Math.max(1,Math.abs(x)))return nx;x=nx;fx=nf}return Math.abs(fx)<1e-9?x:null};
-  const accept=r=>{if(r==null||!isFinite(r))return false;const fr=g(r);if(!isFinite(fr))return false;if(fr===0)return true;const sc=Math.max(1,Math.abs(r)),h=1e-6*sc;const d=(g(r+h)-g(r-h))/(2*h);
+  const accept=r=>{if(r==null||!isFinite(r))return false;const fr=g(r);if(!isFinite(fr))return false;/* f = 0 vì tràn dưới (e^(−x²) = 0 ra x = −99, báo cáo kiểm thử 15/12/2026): cả một phía rộng 1 đơn vị đều bằng 0 thì không nhận */if(fr===0)return!((g(r-0.5)===0&&g(r-1)===0)||(g(r+0.5)===0&&g(r+1)===0));const sc=Math.max(1,Math.abs(r)),h=1e-6*sc;const d=(g(r+h)-g(r-h))/(2*h);
     const step=isFinite(d)&&d!==0?Math.abs(fr/d):Infinity;if(step>1e-9*sc)return false;if(Math.abs(fr)<1e-9*sc&&Math.abs(fr)<=Math.abs(g(r+h))+Math.abs(g(r-h)))return true;
     const dl=Math.max(4*step,1e-12*sc),a=g(r-dl),b=g(r+dl);return isFinite(a)&&isFinite(b)&&a*b<=0&&Math.abs(fr)<=Math.min(Math.abs(a),Math.abs(b))};
   const polish=r=>{const fr=g(r);if(fr===0)return r;const sc=Math.max(1,Math.abs(r));for(let dl=1e-12*sc;dl<=1e-3*sc;dl*=10){let lo=r-dl,hi=r+dl,fl=g(lo),fh=g(hi);if(!isFinite(fl)||!isFinite(fh))return r;if(fl*fh<=0){
@@ -3221,11 +3231,12 @@ function chooseIneq(){const vi=VI();const degs=(S.fam==='CWZ'||S.fam==='CW')?[2,
   openMenu({title:'INEQ',one:true,ret:'calc',items:degs.map((d,i)=>({t:(i+1)+':'+['aX²+bX+c','aX³+bX²+cX+d','aX⁴+bX³+cX²+dX+e'][d-2],f:()=>openMenu({title:'',items:['>0','<0','≥0','≤0'].map((s,j)=>({t:(j+1)+':'+s,f:()=>ineqGrid(d,s)}))})}))});S.menu.ret='calc'}
 function ineqGrid(d,sg){const cols='abcde'.slice(0,d+1).split('');const data=[Array(d+1).fill(0)];
   S.grid={cols,title:sg,get rows(){return 1},get:(r,c)=>data[r][c],set:(r,c,v)=>data[r][c]=v.re,r:0,c:0,ed:null,onAC:()=>{},onEq:()=>solveIneq(data[0],sg)};S.screen='grid'}
-function solveIneq(c,sg){const vi=VI();try{if(c[0]===0)ERR('Math');{const mc=Math.max(...c.map(Math.abs));c=c.map(k=>k/mc)}const rts=[...new Set(polyRoots(c.slice()).filter(z=>z.im===0).map(z=>z.re))].sort((a,b)=>a-b);
-  const P=x=>c.reduce((s,k)=>s*x+k,0);const test=v=>sg==='>0'?v>1e-12:sg==='<0'?v<-1e-12:sg==='≥0'?v>=-1e-12:v<=1e-12;
+function solveIneq(c,sg){const vi=VI();try{if(c[0]===0)ERR('Math');/* không chia hệ số cho số lớn nhất nữa (15/12/2026): giữ đúng số đã nhập để tính nghiệm theo thập phân; ngưỡng so 0 đã tương đối */const rts=[...new Set(polyRoots(c.slice()).filter(z=>z.im===0).map(z=>z.re))].sort((a,b)=>a-b);
+  const P=x=>c.reduce((s,k)=>s*x+k,0);/* báo cáo kiểm thử 15/12/2026: ngưỡng cứng 1e-12 làm (x−1)(x−1,000001) < 0 ra Vô nghiệm, x² − 10⁻¹⁴ < 0 ra Vô nghiệm. Nay coi P(giữa) = 0 chỉ khi nhỏ hơn cận sai số làm tròn của phép Horner */
+  let eps=0;const test=v=>sg==='>0'?v>eps:sg==='<0'?v<-eps:sg==='≥0'?v>=-eps:v<=eps,cs=x=>64*2.22e-16*c.reduce((s,k)=>s*Math.abs(x)+Math.abs(k),0);
   const strict=sg==='>0'||sg==='<0';const X=DV('X');
   const pts=[-Infinity,...rts,Infinity];const ints=[];
-  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const mid=a===-Infinity?(b===Infinity?0:b-1):b===Infinity?a+1:(a+b)/2;if(test(P(mid)))ints.push([a,b])}
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const mid=a===-Infinity?(b===Infinity?0:b-1):b===Infinity?a+1:(a+b)/2;eps=cs(mid);if(test(P(mid)))ints.push([a,b])}
   // merge, include roots for non-strict
   let segs=[];ints.forEach(s=>{const last=segs[segs.length-1];if(last&&last[1]===s[0]&&!strict)last[1]=s[1];else segs.push([...s])});
   const isolated=strict?[]:rts.filter(r=>!segs.some(s=>s[0]<=r&&r<=s[1]));
@@ -3392,8 +3403,10 @@ function ratioGrid(t){const cols=t===1?['A','B','D']:['A','B','C'];const data=[[
 /* hàm thuần của menu phân phối, tách ra để kiểm thử (10/12/2026) */
 function nPDf(x,s,m){if(s<=0)ERR('Math');return Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI))}
 function invNf(p,s,m){if(p<=0||p>=1||s<=0)ERR('Math');let lo=-40,hi=40;const L=z=>z<0?nQ(-z):1-nQ(z);for(let i=0;i<200;i++){const md=(lo+hi)/2;if((p<0.5?L(md)<p:nQ(md)>1-p))lo=md;else hi=md}let z=(lo+hi)/2;if(Math.abs(z)<1e-13)z=0;return m+s*z}
-function binCDf(x,N,p){binPD(0,N,p);let s=0;for(let k=0;k<=Math.min(x,N);k++)s+=binPD(k,N,p);return Math.min(1,s)}
-function poiCDf(x,l){poiPD(0,l);let s=0;for(let k=0;k<=x;k++)s+=poiPD(k,l);return Math.min(1,s)}
+/* báo cáo kiểm thử 15/12/2026: x lớn làm vòng cộng chạy hàng triệu lần (treo trang), binCDf(N, N, p) ra 0,99999999… thay vì 1.
+   Chỉ cộng trong khoảng trung bình ± 40 độ lệch chuẩn (ngoài đó mỗi số hạng < e⁻⁸⁰⁰, bằng 0 trong số máy); x ≥ N thì bằng 1. */
+function binCDf(x,N,p){binPD(0,N,p);if(x<0)return 0;if(x>=N)return 1;const m=N*p,sd=Math.sqrt(N*p*(1-p)),lo=Math.max(0,Math.floor(m-40*sd-50)),hi=Math.min(Math.floor(x),Math.ceil(m+40*sd+50));let s=0;for(let k=lo;k<=hi;k++)s+=binPD(k,N,p);return Math.min(1,s)}
+function poiCDf(x,l){poiPD(0,l);if(x<0)return 0;const sd=Math.sqrt(l),lo=Math.max(0,Math.floor(l-40*sd-50)),hi=Math.min(Math.floor(x),Math.ceil(l+40*sd+50));let s=0;for(let k=lo;k<=hi;k++)s+=poiPD(k,l);return Math.min(1,s)}
 function chooseDist(){const vi=VI();const P=(arr,fn)=>()=>openPrompt(arr.map(([n,l,v])=>({name:n,label:l,val:C(v)})),vals=>{try{const r=fn(vals.map(v=>re(v)));S.pages={items:r,idx:0,per:3,onBack:()=>chooseDist()};S.screen='pages'}catch(e){showErr(e,'calc')}});
   openMenu({title:vi?'Phân phối':'Distribution',one:true,ret:'calc',items:[
     {t:'1:'+(vi?'Mật độ chuẩn':'Normal PD'),f:P([['x','x:',0],['s','σ:',1],['m','μ:',0]],([x,s,m])=>[{l:'p=',v:realHtml(r15(nPDf(x,s,m)),{dec:true})}])},
@@ -5627,6 +5640,9 @@ const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1
   'ISACAL 990: thiếu dấu ngoặc đóng ở cuối thì máy tự đóng rồi tính, như máy cầm tay thật.',
   'Chế độ Đơn giản trên máy tính (màn rộng từ 1200 px): bố cục ba cột, Cẩm nang công thức bên trái máy tính, AI giải toán và Giấy nháp bên phải; đóng mục nào thì lần sau không tự mở mục đó.',
   'Căn bậc n: chỉ số căn (như x trong ˣ√) nằm gọn trên nét móc, không đè lên dấu căn.',
+  'fx-580VN X, fx-880BTG: bất phương trình có hai nghiệm rất gần nhau giải đúng ((x − 1)(x − 1,000001) < 0 ra 1 < x < 1,000001); phương trình bậc hai tính Δ theo thập phân như máy thật; định thức, ma trận nghịch đảo đúng khi các dòng chênh nhau nhiều bậc; phân phối nhị thức, Poisson với x lớn và nCr, nPr số lớn không còn treo máy; SOLVE không nhận nhầm điểm tràn dưới (e^(−x²) = 0 báo Can\'t Solve).',
+  'ISACAL 990: giải phương trình nhận ra đồng nhất thức (sin²x + cos²x = 1 ra x ∈ ℝ, không còn treo) và tập nghiệm là đoạn, nửa đường thẳng (|x − 1| + |x − 3| = 2 ra [1; 3], |x| = x ra [0; +∞)); bỏ nghiệm ảo do mất chữ số (cos x = 1 − x²/2 chỉ còn x = 0).',
+  'ISACAL 990: giới hạn ở vô cực dạng 1^∞, ∞^0 kiểm bằng số 50 chữ số (lim (1 + 1/x)^(x²)/eˣ = e^(−1/2), lim (1 + 2ˣ)^(1/x) = 2); tích phân sin²(1000x), ln x/(1 + x²) trên [0; +∞), sin(x²) (Fresnel), √(1 + cos 2x) ra dạng đúng ngay; simplify khử căn lồng √(3 + 2√2) = 1 + √2, rút gọn tổng arctan (arctan ½ + arctan ⅓ = π/4); hệ tuyến tính nói rõ vô nghiệm hay vô số nghiệm.',
   'ISACAL 990: lệnh nghiemphuc(phương trình, ẩn, R) dò nghiệm phức bằng số trong vùng |Re|, |Im| ≤ R (mặc định 5), mỗi nghiệm đều được thử lại; có trong CATALOG (Nghiệm phức, dò số).',
   'ISACAL 990: dán biểu thức chép từ sách, tài liệu (có −, ×, π, x², ˣ√(…), ∛, arcsin) vào màn CAS thì máy tự đổi sang cú pháp lệnh để tính.',
   'ISACAL 990: giải phương trình không còn nhận nhầm điểm làm biểu thức không xác định (ví dụ x = 0 khi có x^(3/x)) là nghiệm.',
@@ -6074,7 +6090,7 @@ const CAS=(()=>{
         if(!isFinite(nv))throw new Error('Tích phân không hội tụ');return{s:String(nv),d:String(nv),note:'số'}},
       taylor(f,x='x',n='5',a='0'){n=Math.min(+n,30);let t=[];for(let k=0;k<=n;k++){const dk=k?N(`diff(${f},${x},${k})`).toString():f;const c=nerdamer(`(${dk})`,{[x]:`(${a})`});const fk=nerdamer(`(${c.toString()})/(${k}!)`);if(fk.toString()!=='0')t.push(`(${fk.toString()})*(${x}-(${a}))^${k}`)}
         return fmt(N(`expand(${t.join('+')||'0'})`))},
-      hept(...eq){const r=nerdamer.solveEquations(eq);/* đợt 1: in ẩn theo thứ tự x, y, z, t, w, u, v rồi mới tới chữ cái khác (bản cũ theo bảng chữ cái: w trước x) */const TT='xyztwuv',ht=n=>{const i=TT.indexOf(n);return n.length===1&&i>=0?i:10};let t=Array.isArray(r)?r.map(p=>p[0]+' = '+p[1]).join(', '):r.toString().replace(/^\[\{?|\}?\]$/g,'').replace(/\s*=>\s*/g,' = ');if(!t)throw new Error('Hệ vô nghiệm hoặc vô số nghiệm');{const tn=p=>p.split('=')[0].trim();t=t.split(/,\s*(?=[A-Za-z_]\w*\s*=)/).sort((p,q)=>ht(tn(p))-ht(tn(q))||tn(p).localeCompare(tn(q))).join(', ')}const ps=t.split(/,\s*(?=[A-Za-z_]\w*\s*=)/).map(p=>p.split(/\s*=\s*/));const tv=txL(ps.map(p=>p[1]||''));return{s:t,tex:tv&&ps.every(p=>p.length===2)?ps.map((p,k)=>p[0]+'='+tv[k]).join(',\\;'):null}},
+      hept(...eq){const r=nerdamer.solveEquations(eq);/* đợt 1: in ẩn theo thứ tự x, y, z, t, w, u, v rồi mới tới chữ cái khác (bản cũ theo bảng chữ cái: w trước x) */const TT='xyztwuv',ht=n=>{const i=TT.indexOf(n);return n.length===1&&i>=0?i:10};let t=Array.isArray(r)?r.map(p=>p[0]+' = '+p[1]).join(', '):r.toString().replace(/^\[\{?|\}?\]$/g,'').replace(/\s*=>\s*/g,' = ');if(!t)throw new Error(hePhanLoai(eq));{const tn=p=>p.split('=')[0].trim();t=t.split(/,\s*(?=[A-Za-z_]\w*\s*=)/).sort((p,q)=>ht(tn(p))-ht(tn(q))||tn(p).localeCompare(tn(q))).join(', ')}const ps=t.split(/,\s*(?=[A-Za-z_]\w*\s*=)/).map(p=>p.split(/\s*=\s*/));const tv=txL(ps.map(p=>p[1]||''));return{s:t,tex:tv&&ps.every(p=>p.length===2)?ps.map((p,k)=>p[0]+'='+tv[k]).join(',\\;'):null}},
       nsolve(f,x='x',x0='1'){if(/=/.test(f)){const[l,r]=f.split('=');f=`(${l})-(${r})`}const g=fn(f,x),dg=fn(N(`diff(${f},${x})`).toString(),x);let v=num(x0);
         for(let i=0;i<200;i++){const fv=g(v),d=dg(v);if(!isFinite(fv)||!d)break;const nv=v-fv/d;if(Math.abs(nv-v)<1e-15*Math.max(1,Math.abs(v))){v=nv;break}v=nv}
         if(!isFinite(v)||Math.abs(g(v))>1e-9)throw new Error('Không hội tụ, đổi điểm đầu');return{s:`${x} ≈ ${v}`,d:`${x} ≈ ${v}`}},
@@ -6314,7 +6330,51 @@ const CAS=(()=>{
           for(const t of[r,sq(`expand(-(${r}))`)])if(!R.includes(t))R.push(t)}
         return srt(R)}
       return R.length&&P.length<=1?srt(R):null}
-    function giaiPT(l,r,v){const ex=`(${l})-(${r})`;if(hasTrig(ex,v)&&vars(ex).length===1)return giaiLG(l,r,v);let raw=vec(polyRoots(ex,v)||N(`solve(${ex},${v})`).toString()).filter(Boolean);const other=vars(ex).filter(q=>q!==v);
+    /* Đồng nhất thức và tập nghiệm là đoạn, nửa đường thẳng (báo cáo kiểm thử thầy chuyển 15/12/2026):
+       sin²x + cos²x = 1 treo 80 giây, √(x² − 2x + 1) = 1 − x treo mãi, |x − 1| + |x − 3| = 2 ra 20 điểm rời, |x| = x ra {0}.
+       Thử ở các điểm "lẻ": đúng hết (kiểm lại bằng số 50 chữ số) thì là đồng nhất thức. Có |…|, căn, phần nguyên thì dò lưới [−100; 100] bước 0,05,
+       đoạn nào triệt tiêu liên tục (kiểm lại bằng số 50 chữ số ở giữa đoạn) thì là đoạn nghiệm; đầu mút tìm bằng chia đôi. Không thấy gì thì trả null để bộ giải cũ làm. */
+    /* hệ tuyến tính không có nghiệm duy nhất: so hạng ma trận hệ số với hạng ma trận mở rộng để nói rõ vô nghiệm hay vô số nghiệm (báo cáo kiểm thử 15/12/2026) */
+    function hePhanLoai(eq){try{const vs=[...new Set(eq.flatMap(e=>vars(String(e).replace(/=/g,'-'))))];if(!vs.length)throw 0;const M=[];
+        for(const e of eq){const p=String(e).split('=');if(p.length!==2)throw 0;const ex=`(${p[0]})-(${p[1]})`,row=[];
+          for(const v of vs){const d=nerdamer(`diff(${ex},${v})`).toString();if(vars(d).length)throw 0;row.push(numv(d))}
+          let c=nerdamer(ex,Object.fromEntries(vs.map(v=>[v,'0']))).toString();row.push(-numv(c));if(!row.every(isFinite))throw 0;M.push(row)}
+        const hang=(A,C)=>{const m=A.map(r=>r.slice(0,C));let rk=0;for(let c=0;c<C&&rk<m.length;c++){let pv=rk;for(let r=rk+1;r<m.length;r++)if(Math.abs(m[r][c])>Math.abs(m[pv][c]))pv=r;
+            if(Math.abs(m[pv][c])<1e-10)continue;[m[rk],m[pv]]=[m[pv],m[rk]];for(let r=rk+1;r<m.length;r++){const k=m[r][c]/m[rk][c];for(let j=c;j<C;j++)m[r][j]-=k*m[rk][j]}rk++}return rk};
+        const rA=hang(M,vs.length),rB=hang(M,vs.length+1);
+        return rA<rB?`Hệ vô nghiệm: hạng ma trận hệ số (${rA}) nhỏ hơn hạng ma trận mở rộng (${rB}).`:`Hệ có vô số nghiệm: hạng ma trận hệ số bằng hạng ma trận mở rộng (${rA}) và nhỏ hơn số ẩn (${vs.length}).`}
+      catch(e){return'Hệ vô nghiệm hoặc vô số nghiệm'}}
+    function khoangNghiem(l,r,v,ex){let gl,gr;try{gl=fn(l,v);gr=fn(r,v)}catch(e){return null}
+      const D=z=>{try{const a=gl(z),b=gr(z);return isFinite(a)&&isFinite(b)?[a,b]:null}catch(e){return null}};
+      const Z=z=>{const p=D(z);return !!p&&Math.abs(p[0]-p[1])<=1e-10*Math.max(1,Math.abs(p[0]),Math.abs(p[1]))};
+      const BL=bnF(l,v),BR=bnF(r,v);
+      const ZB=z=>{if(!BL||!BR)return false;const a=BL(z),b=BR(z);if(!a||!b)return false;const M=BM(),sc=[M.bignumber(1),a.abs(),b.abs()].reduce((p,q)=>q.gt(p)?q:p);return a.minus(b).abs().lte(sc.times('1e-30'))};
+      const pts=[-1234.567,-31.4159265,-17.320508,-7.123456,-2.7182818,-0.6180339,0.3141592,1.4142135,3.1415926,6.2831853,13.718281,29.531247,987.654];
+      const Dp=pts.filter(z=>D(z));
+      let g0_;const G0=()=>g0_!==undefined?g0_:(g0_=(()=>{try{return dk(ex,v)}catch(e){return''}})());
+      if(Dp.length>=8&&Dp.every(Z)&&Dp.filter((_,i)=>i%3===0).every(ZB)){
+        const g0=G0(),toan=Dp.length===pts.length&&!g0;
+        return{s:toan?`${v} ∈ ℝ`:`${v} ∈ D`,tex:toan?`${v}\\in\\mathbb{R}`:null,d:null,ghi:(toan?'':'D là tập xác định: '+g0+' ')+'Phương trình đúng với mọi '+v+(toan?' thực':' thuộc tập xác định')+' (đồng nhất thức; đã kiểm ở '+Dp.length+' điểm, kiểm lại bằng số 50 chữ số).'}}
+      if(!/\b(abs|sqrt|nthroot|sign|floor|ceil|max|min)\(/.test(ex))return null;
+      const A=-100,n=4000,h=0.05,zz=new Uint8Array(n+1);for(let i=0;i<=n;i++)zz[i]=Z(A+i*h)?1:0;
+      const runs=[];for(let i=0;i<=n;){if(!zz[i]){i++;continue}let j=i;while(j<=n&&zz[j])j++;
+        if(j-i>=5){const m=A+(i+j-1)/2*h;if(ZB(m+0.0137)&&ZB(A+(i+1)*h+0.0071))runs.push([i,j-1])}i=j}
+      if(!runs.length)return null;
+      const chiaDoi=(o,k)=>{for(let t=0;t<70;t++){const m=(o+k)/2;if(Z(m))k=m;else o=m}return k};/* o không triệt tiêu, k triệt tiêu: trả điểm sát biên phía k */
+      const gan=z=>{for(let q=1;q<=12;q++){const p=Math.round(z*q);if(Math.abs(p/q-z)<1e-8*Math.max(1,Math.abs(z)))return p/q}return z};
+      const viet=z=>{const g=gan(z);if(g!==z){const q=[1,2,3,4,5,6,7,8,9,10,11,12].find(q=>Number.isInteger(Math.round(g*q))&&Math.abs(Math.round(g*q)/q-g)<1e-12);return q===1?String(g):`${Math.round(g*q)}/${q}`}return String(+z.toPrecision(10))};
+      const doan=[];
+      for(const[i0,j0]of runs){let L,R;
+        if(i0>0)L=gan(chiaDoi(A+(i0-1)*h,A+i0*h));else L=[1e3,1e5,1e8].every(t=>Z(-t))?-Infinity:gan(chiaDoi(-1e8,A));
+        if(j0<n)R=gan(chiaDoi(A+(j0+1)*h,A+j0*h));else R=[1e3,1e5,1e8].every(t=>Z(t))?Infinity:gan(chiaDoi(1e8,A+n*h));
+        doan.push({L,R,lk:isFinite(L)&&Z(L),rk:isFinite(R)&&Z(R)})}
+      /* nghiệm rời ngoài các đoạn: đổi dấu hoặc chạm 0 trên lưới */
+      const F=z=>{const p=D(z);return p?p[0]-p[1]:NaN},trong=z=>doan.some(d=>z>=d.L-1e-9&&z<=d.R+1e-9);
+      const roi=[];for(const z of rootsIn(F,A,A+n*h,n)){const g=gan(z);if(!trong(g)&&(Z(g)||ZB(g))&&!roi.some(q=>Math.abs(q-g)<1e-7))roi.push(g)}
+      for(let i=0;i<=n;i++)if(zz[i]){const z=gan(A+i*h);if(!trong(z)&&!roi.some(q=>Math.abs(q-z)<1e-7))roi.push(z)}
+      const phan=[...doan.map(d=>({k:d.L,t:(isFinite(d.L)?(d.lk?'[':'(')+viet(d.L):'(−∞')+'; '+(isFinite(d.R)?viet(d.R)+(d.rk?']':')'):'+∞)')})),...roi.map(z=>({k:z,t:'{'+viet(z)+'}'}))].sort((a,b)=>a.k-b.k);
+      const g0=G0();return{s:`${v} ∈ `+phan.map(p=>p.t).join(' ∪ '),d:null,ghi:(g0?g0+' ':'')+'Tập nghiệm có đoạn (hoặc nửa đường thẳng): mọi điểm trong đó đều thỏa phương trình. Máy dò lưới trên [−100; 100], kiểm lại bằng số 50 chữ số, đầu mút tìm bằng chia đôi.'}}
+    function giaiPT(l,r,v){const ex=`(${l})-(${r})`;if(vars(ex).length===1){const kn=khoangNghiem(l,r,v,ex);if(kn)return kn}if(hasTrig(ex,v)&&vars(ex).length===1)return giaiLG(l,r,v);let raw=vec(polyRoots(ex,v)||N(`solve(${ex},${v})`).toString()).filter(Boolean);const other=vars(ex).filter(q=>q!==v);
       /* log cơ số b được lưu dạng log(u)/log(b): thư viện có khi không giải được, nên nhân hai vế với ln b rồi giải lại (vd. log(2,x)+log(2,x-2)=3) */
       {const bs=new Set([...ex.matchAll(/\/log\(([0-9.]+)\)/g)].map(m=>m[1]));if(!raw.length&&bs.size===1){try{raw=vec(N(`solve(expand((${ex})*log(${[...bs][0]})),${v})`).toString()).filter(Boolean)}catch(e){}}}
       const keep=[],cplx=[],bad=[];
@@ -6361,6 +6421,18 @@ const CAS=(()=>{
       return{osc:1}}
     const nice=v=>{if(Math.abs(v)<1e-5)return'0';for(const[c,nm]of[[1,''],[Math.E,'e'],[Math.PI,'pi']])for(let q=1;q<=12;q++){const w=v/c,p=Math.round(w*q);if(p&&Math.abs(p/q-w)<1e-5*Math.max(1,Math.abs(w)))return nm?(p===1&&q===1?nm:`(${p}/${q})*${nm}`.replace('/1)',')')):q===1?String(p):`${p}/${q}`}return null};
     const INF=t=>t===1?'+∞':'−∞';
+    /* Số thực 50 chữ số (math.js BigNumber) để kiểm lại chỗ số máy 64 bit tràn (2^x, e^x với x ≥ 1024) hoặc mất chữ số
+       (báo cáo kiểm thử thầy chuyển 15/12/2026: limit((1+1/x)^(x^2)/e^x, x, oo) ra ∞, nghiệm ảo của cos x = 1 − x²/2). */
+    let BM_=null;const BM=()=>BM_||(BM_=math.create(math.all),BM_.config({number:'BigNumber',precision:50}),BM_);
+    const bnF=(ex,v)=>{let c;try{c=BM().compile(String(ex).replace(/\*\*/g,'^'))}catch(e){return null}
+      return z=>{try{const r=c.evaluate({[v]:BM().bignumber(String(z))});return r&&r.isBigNumber&&r.isFinite()?r:null}catch(e){return null}}};
+    /* dạng đúng của một số đã biết chính xác cỡ 10 chữ số: p/q, p/q·π, p/q·e, e^(p/q), √(p/q) */
+    const niceB=v=>{if(!isFinite(v))return null;if(v===0)return'0';const ok=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b));
+      for(let q=1;q<=12;q++){const p=Math.round(v*q);if(p&&ok(p/q,v))return q===1?String(p):`${p}/${q}`}
+      for(const[c,nm]of[[Math.PI,'pi'],[Math.E,'e']])for(let q=1;q<=12;q++){const p=Math.round(v/c*q);if(p&&ok(p/q*c,v))return(p===1&&q===1?nm:p===-1&&q===1?'-'+nm:q===1?`${p}*${nm}`:`(${p}/${q})*${nm}`)}
+      if(v>0){const L=Math.log(v);for(let q=1;q<=12;q++){const p=Math.round(L*q);if(p&&ok(Math.exp(p/q),v))return q===1?`e^(${p})`:`e^(${p}/${q})`}
+        for(let q=1;q<=12;q++){const p=Math.round(v*v*q);if(p&&ok(Math.sqrt(p/q),v))return q===1?`sqrt(${p})`:`sqrt(${p}/${q})`}}
+      return null};
     function gioiHan(f,x='x',a='0'){a=String(a).trim();const vc=/^[+-]?(Infinity|inf|∞|oo)$/i.test(a);
       /* tăng tốc 11/12/2026: giới hạn tại điểm hữu hạn dạng tử/mẫu: thế thẳng, gặp 0/0 thì L'Hôpital (tối đa 4 lần).
          Chỉ nhận khi giá trị số hai phía của điểm khớp kết quả; không thì để cách cũ làm */
@@ -6381,7 +6453,17 @@ const CAS=(()=>{
             if(Math.abs(pv)>1e-12)break;P=N(`diff(${P},${x})`).toString();Q=N(`diff(${Q},${x})`).toString()}}}catch(e){}}
       let r=null;try{r=N(`limit(${f},${x},${vc?(a[0]==='-'?'-Infinity':'Infinity'):a})`).toString()}catch(e){}
       const ok=r!=null&&!/\blimit\(/.test(r);
-      if(vc){if(ok)return lim(r);const g=fn(f,x),sg=a[0]==='-'?-1:1;const vs=[1e4,1e6,1e8].map(t=>g(sg*t));
+      if(vc){
+        /* kiểm bằng số 50 chữ số tại x = ±10^6, 10^9, 10^12, 10^15: hội tụ rõ thì dùng giá trị này để đối chiếu, bắt lỗi tràn số dạng 1^∞, ∞^0 */
+        const sgB=a[0]==='-'?'-':'',B=bnF(f,x),bv=B?[6,9,12,15].map(k=>B(sgB+'1e'+k)):[],bn=bv.map(z=>z?+z.toString():NaN);
+        const hoi=bn.length===4&&bn.every(isFinite)&&Math.abs(bn[3]-bn[2])<=1e-5*Math.max(1,Math.abs(bn[3]))&&Math.abs(bn[2]-bn[1])<=1e-3*Math.max(1,Math.abs(bn[2]));
+        const tuBN=()=>{const v=bn[3],n=niceB(v);return n?Object.assign(fmt(N(n)),{ghi:'Kiểm bằng số 50 chữ số tại x = '+sgB+'10⁶, 10⁹, 10¹², 10¹⁵ (tránh tràn số khi tính 2^x, e^x).'}):{s:'≈ '+v.toPrecision(10),d:String(v),ghi:'Giá trị ước lượng bằng số 50 chữ số.'}};
+        if(ok){const vo=isInf(r)?NaN:numv(r);const lech=hoi&&(isInf(r)||(isFinite(vo)&&Math.abs(vo-bn[3])>1e-4*Math.max(1,Math.abs(bn[3]))));if(!lech)return lim(r);return tuBN()}
+        if(hoi)return tuBN();
+        /* hội tụ rất chậm (vd. ln x / x^0,001): thử ở x = 10^50 … 10^20000; chỉ nhận khi giảm đều về 0 hoặc đứng yên, bỏ qua hàm lượng giác (số 50 chữ số không tính đúng sin của số khổng lồ) */
+        if(B&&!/\b(sin|cos|tan|cot|sec|csc)\(/.test(f)){const sv=[50,200,1000,5000,20000].map(k=>{const z=B(sgB+'1e'+k);return z?+z.toString():NaN});
+          if(sv.every(isFinite)){const A=sv.map(Math.abs);if(A[4]<1e-6&&A[4]<A[3]&&A[3]<A[2]&&A[2]<A[1])return{s:'0',d:'0',ghi:'Hàm hội tụ rất chậm về 0: kiểm bằng số 50 chữ số tại x = 10⁵⁰, 10²⁰⁰, 10¹⁰⁰⁰, 10⁵⁰⁰⁰, 10²⁰⁰⁰⁰ (giá trị giảm đều, ở 10²⁰⁰⁰⁰ còn '+sv[4].toPrecision(3)+').'}}}
+        const g=fn(f,x),sg=a[0]==='-'?-1:1;const vs=[1e4,1e6,1e8].map(t=>g(sg*t));
         if(vs.every(isFinite)&&Math.abs(vs[2]-vs[1])<1e-6*Math.max(1,Math.abs(vs[2]))){const n=nice(vs[2]);return{s:n||'≈ '+vs[2].toPrecision(10),d:String(vs[2]),ghi:n?'':'Giá trị ước lượng bằng số.'}}
         throw new Error('Chưa tính được giới hạn này.')}
       const av=numv(a);if(!isFinite(av))return ok?lim(r):fmt(N(`limit(${f},${x},${a})`));
@@ -6448,7 +6530,9 @@ const CAS=(()=>{
       const g0=dk(ex,v);
       if(!per){let fs=[],ok=true;try{const raw=vec(N(`solve(${ex},${v})`).toString()).filter(Boolean);for(const z of raw){const kk=/\b_n\b/.test(z)?[-3,-1,0,2,3]:[0];for(const k of kk){let w;try{w=nerdamer(z,{_n:String(k)}).toString()}catch(e){ok=false;break}const n=numv(w);const y=G(n);if(!isFinite(y)||Math.abs(y)>1e-8*Math.max(1,Math.abs(gl0(n)))){ok=false;break}}if(!ok)break;fs.push(z)}}catch(e){ok=false}
         if(ok&&fs.some(z=>/\b_n\b/.test(z))){{const fam=fs.filter(z=>/\b_n\b/.test(z));fs=fs.filter(z=>/\b_n\b/.test(z)||!fam.some(f=>[-3,-2,-1,0,1,2,3].some(k=>{try{return Math.abs(numv(nerdamer(f,{_n:String(k)}).toString())-numv(z))<1e-9}catch(e){return false}})))}const t=fs.map(z=>piTxt(N(`simplify(${z})`).toString()).replace(/\b_n\b/g,'k'));return{s:`${v} = `+t.join('; ')+' (k ∈ ℤ)',tex:fs.map(z=>`${v}=`+TXs(N(`simplify(${z})`).toString().replace(/\b_n\b/g,'k'))).join(';\\;')+'\\;(k\\in\\mathbb{Z})',ghi:g0||'',fam:fs.map(z=>({e:z}))}}
-        const rs=rootsIn(G,-10,10,20000);if(!rs.length)return{s:`${v} ∈ ∅`,tex:`${v}\\in\\varnothing`,ghi:(g0?g0+' ':'')+'Không tìm thấy nghiệm trong đoạn [−10; 10] (phương trình không tuần hoàn, máy chỉ dò bằng số).'};
+        const rs=(()=>{/* bỏ nghiệm ảo do mất chữ số (cos x = 1 − x²/2 ra thêm x ≈ 0,000216): kiểm bằng số 50 chữ số, giữ khi gần như bằng 0, hoặc đổi dấu, hoặc là cực tiểu của |f| */
+          const B=bnF(ex,v);return rootsIn(G,-10,10,20000).filter(z=>{if(!B)return true;const f0=B(z);if(!f0)return true;if(f0.abs().lte('1e-30'))return true;
+            const hh=1e-6*Math.max(1,Math.abs(z)),fl=B(z-hh),fr=B(z+hh);if(!fl||!fr)return true;if(fl.isNeg()!==fr.isNeg())return true;return f0.abs().lt(fl.abs())&&f0.abs().lt(fr.abs())})})();if(!rs.length)return{s:`${v} ∈ ∅`,tex:`${v}\\in\\varnothing`,ghi:(g0?g0+' ':'')+'Không tìm thấy nghiệm trong đoạn [−10; 10] (phương trình không tuần hoàn, máy chỉ dò bằng số).'};
         const ss=rs.map(x=>piStr(x)?piTxt(piStr(x)):x.toPrecision(10));return{s:`${v} ≈ `+ss.join('; '),ghi:(g0?g0+' ':'')+'Phương trình không tuần hoàn: liệt kê nghiệm gần đúng trong đoạn [−10; 10].',fam:rs.map(x=>({r:String(x),d:'0'}))}}
       const rs=rootsIn(G,0,per);
       if(!rs.length){let note='';try{const raw=vec(N(`solve(${ex},${v})`).toString());if(raw.some(z=>/asin|acos/.test(z)))note=' (giá trị của sin, cos phải nằm trong [−1; 1]).'}catch(e){}
@@ -7552,6 +7636,49 @@ const CAS=(()=>{
     /* Lõi mạnh (10/12/2026): mod/loi-manh.js gắn các lệnh tính đúng và số chính xác cao vào H (nguồn: kiem-thu/cas-990/loi-manh/).
        Không nạp được tệp đó thì máy chạy như trước. */
     try{const G=typeof self!=='undefined'?self:globalThis,LM=G.LOI_MANH;if(LM)LMM=LM.gan({H,fmt,N,tx,rat,split,vars,nerdamer,math,vung:G.ISA_VUNG||'vn'})}catch(e){}
+    /* Tích phân hay treo hoặc ra sai (báo cáo kiểm thử thầy chuyển 15/12/2026), chạy trước các bước của lõi mạnh:
+       (1) √(1 ± cos 2u) = √2·|cos u|, √2·|sin u| (hạ bậc, khỏi tích phân số 10 giây); (2) hàm sin, cos của ax + b nhân đa thức trên đoạn hữu hạn
+       (sin²(1000x) treo vì dao động nhanh): lấy nguyên hàm rồi kiểm bằng Simpson 200 000 khoảng; (3) trên [0; +∞): đổi biến x → 1/x
+       (ln x/(1 + x²) = 0, trước đây báo không hội tụ) và tích phân Fresnel ∫₀^∞ sin(cx²), cos(cx²) dx = √(π/(8c)). */
+    {const tp0=H.tp,vc=t=>/^\+?(Infinity|inf|∞|oo)$/i.test(String(t).trim());
+      const simpson=(g,A,B,n)=>{const h=(B-A)/n;let S=g(A)+g(B);for(let i=1;i<n;i++)S+=(i%2?4:2)*g(A+i*h);return S*h/3};
+      H.tp=function(f,a,b,x='x'){x=String(x||'x').trim();f=String(f);const sa=String(a).trim(),sb=String(b).trim();
+        if(!vc(sa)&&!vc(sb)){
+          const f2=f.replace(/sqrt\(\s*1\s*([+-])\s*cos\(\s*2\s*\*?\s*([^()]+)\)\s*\)/g,(m,d,u)=>`(sqrt(2)*abs(${d==='+'?'cos':'sin'}(${u})))`);
+          if(f2!==f)return H.tp(f2,a,b,x);
+          if(new RegExp('\\b(sin|cos)\\(').test(f)&&!/[\/]|\b(tan|cot|sec|csc|log|ln|abs|sqrt|nthroot|floor|ceil|exp|e\^)\b|\^\s*\(?\s*[-.]|\^\s*\(?\s*[a-z]/i.test(f.replace(/\b(sin|cos)\(/g,'')))
+            try{const A=num(sa),B=num(sb);if(isFinite(A)&&isFinite(B)&&A<B){const Fx=nerdamer(`integrate(${f},${x})`).toString();
+              if(!/integrate|erf|Si\(|Ci\(/.test(Fx)){const r=nerdamer(`simplify((${nerdamer(Fx,{[x]:`(${sb})`}).toString()})-(${nerdamer(Fx,{[x]:`(${sa})`}).toString()}))`);const v=num(r.toString()),g=fn(f,x),sv=simpson(g,A,B,200000);
+                if(isFinite(v)&&!/\d\.\d/.test(r.toString())&&Math.abs(v-sv)<=1e-6*Math.max(1,Math.abs(v))){const o=fmt(r);o.ghi='Nguyên hàm chính xác; đã kiểm bằng công thức Simpson 200 000 khoảng.';return o}}}}catch(e){}}
+        if(sa==='0'&&vc(sb)){
+          try{const g=fn(f,x),T=[0.17,0.39,0.73,1.53,2.87,6.13];const ok=T.every(t=>isFinite(g(t))&&isFinite(g(1/t)));
+            if(ok){const doi=T.every(t=>Math.abs(g(t)+g(1/t)/(t*t))<=1e-9*Math.max(1,Math.abs(g(t)))),xung=T.every(t=>Math.abs(g(t)-g(1/t)/(t*t))<=1e-9*Math.max(1,Math.abs(g(t))));
+              /* hội tụ: |f(t)|·t → 0 khi t → +∞ (tương đương hội tụ tại 0 nhờ đối xứng) */
+              const c1=Math.abs(g(1e4))*1e4,c2=Math.abs(g(1e7))*1e7,hoiTu=isFinite(c1)&&isFinite(c2)&&c2<1e-2&&c2<0.5*c1;
+              if(doi&&hoiTu)return{s:'0',d:'0',ghi:'Đổi biến x → 1/x: f(1/x)/x² = −f(x) nên I = −I, tích phân hội tụ nên I = 0.'};
+              if(xung&&hoiTu){const o=H.tp(f,'0','1',x),gh='Đổi biến x → 1/x: f(1/x)/x² = f(x) nên ∫₀^∞ = 2∫₀¹.';
+                if(o&&o.note==='số'){const w=2*num(o.d);if(isFinite(w))return{s:String(w),d:String(w),note:'số',ghi:gh}}
+                else if(o&&o.s&&!o.err){const k=fmt(nerdamer(`simplify(2*(${o.s}))`));k.ghi=gh;return k}}}}catch(e){}
+          const mF=new RegExp('^(sin|cos)\\((?:(\\d+(?:\\.\\d+)?)\\*?)?'+x+'\\^2\\)$').exec(f.replace(/\s+/g,''));
+          if(mF){const c=mF[2]?+mF[2]:1;if(c>0){const r=nerdamer(`sqrt(pi/(8*${c}))`),v=Math.sqrt(Math.PI/(8*c));if(Math.abs(num(r.toString())-v)<1e-12){const o=fmt(r);o.ghi=`Tích phân Fresnel: ∫₀^∞ ${mF[1]}(c·x²) dx = √(π/(8c)), c = ${c}.`;return o}}}}
+        return tp0.call(this,f,a,b,x)};H.tp.__k=0}
+    /* simplify: khử căn lồng √(a ± b√c) khi a² − b²c là số chính phương; tổng k·arctan(p/q) tính đúng bằng tích số nguyên Gauss Π(q + p·i)^k
+       (góc của tích = tổng các góc), nên atan(1/2) + atan(1/3) = π/4, 4atan(1/5) − atan(1/239) = π/4 có chứng minh, không đoán bằng số (báo cáo kiểm thử 15/12/2026). */
+    {const sau0=H.__sau;
+      const khuCan=t=>{const m=/^sqrt\((\d+)([+-])(?:(\d+)\*?)?sqrt\((\d+)\)\)$/.exec(t);if(!m)return null;const A=+m[1],b=m[3]?+m[3]:1,c=+m[4],dd=A*A-b*b*c;if(dd<0)return null;
+        const d=Math.round(Math.sqrt(dd));if(d*d!==dd||A-d<0)return null;const kq=`sqrt(${(A+d)/2})${m[2]}sqrt(${(A-d)/2})`,v=num(nerdamer(kq).toString()),v0=Math.sqrt(A+(m[2]==='+'?1:-1)*b*Math.sqrt(c));
+        if(!(Math.abs(v-v0)<1e-12*Math.max(1,v0)))return null;const o=fmt(nerdamer(`simplify(${kq})`));o.ghi=`Khử căn lồng: √(a ± b√c) = √((a+d)/2) ± √((a−d)/2) với d = √(a² − b²c) = ${d}.`;return o};
+      const tongAtan=t=>{const re=/([+-]?)(?:(\d+)\*?)?(?:atan|arctan)\((-?\d+)(?:\/(\d+))?\)/g;let m,dai=0,X=1n,Y=0n,fl=0,n=0;
+        while((m=re.exec(t))){if(m.index!==dai)return null;dai=re.lastIndex;n++;const k=(m[1]==='-'?-1:1)*(m[2]?+m[2]:1),p=BigInt(m[3]),q=BigInt(m[4]||'1');if(q===0n||Math.abs(k)>60)return null;
+          fl+=k*Math.atan(Number(p)/Number(q));let gr=q,gi=k<0?-p:p;for(let j=0;j<Math.abs(k);j++){const nx=X*gr-Y*gi,ny=X*gi+Y*gr;X=nx;Y=ny}}
+        if(dai!==t.length||n<2)return null;let kq;
+        if(Y===0n){const mm=Math.round(fl/Math.PI);if(Math.abs(fl-mm*Math.PI)>1e-9)return null;kq=mm===0?'0':mm===1?'pi':mm===-1?'-pi':`${mm}*pi`}
+        else if(X===0n){const mm=Math.round((fl-Math.PI/2)/Math.PI),h=2*mm+1;if(Math.abs(fl-h*Math.PI/2)>1e-9)return null;kq=h===1?'pi/2':h===-1?'-pi/2':`${h}*pi/2`}
+        else{const g=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a},gg=g(Y,X);let P=Y/gg,Q=X/gg;if(Q<0n){P=-P;Q=-Q}
+          const base=Math.atan(Number(P)/Number(Q)),mm=Math.round((fl-base)/Math.PI);if(Math.abs(fl-base-mm*Math.PI)>1e-9)return null;
+          kq=`atan(${P}${Q===1n?'':'/'+Q})`+(mm?(mm>0?'+':'-')+(Math.abs(mm)===1?'pi':Math.abs(mm)+'*pi'):'')}
+        const o=fmt(nerdamer(kq));o.ghi='Tính đúng: góc của tích số phức Π(q + p·i)^k bằng tổng k·arctan(p/q) (công thức arctan a + arctan b = arctan((a+b)/(1−ab)) cộng bội của π).';return o};
+      H.__sau=function(s,o){const mk=/^simplify\(([\s\S]*)\)$/.exec(s);if(mk){const t=mk[1].replace(/\s+/g,'');try{const r=khuCan(t)||(!vars(t).length&&tongAtan(t));if(r)return r}catch(e){}}return sau0?sau0.call(this,s,o):null}}
     /* Nâng cấp 13/12/2026 (đợt 1): (1) không trả "rỗng" như kết quả khi thư viện không giải được hệ; (2) giai thừa lớn hơn 25000 bằng số nguyên lớn;
        (3) thông báo lỗi tiếng Anh của thư viện nền đổi sang tiếng Việt. */
     const LOI_VI=[[/^Division by zero is not defined!?$/,'Chia cho 0: không xác định.'],

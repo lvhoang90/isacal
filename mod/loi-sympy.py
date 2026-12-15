@@ -64,9 +64,19 @@ def _integrate(f, var=None, lo=None, hi=None):
     var = var or _bien(f)
     return integrate(f, (var, lo, hi)) if lo is not None else integrate(f, var)
 
+# log theo quy ước ISACAL và Casio (báo cáo kiểm thử 15/12/2026): log(x) cơ số 10, log(a, b) cơ số a của b; SymPy hiểu log là ln
+def _log10(*q):
+    return log(q[1], q[0]) if len(q) == 2 else log(q[0], 10)
+
 def _solve(e, *vs):
     if isinstance(e, (list, tuple)):
         return solve(list(e), *vs, dict=True)
+    # đồng nhất thức: SymPy solve(0, x) trả [] nên trước đây báo nhầm "Vô nghiệm" (sin²x + cos²x = 1)
+    try:
+        if simplify(_bpt(e)) == 0:
+            return 'Mọi số thực (đồng nhất thức)'
+    except Exception:
+        pass
     var = vs[0] if vs else _bien(_bpt(e))
     return solve(e, var, dict=False)
 
@@ -88,7 +98,7 @@ def _N(e, d=15):
 
 NS = {
     'x': x, 'y': y, 'z': z, 't': t, 'n': n, 'k': k, 'a': a, 'b': b, 'c': c, 's': s, 'u': u, 'v': v, 'w': w,
-    'e': E, 'i': I, 'pi': pi, 'oo': oo, 'inf': oo, 'ln': log, 'log': log, 'abs': Abs, 'cbrt': cbrt,
+    'e': E, 'i': I, 'pi': pi, 'oo': oo, 'inf': oo, 'ln': log, 'log': _log10, 'abs': Abs, 'cbrt': cbrt,
     'nthroot': lambda q, m: root(q, m), 'tp': _tp, 'integrate': _integrate, 'solve': _solve, 'hept': _hept,
     'limit': _limit, 'sum': _sum, 'taylor': _taylor, 'N': _N, 'nCr': binomial, 'nPr': lambda q, r: ff(q, r),
     'matrix': lambda *r: Matrix(r), 'det': lambda m: m.det(), 'inv': lambda m: m.inv(),
@@ -103,6 +113,8 @@ NS = {
 }
 
 def _xau(r):
+    if isinstance(r, str):
+        return r
     if isinstance(r, dict):
         return ', '.join(f'{_xau(p)} = {_xau(q)}' for p, q in r.items())
     if isinstance(r, (list, tuple)):
