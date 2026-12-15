@@ -27,7 +27,8 @@ concurrency:
 jobs:
   nhanh:
     name: Bộ nhanh
-    if: github.event_name != 'schedule'
+    # bấm Run workflow thì chỉ chạy bộ đầy đủ (đã gồm bộ nhanh), không chạy trùng
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -45,8 +46,12 @@ jobs:
           for f in kiem-thu/cas-990/loi-manh/*.test.js; do
             echo "::group::$f"; node "$f" | tail -3; echo "::endgroup::"
           done
-      - name: 189 bài khó của ISACAL 990
-        run: node kiem-thu/cas-990/bai-bay.js | grep -v '^ĐẠT'
+      - name: Bài khó của ISACAL 990
+        # ghi ra tệp rồi xét mã thoát của node; grep chỉ để in, không quyết định kết quả
+        run: |
+          if node kiem-thu/cas-990/bai-bay.js > /tmp/bai-bay.txt 2>&1; then kq=0; else kq=$?; fi
+          grep -v '^ĐẠT' /tmp/bai-bay.txt || true
+          exit $kq
       - name: Cài Chromium cho Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
@@ -76,8 +81,12 @@ jobs:
         run: |
           set -e
           for f in kiem-thu/cas-990/loi-manh/*.test.js; do echo "::group::$f"; node "$f" | tail -3; echo "::endgroup::"; done
-      - name: 189 bài khó của ISACAL 990
-        run: node kiem-thu/cas-990/bai-bay.js | grep -v '^ĐẠT'
+      - name: Bài khó của ISACAL 990
+        # ghi ra tệp rồi xét mã thoát của node; grep chỉ để in, không quyết định kết quả
+        run: |
+          if node kiem-thu/cas-990/bai-bay.js > /tmp/bai-bay.txt 2>&1; then kq=0; else kq=$?; fi
+          grep -v '^ĐẠT' /tmp/bai-bay.txt || true
+          exit $kq
       - name: Cài Chromium cho Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
