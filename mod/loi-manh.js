@@ -13299,9 +13299,22 @@ function loiManhGan(B){
     var dn = d[n], S = BigInt(0); for (k = 0; k < n; k++) { var tg = (d[k] - dn) * SC / (BigInt(k + 1) ** BigInt(sm)); S += k % 2 ? -tg : tg; }
     var p2 = BigInt(2) ** BigInt(sm - 1), z = (-S * SC / dn / SC) * p2 / (p2 - BigInt(1)), st = z.toString().padStart(G + 1, '0');
     return st.slice(0, st.length - G) + '.' + st.slice(st.length - G, st.length - G + P); }
+  /* Số Bernoulli B_m đúng (phân số BigInt), thuật toán Akiyama–Tanigawa; dùng cho ζ(−n) = −B_(n+1)/(n+1) */
+  function bernoulliQ(m){ var gcd = function(a, b){ a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { var t = a % b; a = b; b = t; } return a; },
+      tu = [], mau = [], j, k; for (k = 0; k <= m; k++) { tu[k] = 1n; mau[k] = BigInt(k + 1);
+      for (j = k; j >= 1; j--) { var a = BigInt(j) * (tu[j - 1] * mau[j] - tu[j] * mau[j - 1]), b = mau[j - 1] * mau[j], g = gcd(a, b) || 1n; tu[j - 1] = a / g; mau[j - 1] = b / g; } }
+    return [tu[0], mau[0]]; }
+  /* 15/12/2026 (báo cáo kiểm thử): trước đây chỉ chặn đối số thập phân, nên zeta(−1), zeta(1), zeta(3/2) lọt xuống đường tính cũ (sai số, NaN).
+     Nay: n ≥ 2 nguyên tính chuỗi; ζ(0) = −1/2; ζ(−n) = −B_(n+1)/(n+1) đúng (n chẵn ra 0); s = 1 là cực điểm; s không nguyên báo chưa tính được. */
   function thayZeta(e, P){ e = String(e);
-    if (/\bzeta\(\s*-?\d*\.\d+\s*\)/.test(e)) { var loiZ = new Error('N(zeta(s)) với s không nguyên chưa tính được với độ chính xác cao (đường tính cũ chỉ đúng khoảng 7 chữ số). Hiện tính được zeta(n) với n nguyên từ 2 trở lên.'); loiZ.nem = true; throw loiZ; }
-    return e.replace(/\bzeta\(\s*(\d+)\s*\)/g, function(t, sm){ return +sm >= 2 && +sm <= 2000 && P <= 6000 ? '(' + zetaChuoi(+sm, P + 10) + ')' : t; }); }
+    return e.replace(/\bzeta\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, function(t, a){ var u = a.replace(/[\s()]/g, ''), loi = function(ms){ var z = new Error(ms); z.nem = true; throw z; };
+      if (/^[+-]?\d+$/.test(u)) { var n = +u;
+        if (n === 1) loi('zeta(1): s = 1 là cực điểm của hàm zeta (chuỗi điều hòa Σ 1/n phân kỳ), không có giá trị.');
+        if (n >= 2) return n <= 2000 && P <= 6000 ? '(' + zetaChuoi(n, P + 10) + ')' : t;
+        if (n === 0) return '(-1/2)'; if (n % 2 === 0) return '(0)'; if (-n > 1500) return t;
+        var B = bernoulliQ(1 - n), tu = -B[0], mau = B[1] * BigInt(1 - n); return '((' + tu + ')/(' + mau + '))'; }
+      if (/^[+-]?(\d+\.?\d*|\.\d+)(\/[+-]?\d+\.?\d*)?$/.test(u)) loi('N(zeta(s)) với s không nguyên chưa tính được với độ chính xác cao (đường tính cũ chỉ đúng khoảng 7 chữ số). Hiện tính được zeta(n) với n nguyên (n ≠ 1).');
+      return t; }); }
   boc('N', function(e, dg){ dg = Math.max(5, Math.min(+dg || 50, 3000)); var t0 = Date.now(), them = 0, m, re = /(?:10\s*\^\s*\(?\s*[+-]?|\de[+-]?)(\d+)/g;
     while ((m = re.exec(String(e)))) them = Math.max(them, Math.min(+m[1], 2000));
     var lamTron = function(z, n){ var mm = /^(-?)(\d*)\.?(\d*)(e[+-]?\d+)?$/i.exec(String(z)); if (!mm || /^-?\d+$/.test(z)) return String(z);
@@ -13548,6 +13561,10 @@ function loiManhGan(B){
     return { s: ds.length ? ds.join(', ') : 'Không có điểm nguyên với |x| ≤ ' + Bn, ghi: 'Phương trình ' + pt + ': quét mọi x nguyên với |x| ≤ ' + Bn + ' (lọc thặng dư bình phương theo 64, 63, 65, 11, khai căn đúng bằng số nguyên lớn)' + (ds.length ? ', tìm được ' + nghiem.length + ' giá trị x' : '') + '. Chỉ khẳng định trong phạm vi đã quét; chưa chứng minh không còn nghiệm với |x| lớn hơn (có thể tăng phạm vi bằng tham số cuối, tối đa 5·10⁶).' }; };
   H.mordell = function(k, B){ return H.diemnguyen('0', k, B); };
   /* mod(sum(k!, k, a, b), m): k! chia hết cho m từ một chỉ số K trở đi (K ≤ m), nên chỉ cộng đến K − 1; tính đúng bằng BigInt. */
+  /* 15/12/2026 (báo cáo kiểm thử): sum(1/(i*j), i, 1, 3) ra −6/j vì lõi tính tổng coi i là đơn vị ảo. Biến chạy i (hoặc e) được đổi sang tên tạm rồi mới tính */
+  boc('sum', function(f, k, a, b){ k = String(k || 'k').trim(); if (k !== 'i' && k !== 'e') return null; f = String(f);
+    var ten = ['k', 'q', 'r', 'u', 'w'].filter(function(c){ return !new RegExp('\\b' + c + '\\b').test(f + ' ' + a + ' ' + b); })[0]; if (!ten) return null;
+    return H.sum(f.replace(new RegExp('\\b' + k + '\\b', 'g'), ten), ten, a, b); });
   boc('mod', function(a, m){ var t = String(a).replace(/\s+/g, ''), g = /^sum\((?:fact\((\w+)\)|(\w+)!)\,(\w+),([^,]+),([^,]+)\)$/.exec(t); if (!g) return null;
     var k = g[1] || g[2]; if (k !== g[3]) return null; var lo = nguyen(g[4]), hi = nguyen(g[5]), M0 = nguyen(m); if (lo == null || hi == null || M0 == null || M0 <= 0n || lo < 0n) return null;
     var tong = 0n, f = 1n, K = null; for (var i = 1n; i < lo; i++) { f = f * i % M0; if (f === 0n) break; }

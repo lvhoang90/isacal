@@ -5652,6 +5652,7 @@ const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1
   'Chấm bài tách Đúng, Sai, Chưa làm; có nút Luyện lại câu sai.',
   'ISACAL 990: tài liệu lệnh (mỗi lệnh một trang, có ví dụ và nút Thử trên máy); hept(pt1; pt2) với dấu chấm phẩy nay giải đủ cả hệ.',
   'Chế độ Đơn giản (mặc định): máy tính ở giữa, to hết cỡ; ô chọn máy trên thanh tiêu đề; cột Học bên trái (lịch sử, luyện tập, thi thử, thư viện câu hỏi), cột Công cụ bên phải (giấy nháp, đồ thị, cẩm nang, PTHH, AI, bảng phím); bài tập mở bên trái máy, giấy nháp kéo ra bên phải. Nút Chuyên nghiệp mở lại ribbon đầy đủ.',
+  'ISACAL 990: sum với biến chạy i tính đúng (sum(1/(i*j), i, 1, 3) = 11/(6j)); N(zeta(n)) đúng với n nguyên âm, zeta(0) = −1/2, báo cực điểm tại n = 1; N(∫₀^∞ cos(x⁴) dx, d) đủ d chữ số; tổng kép trong N(…).',
   'Chế độ Đơn giản: cột Học bên trái thêm Cẩm nang, Bấm máy (thư viện hướng dẫn bấm máy), Hướng dẫn sử dụng, Cách dùng 990, Danh sách lệnh ISACAL 990, Phiên bản; vai trò Nghiên cứu không còn để trống cột.',
   'Đồ thị màn hình lớn 2D, 3D có nút Lên giấy nháp: đưa hình kèm công thức xuống tờ nháp, dời, xóa, in như nét bút.',
   'ISACAL 990: thân máy rộng hơn, màn hình lớn và tương phản cao, phím to mặt cong, chữ chức năng trên phím to rõ; cụm phím trên làm mới với vòng điều hướng tròn lớn, nút OK nổi, phím nguồn ON; thêm phím GRAPH (vẽ biểu thức vừa tính) và AI SOLVE.',
@@ -7798,6 +7799,8 @@ if(vars(ex).length===1){const kn=khoangNghiem(l,r,v,ex);if(kn)return kn}if(hasTr
             if(p>1&&!(P===2&&Q===1)){const nghich=Q===1?`1/${P}`:`${Q}/${P}`,goc=`pi/(2*${Q===1?P:`(${P}/${Q})`})`,G=math.gamma(1+1/p),v=G*(mp[1]==='cos'?Math.cos(Math.PI/(2*p)):Math.sin(Math.PI/(2*p)));
               let tr=null;try{tr=nerdamer(`simplify(${mp[1]}(${goc}))`).toString()}catch(e){}if(tr&&!/\b(sin|cos)\(/.test(tr)&&Math.abs(num(tr)-v/G)<1e-12){const tt=tr==='1'?'':tr.replace(/\*/g,'·')+'·';
                 return{s:`${tt}Γ(${P+Q}/${P})`,d:String(v),ghi:`Xoay tia x = t·e^(${mp[1]==='cos'?'':'−'}iπ/(2p)) (định lý Cauchy, Jordan): ∫₀^∞ ${mp[1]}(x^p) dx = Γ(1 + 1/p)·${mp[1]}(π/(2p)), p = ${P}${Q===1?'':'/'+Q}. Giá trị ≈ ${v.toPrecision(15)}.`}}
+              /* 15/12/2026 (báo cáo kiểm thử): cos(π/8), cos(π/10)… không rút về căn thì vẫn giữ dạng đóng thay vì số 16 chữ số, để N(…, d) tính đủ chữ số */
+              {const gx=Q===1?`π/${2*P}`:`${Q}π/${2*P}`;if(isFinite(v))return{s:`${mp[1]}(${gx})·Γ(${P+Q}/${P})`,d:String(v),ghi:`Xoay tia x = t·e^(${mp[1]==='cos'?'':'−'}iπ/(2p)) (định lý Cauchy, Jordan): ∫₀^∞ ${mp[1]}(x^p) dx = Γ(1 + 1/p)·${mp[1]}(π/(2p)), p = ${P}${Q===1?'':'/'+Q}. Giá trị ≈ ${v.toPrecision(15)}.`}}
               return{s:String(v),d:String(v),note:'số',ghi:`∫₀^∞ ${mp[1]}(x^p) dx = Γ(1 + 1/p)·${mp[1]}(π/(2p)) với p = ${P}${Q===1?'':'/'+Q} (xoay tia Cauchy).`}}}}
           const mF=new RegExp('^(sin|cos)\\((?:(\\d+(?:\\.\\d+)?)\\*?)?'+x+'\\^2\\)$').exec(f.replace(/\s+/g,''));
           if(mF){const c=mF[2]?+mF[2]:1;if(c>0){const r=nerdamer(`sqrt(pi/(8*${c}))`),v=Math.sqrt(Math.PI/(8*c));if(Math.abs(num(r.toString())-v)<1e-12){const o=fmt(r);o.ghi=`Tích phân Fresnel: ∫₀^∞ ${mF[1]}(c·x²) dx = √(π/(8c)), c = ${c}.`;return o}}}}
@@ -7978,7 +7981,7 @@ if(vars(ex).length===1){const kn=khoangNghiem(l,r,v,ex);if(kn)return kn}if(hasTr
           if(khac.length){/* lớp trong chứa biến khác (biến lớp ngoài, cận biến): lấy nguyên hàm theo biến trong rồi thay cận, giữ dạng ký hiệu */
             const Fy=antiR(as[0],v0);if(Fy&&!/integrate/.test(Fy)){const t=N(`simplify((${nerdamer(Fy,{[v0]:`(${as[3]})`}).toString()})-(${nerdamer(Fy,{[v0]:`(${as[2]})`}).toString()}))`).toString();if(!/integrate|NaN|Infinity/.test(t))rTrong={s:t}}
             if(!rTrong)throw new Error('Chưa tính được tích phân lớp trong '+goi)}}
-        const r=rTrong||(ca?H.tp(as[0],as[2],as[3],as[1].trim()):H.tp(...as)),la=t=>!t||(trong?/\b(tp|integrate)\(|NaN|Infinity|∞|[≈+]\s*C\b/.test(String(t)):/[A-Za-z]/.test(String(t).replace(/\b(pi|e|sqrt|ln|log)\b/g,'')));
+        const r=rTrong||(ca?H.tp(as[0],as[2],as[3],as[1].trim()):H.tp(...as)),la=t=>!t||(trong?/\b(tp|integrate)\(|NaN|Infinity|∞|[≈+]\s*C\b/.test(String(t)):/[A-Za-z]/.test(String(t).replace(/\b(pi|e|sqrt|ln|log|sin|cos)\b/g,'')));
         /* kết quả dạng hiển thị (·, Γ, π, √) đổi về cú pháp tính được, như ∫₀^∞ cos(x³) dx = (1/2)·3^(1/2)·Γ(4/3) */
         const v=String(r&&(!la(r.s)?r.s:!la(r.d)?r.d:'')||'').replace(/·/g,'*').replace(/Γ\(/g,'gamma(').replace(/π/g,'pi').replace(/√\(/g,'sqrt(');if(!v)throw new Error('Chưa tính được tích phân '+goi);
         s=s.slice(0,mm.index)+'('+v+')'+s.slice(j);i=mm.index+v.length+2}
@@ -7986,11 +7989,11 @@ if(vars(ex).length===1){const kn=khoangNghiem(l,r,v,ex);if(kn)return kn}if(hasTr
     /* N(…, d) có sum(f, k, a, b) lồng bên trong (báo cáo kiểm thử: chuỗi Ramanujan 1/π, N(9801/(2√2·sum(…)), 25) báo "Undefined symbol k"):
        tính từng tổng trước bằng lệnh sum, thay bằng dạng đúng (phân số, π, √…) rồi mới tính số. Tổng không ra dạng đúng thì báo rõ, không thay bằng số gần đúng
        (N cần biểu thức đúng để nâng độ chính xác). */
-    function sumLong(s,ghi=[]){let i=0;for(let vong=0;vong<20;vong++){const re=/\b(sum|tong)\(/g;re.lastIndex=i;const mm=re.exec(s);if(!mm)break;
+    function sumLong(s,ghi=[],ngoai=new Set()){let i=0;for(let vong=0;vong<20;vong++){const re=/\b(sum|tong)\(/g;re.lastIndex=i;const mm=re.exec(s);if(!mm)break;
         const st=mm.index+mm[0].length;let d=1,j=st;for(;j<s.length&&d;j++){if(s[j]==='(')d++;else if(s[j]===')')d--}if(d)break;
-        let as=split(s.slice(st,j-1));if(as.length!==4){i=j;continue}if(/\b(sum|tong)\(/.test(as[0]))as[0]=sumLong(as[0],ghi);
+        let as=split(s.slice(st,j-1));if(as.length!==4){i=j;continue}if(/\b(sum|tong)\(/.test(as[0]))as[0]=sumLong(as[0],ghi,new Set([...ngoai,as[1].trim()]));
         const goi=`sum(${as.join(', ')})`,r=H.sum(as[0],as[1].trim(),as[2],as[3]),v=String(r&&r.s||'').trim();
-        if(!v||/≈|NaN|Infinity|∞|Phân kỳ|sum\(|không|chưa/i.test(v)||/[A-Za-z]/.test(v.replace(/\b(pi|e|sqrt|ln|log|zeta|catalan)\b/g,'')))throw new Error(`Tổng ${goi} lồng trong N(…) chưa có dạng đúng (máy cho: ${v||'không có kết quả'}), nên chưa tính được với độ chính xác đã chọn. Hãy tính riêng N(${goi}, d).`);
+        if(!v||/≈|NaN|Infinity|∞|Phân kỳ|sum\(|không|chưa/i.test(v)||/[A-Za-z]/.test(v.replace(/\b(pi|e|sqrt|ln|log|zeta|catalan)\b/g,'').replace(/\b[A-Za-z_]\w*\b/g,w=>ngoai.has(w)?'':w)))throw new Error(`Tổng ${goi} lồng trong N(…) chưa có dạng đúng (máy cho: ${v||'không có kết quả'}), nên chưa tính được với độ chính xác đã chọn. Hãy tính riêng N(${goi}, d).`);
         if(/NHẬN DẠNG|chưa chứng minh/i.test(String(r.ghi||'')))ghi.push(`${goi} được thay bằng ${v}: dạng này NHẬN DẠNG từ giá trị số, chưa chứng minh.`);
         s=s.slice(0,mm.index)+'('+v+')'+s.slice(j);i=mm.index+v.length+2}
       return s}
