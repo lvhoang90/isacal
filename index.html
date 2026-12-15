@@ -80,6 +80,8 @@ select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background
 .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #calcfit{position:relative;flex:none}
 #calcfit .calc{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
+/* chống giật khung đầu (15/12/2026): máy chưa được fitCalc căn chỉnh thì ẩn, tránh hiện lệch rồi nhảy về giữa */
+#calcfit:not(.fit){visibility:hidden}
 .rpane{flex:1;min-width:0;display:flex;flex-direction:column;background:#cfc8b8;position:relative}
 .rpane.sel #paper{cursor:default}.rpane.sel .tbk{pointer-events:auto;cursor:move}.rpane.pan #paper,body.space #paper{cursor:grab}.rpane.pan #paper.grabbing,body.space #paper.grabbing{cursor:grabbing}
 .zbar{position:absolute;right:14px;bottom:12px;z-index:5;display:flex;background:#fff;border:1px solid #c9d0da;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);overflow:hidden}
@@ -412,6 +414,7 @@ body.one .ltmini:not([hidden]){display:flex;align-items:center;gap:6px;position:
 .lcd{height:122px;border-radius:4px;padding:4px 8px;position:relative;overflow:hidden;color:#1b2216;font-family:"Segoe UI",Arial,sans-serif}
 .ind{height:14px;font-size:10px;display:flex;gap:6px;font-weight:700;white-space:nowrap;overflow:hidden}
 .ind span{opacity:.95}
+.ind .ang{cursor:pointer;border-radius:2px;padding:0 2px;margin:0 -2px}.ind .ang:hover{background:rgba(127,127,127,.25)}
 .scr{height:100px;display:flex;flex-direction:column;justify-content:space-between}
 .l1{min-height:40px;font-size:19px;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
 .l1 .in{display:inline-flex;align-items:center}
@@ -3669,8 +3672,14 @@ function slotChip(){const v=slotInfo(),now=Date.now();
   return''}
 function indHtml(){const t=[];if(S.verify&&S.fam==='CW')t.push('✓');if(S.shift)t.push('S');if(S.alpha)t.push('A');if(S.vars.M.re!==0||S.vars.M.im!==0)t.push('M');if(S.pendingSto)t.push('STO');if(S.pendingRcl)t.push('RCL');if(S.hypFlag)t.push('hyp');
   const mt={CMPLX:'CMPLX',STAT:S.fam==='MS'?(S.stat.type==='1V'?'SD':'REG'):'STAT',BASE:S.base,EQN:'EQN',MATRIX:'MAT',VECTOR:'VCT',TABLE:'TABLE',INEQ:'INEQ',RATIO:'RATIO',DIST:'DIST'}[S.mode];if(mt)t.push(mt);
-  t.push(S.angle);if(esOn())t.push('E');if(S.disp.t!=='Norm')t.push(S.disp.t.toUpperCase());if(S.fam!=='MS'&&S.io==='MM')t.push('Math');if(S.prog)t.push('Disp');if(S.hist.length&&S.screen==='calc')t.push('▲');
-  return t.map(x=>`<span>${x}</span>`).join('')}
+  t.push('\u0001'+S.angle);if(esOn())t.push('E');if(S.disp.t!=='Norm')t.push(S.disp.t.toUpperCase());if(S.fam!=='MS'&&S.io==='MM')t.push('Math');if(S.prog)t.push('Disp');if(S.hist.length&&S.screen==='calc')t.push('▲');
+  return t.map(x=>x[0]==='\u0001'?(S.screen!=='calc'||S.prog?`<span>${x.slice(1)}</span>`:`<span class="ang" title="${U3('Bấm để đổi đơn vị góc: D (độ) → R (radian) → G (grad)','Click to change the angle unit: D (degree) → R (radian) → G (grad)','点击切换角度单位：D（度）→ R（弧度）→ G（百分度）')}">${x.slice(1)}</span>`):`<span>${x}</span>`).join('')}
+/* góp ý 15/12/2026 "đổi DEG/RAD chưa thuận tiện": bấm vào chữ D / R / G trên màn hình để đổi nhanh đơn vị góc (giống SETUP → Đơn vị góc).
+   Chỉ là lối tắt trên giao diện, mặc định của máy vẫn là D như máy thật; ở màn hình CAS, menu, khi tắt máy hay chạy chương trình thì không bấm được. */
+document.getElementById('ind').addEventListener('click',e=>{if(!e.target.closest('.ang')||S.off||S.screen!=='calc'||S.prog)return;
+  S.angle={D:'R',R:'G',G:'D'}[S.angle]||'D';
+  /* đang hiện kết quả ở COMP thì tính lại ngay theo đơn vị góc mới (thay dòng lịch sử cũ, không thêm dòng), tránh chữ R mà kết quả vẫn theo độ */
+  if(S.shown&&S.mode==='COMP'&&!S.err){const n=S.hist.length;try{doEq(false)}catch(x){}if(n&&S.hist.length===n+1)S.hist.splice(n-1,1)}render()});
 function exprHtml(ed,withCur){return `<span class="in">${rs(ed.root,withCur?ed:null,false)}</span>`}
 function render(){if(S.model&&S.model.g9&&typeof G9!=='undefined')return G9.render();{const g=document.getElementById('g9slot');if(g)g.remove()}if(!S.err){render._ng=0;if(S.shown)negOff()}
   $('#ind').innerHTML=S.off||S.diag!=null?'':indHtml()+slotChip();
@@ -3772,7 +3781,7 @@ function layoutMode(){const b=document.body,one=!(innerWidth>=700&&innerHeight>=
   if(one&&!b.classList.contains('v-calc')&&!b.classList.contains('v-paper')&&!b.classList.contains('v-cn'))b.classList.add('v-calc');
   document.querySelectorAll('#mtab .btn').forEach(x=>x.classList.toggle('on',b.classList.contains('v-'+x.dataset.v)));
   const dg=!one&&b.classList.contains('dg')&&!b.classList.contains('thi'),m=$('#model'),to=(one||dg)?$('#tbmay'):$('#mslot');if(m&&to&&m.parentNode!==to)to.appendChild(m)}
-function fitCalc(){const fit=$('#calcfit'),c=$('#calc'),lp=$('.lpane');if(!fit)return;layoutMode();const b=document.body,one=b.classList.contains('one');
+function fitCalc(){const fit=$('#calcfit'),c=$('#calc'),lp=$('.lpane');if(!fit)return;fit.classList.add('fit');layoutMode();const b=document.body,one=b.classList.contains('one');
   if(one&&b.classList.contains('v-paper'))return;
   c.style.transform='none';c.style.width='';
   /* điện thoại dọc, ISACAL 990 (góp ý 15/12/2026 "vẫn còn tối ưu không gian được"): máy bị giới hạn theo chiều cao nên hai bên thừa chỗ;
@@ -5629,9 +5638,13 @@ const TBI=(()=>{const s=(p,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill
   set(document.getElementById('vobtn'),'vo');set(document.getElementById('h-ltgy'),'ltgy');set(document.getElementById('cntog2'),'cntog');
 })();
 const UI=(()=>{
-  const APP={name:'ISA Calculator',ver:'1.5',date:'14/12/2026',domain:'cal.isavietnam.app',author:'NCS. ThS. Lương Việt Hoàng',org:'Viện ISA'};
+  const APP={name:'ISA Calculator',ver:'1.5.1',date:'15/12/2026',domain:'cal.isavietnam.app',author:'NCS. ThS. Lương Việt Hoàng',org:'Viện ISA'};
 /* Lịch sử phiên bản: [số, ngày, các thay đổi chính, các thay đổi khác]. Chỉ hiện thay đổi chính; phần khác thu gọn trong "Xem thêm" (14/12/2026, theo ý thầy). */
 const VERS=[/* 14/12/2026: gộp còn 4 bản theo lời thầy (1.4 vào 1.5, 1.2 vào 1.3); bỏ các dòng nâng cấp nội bộ */
+ ['1.5.1','15/12/2026',[
+  'ISACAL 990: simplify ghi kèm điều kiện xác định: x/x = 1 với x ≠ 0; ln(x²) = 2·ln|x| với x ≠ 0; √(x²) = |x| không còn ghi điều kiện thừa x² ≥ 0. Trang tài liệu lệnh simplify hiện điều kiện bên dưới kết quả.',
+  'Bấm vào chữ D / R / G trên màn hình máy để đổi nhanh đơn vị góc (độ, radian, grad); kết quả đang hiện được tính lại theo đơn vị mới. Mặc định vẫn là độ như máy thật.',
+  'Chế độ Đơn giản trên máy tính xách tay: khi mở trang, máy tính không còn giật từ giữa sang trái rồi về giữa, bố cục ba cột hiện ra một lần.']],
  ['1.5','14/12/2026',[
   'Thư viện bấm máy: 35 dạng toán thường gặp ở THCS, THPT (phương trình, hệ, bất phương trình, CALC, SOLVE, bảng giá trị, đạo hàm, tích phân, số phức, thống kê, ma trận, vectơ...), mỗi dạng chỉ từng phím trên fx-580VN X, nhiều dạng có cả fx-880BTG và lệnh gõ trên ISACAL 990; bấm "Bấm thử trên máy" để máy tự bấm lần lượt từng phím cho em nhìn theo. Mở ở nút Bấm máy hoặc menu ⋮ trên màn hình máy.',
   'Chia sẻ đồ thị, phương trình hóa học đã cân bằng và lời giải AI bằng liên kết hoặc mã QR; tải được ảnh mã QR để in, chiếu.',
@@ -6286,7 +6299,7 @@ const CAS=(()=>{
       if(hasI(t)||(d&&hasI(d)))throw new Error('Không xác định trong tập số thực ℝ'+(hasI(t)?` (trong tập số phức: ${pr(t)})`:'')+'.');
       return o}
     /* điều kiện xác định đọc từ biểu thức: mẫu ≠ 0, biểu thức dưới căn bậc hai ≥ 0, biểu thức trong ln > 0 */
-    function dkList(s,v){const out=[];const add=(u,op)=>{u=u.trim();if(!u||!vars(u).includes(v))return;if(!out.some(q=>q.u===u&&q.op===op))out.push({u,op})};
+    function dkList(s,v){const out=[];const add=(u,op)=>{u=u.trim();/* góp ý 15/12/2026: lũy thừa chẵn B^(2k) luôn ≥ 0 nên √(x²) không cần ĐK; ln(x²) cần B^(2k) > 0 tức B ≠ 0 */if(op==='>='||op==='>'){const m=/^([\s\S]+)\^\(?(\d+)\)?$/.exec(u);if(m&&+m[2]>0){const chan=+m[2]%2===0;let B=m[1].trim(),ok=true;if(B[0]==='('){let d=0;for(let j=0;j<B.length;j++){if(B[j]==='(')d++;else if(B[j]===')'){d--;if(!d&&j<B.length-1){ok=false;break}}}if(ok&&B[B.length-1]===')')B=B.slice(1,-1);else ok=false}else ok=/^[A-Za-z_]\w*$/.test(B);if(ok){if(chan){if(op==='>=')return;u=B;op='!='}else u=B}}}if(!u||!vars(u).includes(v))return;if(!out.some(q=>q.u===u&&q.op===op))out.push({u,op})};
       const grab=i=>{let d=1,j=i;for(;j<s.length&&d;j++){if(s[j]==='(')d++;else if(s[j]===')')d--}return[s.slice(i,j-1),j]};
       for(let i=0;i<s.length;i++){{const t=/^(tan|cot)\(/.exec(s.slice(i,i+4));if(t&&!/[A-Za-z_]/.test(s[i-1]||'')){add(grab(i+4)[0],t[1]);continue}}const r=/^(sqrt|log)\(/.exec(s.slice(i,i+6));
         if(r&&!/[A-Za-z_]/.test(s[i-1]||'')){add(grab(i+r[0].length)[0],r[1]==='sqrt'?'>=':'>');continue}
@@ -7828,6 +7841,8 @@ if(vars(ex).length===1){const kn=khoangNghiem(l,r,v,ex);if(kn)return kn}if(hasTr
       const khuNhieu=t=>{let doi=0;const t2=t.replace(/sqrt\((\d+)([+-])(?:(\d+)\*?)?sqrt\((\d+)\)\)/g,m=>{const r=khuCan(m);if(!r)return m;doi++;return'('+r.s.replace(/·/g,'*')+')'});if(!doi||t2===t)return null;
         const r=nerdamer(`simplify(${t2})`),v=num(r.toString()),v0=num(t);if(!(isFinite(v)&&Math.abs(v-v0)<=1e-12*Math.max(1,Math.abs(v0))))return null;const o=fmt(r);o.ghi='Khử từng căn lồng √(a ± b√c) = √((a+d)/2) ± √((a−d)/2), d = √(a² − b²c), rồi rút gọn.';return o};
       H.__sau=function(s,o){const mk=/^simplify\(([\s\S]*)\)$/.exec(s);if(mk){const t=mk[1].replace(/\s+/g,'');
+          /* góp ý 15/12/2026: ln(u^n) = n·ln|u| (n chẵn, ĐK u ≠ 0), = n·ln(u) (n lẻ, ĐK u > 0); trong lõi ln được ghi là log */
+          try{const m=/^(ln|log)\(([\s\S]+)\^\(?(\d+)\)?\)$/.exec(t);if(m&&+m[3]>=2&&+m[3]<=99){let B=m[2],ok=true;if(B[0]==='('){let d=0;for(let j=0;j<B.length;j++){if(B[j]==='(')d++;else if(B[j]===')'){d--;if(!d&&j<B.length-1){ok=false;break}}}if(ok&&B[B.length-1]===')')B=B.slice(1,-1);else ok=false}else ok=/^[A-Za-z_]\w*$/.test(B);const vs=ok?vars(B):[];if(ok&&vs.length){const n=+m[3],chan=n%2===0,kq=`${n}*${m[1]}(${chan?'abs('+B+')':B})`,r=fmt(nerdamer(kq)),v=vs.includes('x')?'x':vs[0];const kt=[0.37,1.9,-0.8,2.6].every(z=>{const a=at(t,v,z),c=at(kq,v,z);return isNaN(a)?true:Math.abs(a-c)<1e-9*Math.max(1,Math.abs(a))});if(kt){const g=dk(t,v);r.ghi=`ln(u^${n}) = ${n}·ln${chan?'|u|':'(u)'}`+(g?'; '+g:'');return r}}}}catch(e){}
           /* 15/12/2026 (vòng 9): e^(ln u) = u với ĐK u > 0 (cả exp(ln u), exp(log u)) */
           try{if(/e\^\(?(ln|log)\(|exp\((ln|log)\(/.test(t)){const dks=[];let u2=t,doi=0;const khop=(str,i)=>{let d=0;for(let j=i;j<str.length;j++){if(str[j]==='(')d++;else if(str[j]===')'){d--;if(!d)return j}}return-1};
             for(let lan=0;lan<20;lan++){const m=/e\^\((ln|log)\(|e\^(ln|log)\(|exp\((ln|log)\(/.exec(u2);if(!m)break;const i=m.index,mo=i+m[0].length-1,dong=khop(u2,mo);if(dong<0)break;const arg=u2.slice(mo+1,dong);
@@ -8025,7 +8040,7 @@ if(vars(ex).length===1){const kn=khoangNghiem(l,r,v,ex);if(kn)return kn}if(hasTr
         if(!/integrate/.test(r)){const o=fmt(N(lnAbs(antiR(ai[0],xv),xv)));o.s+=' + C';if(o.tex)o.tex+=' + C';o.d=null;return o}}}
       const R0=N(s),V0=R0.variables();FC.s=null;const o=realOnly(s,fmt(R0),V0);if(isInf(o.s)){o.s=o.s.replace(/\bInf(inity)?\b/g,'∞')}
       {const mk=/^(simplify|expand|factor|partfrac)\(([\s\S]*)\)$/.exec(s),arg=mk?split(mk[2])[0]:/^[A-Za-z_]\w*\(/.test(s)&&!/^(sqrt|log|abs|sin|cos|tan|exp)\(/.test(s)?null:s;
-        if(arg){const vs=arg===s?V0:vars(arg);const v=vs.includes('x')?'x':vs[0];if(v){const g=dk(arg,v);if(g)o.ghi=g}}}
+        if(arg){let vs=arg===s?V0:vars(arg);/* góp ý 15/12/2026: x/x bị thư viện rút thành 1 trước nên mất biến, mất ĐK x ≠ 0: lấy biến từ chuỗi gốc */if(!vs.length)vs=[...new Set((arg.match(/(?<![A-Za-z_0-9])[a-z](?![A-Za-z_0-9(])/g)||[]).filter(t=>t!=='e'&&t!=='i'))];const v=vs.includes('x')?'x':vs[0];if(v){const g=dk(arg,v);if(g)o.ghi=g}}}
       if(H.__sau){const o2=H.__sau(s,o);if(o2)return o2}
       return o}
     /* vị trí ký tự ch nằm ngoài mọi ngoặc */
@@ -9339,8 +9354,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      máy tính rộng từ 1200 px, Cẩm nang nằm cột trái máy tính; Giấy nháp và AI ở ngăn phải như cũ. Người dùng kéo khung đi, phóng to hoặc đang mở bài tập (#ltc bên trái) thì Cẩm nang về chỗ cũ. */
   const cot=document.createElement('div');cot.className='dgcot';app.insertBefore(cot,lp);
   const hien=q=>{const e=$(q);return !!(e&&!e.hidden&&e.isConnected&&getComputedStyle(e).display!=='none')};
+  /* choL: lúc mở ứng dụng sẽ tự mở Cẩm nang/Bấm máy (mô-đun nạp lười, có độ trễ) thì giữ sẵn cột trái, để máy tính không giật sang trái rồi về giữa (thầy báo 15/12/2026) */
+  let choL=0;
   function cnTrai(){const o=q=>{const e=$(q);return hien(q)&&!e.dataset.tudo&&!e.classList.contains('dgmax')};const cn=o('.cnp'),bm=o('.bmp');
-    const v=!!((cn||bm)&&dkOn()&&innerWidth>=1200&&!B.classList.contains('dg-lt'));B.classList.toggle('dg-cn2',!!(v&&cn&&bm));
+    const v=!!((cn||bm||choL)&&dkOn()&&innerWidth>=1200&&!B.classList.contains('dg-lt'));B.classList.toggle('dg-cn2',!!(v&&cn&&bm));
     if(v!==B.classList.contains('dg-cnL')){B.classList.toggle('dg-cnL',v);if(cot.nextElementSibling!==lp)app.insertBefore(cot,lp);ve2()}return v}
   function nutTo(e,h,truoc){if(!h||e.querySelector('.dkmax'))return;const hd=e.querySelector(h);if(!hd)return;const b=document.createElement('button');b.type='button';b.className='dkmax';
     b.title=T('Phóng to / thu về cạnh máy tính','Enlarge / dock beside the calculator','放大 / 停靠在计算器旁');b.setAttribute('aria-label',b.title);b.textContent='⤢';
@@ -9367,10 +9384,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   setTimeout(()=>{let p={};try{p=Object.fromEntries(new URLSearchParams(location.search))}catch(e){}
     const mo=dkOn()&&innerWidth>=1200&&!p.bm&&!p.de&&!p.s&&!p.lop&&!p.thi;
     if(mo){window.ISA_TUMO=1;try{
+      const c0=$('#cntog'),m0=$('#bmtog'),seL=(bc.cn&&c0&&!an(c0)&&!c0.classList.contains('on'))||(bc.bm&&m0&&!an(m0)&&!m0.classList.contains('on'));
+      if(seL){choL=1;cnTrai();setTimeout(()=>{if(choL){choL=0;dkGoi()}},10000)}
+      const xongL=()=>{if(choL){choL=0;dkGoi()}};
       if(bc.gn)giay(true);
       const a=$('#aigo');if(bc.ai&&a&&!an(a)&&typeof AI!=='undefined'&&$('#aic')&&$('#aic').hidden)AI.open();
-      const c=$('#cntog');if(bc.cn&&c&&!an(c)&&!c.classList.contains('on'))MOD.run('cn',()=>{window.ISA_TUMO=1;try{CN.open()}finally{window.ISA_TUMO=0}});
-      const m=$('#bmtog');if(bc.bm&&m&&!an(m)&&!m.classList.contains('on'))MOD.run('bm',()=>{window.ISA_TUMO=1;try{BM.open()}finally{window.ISA_TUMO=0}})}finally{window.ISA_TUMO=0}}
+      const c=$('#cntog');if(bc.cn&&c&&!an(c)&&!c.classList.contains('on'))MOD.run('cn',()=>{window.ISA_TUMO=1;try{CN.open()}finally{window.ISA_TUMO=0;if(!(bc.bm&&m0&&!an(m0)&&!m0.classList.contains('on')))xongL()}});
+      const m=$('#bmtog');if(bc.bm&&m&&!an(m)&&!m.classList.contains('on'))MOD.run('bm',()=>{window.ISA_TUMO=1;try{BM.open()}finally{window.ISA_TUMO=0;xongL()}})}finally{window.ISA_TUMO=0}}
     setTimeout(()=>{ghi=true;const cn=$('.cnp'),ai=$('#aic');
       new MutationObserver(luuBC).observe(B,{attributes:true,attributeFilter:['class']});if(ai)new MutationObserver(luuBC).observe(ai,{attributes:true,attributeFilter:['hidden']});
       const theo=()=>{['.cnp','.bmp'].forEach(q=>{const c=$(q);if(c&&!c.dataset.bc){c.dataset.bc=1;new MutationObserver(luuBC).observe(c,{attributes:true,attributeFilter:['hidden']})}})};theo();new MutationObserver(theo).observe(B,{childList:true})},1500)},400);

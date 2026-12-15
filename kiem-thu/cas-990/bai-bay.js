@@ -75,9 +75,12 @@ const B=[
  ['sum(1/(i*j), i, 1, 3)',/^\(11\/6\)\*j\^-1$/],['N(zeta(-1), 20)',/^-0\.08333333333333333333/],['N(zeta(-2), 20)',/^0$/],['N(zeta(-3), 20)',/^0\.008333333333333333333/],
  ['N(zeta(-11), 20)',/^0\.021092796092796092796/],['N(zeta(1), 20)',/cực điểm/],['N(zeta(3/2), 20)',/không nguyên chưa tính được/],
  ['N(integrate(cos(x^4), x, 0, oo), 20)',/^0\.83740669676908648308$/],['N(integrate(cos(x^5), x, 0, oo), 25)',/^0\.8732303655178185897151642$/],
- ['N(sum(sum(1/(k*m), k, 1, 3), m, 1, 3), 20)',/^3\.36111111111111111111?$/]];
+ ['N(sum(sum(1/(k*m), k, 1, 3), m, 1, 3), 20)',/^3\.36111111111111111111?$/],
+ /* góp ý 15/12/2026 (bản nhận xét thầy chuyển): simplify ghi điều kiện xác định; phần tử thứ ba kiểm dòng ghi chú */
+ ['simplify(x/x)',/^1$/,/ĐK: x ≠ 0/],['simplify((x^2-1)/(x-1))',/^1\+x$/,/ĐK: x ≠ 1/],['simplify(ln(x^2))',/^2\*ln\(abs\(x\)\)$/,/ĐK: x ≠ 0/],['simplify(ln(x^3))',/^3\*ln\(x\)$/,/ĐK: x > 0/],
+ ['simplify(sqrt(x^2))',/^abs\(x\)$/,/^$/],['simplify(sqrt(x^4))',/^x\^2$/,/^$/],['simplify(sin(x)/sin(x))',/^1$/,/ĐK: x ≠ kπ/],['solve(sqrt(x)=x-2)',/^x ∈ \{4\}$/],['integrate(1/x)',/^ln\(abs\(x\)\) \+ C$/]];
 const tam=path.join(os.tmpdir(),'bai-bay-'+process.pid+'.json');let dat=0,truot=0;
-for(const[c,re]of B){fs.writeFileSync(tam,JSON.stringify([c]));let kq;
-  try{const o=JSON.parse(execFileSync('node',[path.join(__dirname,'chay.js'),tam],{timeout:30000,encoding:'utf8'}))[c];kq=o.s||o.err||''}catch(e){kq='QUÁ 30 GIÂY hoặc lỗi'}
-  const ok=re.test(kq);ok?dat++:truot++;console.log((ok?'ĐẠT  ':'TRƯỢT ')+c+'  →  '+kq.slice(0,120))}
+for(const[c,re,rg]of B){fs.writeFileSync(tam,JSON.stringify([c]));let kq;
+  let gh='';try{const o=JSON.parse(execFileSync('node',[path.join(__dirname,'chay.js'),tam],{timeout:30000,encoding:'utf8'}))[c];kq=o.s||o.err||'';gh=o.ghi||''}catch(e){kq='QUÁ 30 GIÂY hoặc lỗi'}
+  const ok=re.test(kq)&&(!rg||rg.test(gh));if(rg)kq+='  ['+gh+']';ok?dat++:truot++;console.log((ok?'ĐẠT  ':'TRƯỢT ')+c+'  →  '+kq.slice(0,120))}
 fs.unlinkSync(tam);console.log(`== ${dat} đạt, ${truot} trượt`);process.exit(truot?1:0);
